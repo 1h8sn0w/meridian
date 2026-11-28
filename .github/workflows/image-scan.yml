@@ -30,9 +30,6 @@ jobs:
           command: cves
           image: ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.image }}:${{ matrix.tag }}
           only-severities: critical,high
-          only-fixed: ${{ matrix.image != 'meridian' }}
-          vex-location: infra/images/vex.json
-          vex-author: meridian
           exit-code: true
           summary: true
           dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -66,7 +63,6 @@ jobs:
           command: cves
           image: registry://${{ matrix.image }}
           only-severities: critical,high
-          only-fixed: true
           exit-code: true
           summary: true
           dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}

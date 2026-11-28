@@ -146,9 +146,10 @@ Dockerfile офіційного образу (`caddyserver/caddy-docker`). Ін�
   JS-залежності цієї гілки (`pnpm audit`) і сторонні образи стека (MER-171):
   job `scan` — п'ять наших опублікованих образів, job `stack-images` бере з
   `docker compose config` образи сервісів без `build` (після MER-181 це лише
-  PostgREST), матриця `stack` сканує кожен із реєстру. Там `only-fixed`: CVE, для якої
-  нема виправленої версії пакета, нам нема чим закрити. Червоний скан —
-  сигнал шукати новіший тег для `compose.yaml` або чекати на постачальника. Той самий файл лежить і на `main`:
+  PostgREST), матриця `stack` сканує кожен із реєстру. Усі скани суворі:
+  будь-яка Critical/High — червоний, без `only-fixed`, VEX і винятків, навіть
+  коли виправлення ще немає. Червоний скан — сигнал шукати новіший тег для
+  `compose.yaml` або перезбирати самим (нижче). Той самий файл лежить і на `main`:
   розклад GitHub бере лише звідти. `latest` додається на релізі (MER-109).
 
 Перші два перелічують у тригерах і `main`, і `staging`, хоч на `main` досі V1:
@@ -161,20 +162,29 @@ workflow запускається лише з тієї гілки, в якій �
 ## Похідні образи (MER-181)
 
 Реліз — лише з зеленими сканами, а готові образи Supabase й PowerSync
-тягнуть Critical/High, для яких виправлення вже є (zlib, openssl, musl в
-Alpine; `x/net` і `go-jose` у GoTrue). Upstream їх не перезбирає тижнями, тож
-кожен образ стека, крім PostgREST (0/0 і без оболонки), — тонка надбудова в
-`images/` з тією ж відповіддю, що й runtime-стадія `caddy`:
+тягнуть Critical/High (zlib, openssl, musl в Alpine; `x/net` і `go-jose` у
+GoTrue). Upstream їх не перезбирає тижнями, тож кожен образ стека, крім
+PostgREST (0/0 і без оболонки), — надбудова в `images/`: свіжі пакети, як у
+runtime-стадії `caddy`, інша гілка Alpine або бамп Go-модулів:
 
-- **`db`, `powersync` — `FROM` оригіналу й `apk upgrade`.** `USER`,
-  `ENTRYPOINT`, `CMD` і `HEALTHCHECK` успадковуються; PowerSync для
-  `apk` перемикається на `root` і повертається на `901`, як в оригіналі.
-  Postgres тут із Nix, тож `apk upgrade` чіпає лише базові пакети Alpine, не
-  сам сервер.
+- **`db` — `FROM` оригіналу й `apk upgrade`.** `USER`, `ENTRYPOINT`, `CMD` і
+  `HEALTHCHECK` успадковуються. Postgres тут із Nix, тож `apk upgrade` чіпає
+  лише базові пакети Alpine, не сам сервер.
+- **`powersync` — фінальна стадія оригіналу, перенесена на `alpine:3.23`.**
+  Upstream сам збирається multi-stage на голий `alpine:3.24`: `node` з
+  офіційного образу й `/app`. Ми робимо те саме на 3.23: `/app` з
+  оригіналу, `node` тієї ж версії з `node:<версія>-alpine3.23`, ті самі пакети
+  (`ca-certificates`, `libatomic`, `libstdc++`), користувач `web` з uid 901,
+  `WORKDIR`, `ENTRYPOINT` і `CMD` як в оригіналі. Причина — High у musl
+  1.2.6-r3 Alpine 3.24 (CVE-2026-107891, виправлена ревізія поки лише в
+  edge), 3.23 з musl 1.2.5-r24 чиста, як у `caddy` (MER-157). Версія `node`
+  — `ARG NODE_VERSION`: збірка падає, якщо вона не збігається з `node -v`
+  оригіналу, тож під час бампу PowerSync її оновлюють разом із тегом.
+  Повернутися до `FROM` оригіналу, коли в 3.24 з'явиться виправлений musl.
 - **`init` — `node:22-alpine3.23` без npm, npx, corepack і yarn.** Сервіс лише
   запускає `node generate-secrets.mjs` на вбудованих модулях, а всі
-  npm-знахідки сканера сиділи у вбудованому npm. Alpine 3.23, а не плаваюча
-  3.24: там Scout хибно червоний на musl (нижче, `vex.json`).
+  npm-знахідки сканера сиділи у вбудованому npm. Alpine 3.23 — з тієї ж
+  причини, що й `powersync`.
 - **`auth` — GoTrue з вихідного коду за тегом**, за зразком
   `caddy-build` і upstream-Dockerfile `supabase/auth`: `git clone` тега з
   перевіркою коміту (`GOTRUE_COMMIT` — тег у git можна пересунути), бамп
@@ -184,16 +194,14 @@ Alpine; `x/net` і `go-jose` у GoTrue). Upstream їх не перезбирає
   uid 1000 і міграції в `GOTRUE_DB_MIGRATIONS_PATH` — як в оригіналі; симлінка
   `gotrue` немає, compose кличе `auth`. Go-стадія — версія з `go.mod` GoTrue
   (`go 1.27.4`), а не `caddy-build`.
-- **Шлагбаум похідних — `only-fixed`** (Docker Publish і job `scan` в Image
-  Scan), як у `stack`: CVE без виправленої версії нам нема чим закрити. Зараз
-  це `pgproto3/v2` 2.3.3 у GoTrue v2.199.0 (гілку v2 закрито). Образ
-  застосунку `meridian` лишається суворим: усе в ньому — наше.
-- **`vex.json` — винятки Scout (OpenVEX, автор `meridian`)**, лише для
-  хибних спрацювань з перевіреним джерелом. Зараз один: CVE-2026-107891 у
-  musl 1.2.6-r3 Alpine 3.24 (PowerSync). Scout бере версію виправлення з edge
-  (1.2.6-r6), а secdb v3.24 Alpine показує backport у 1.2.6-r3. Прибрати, коли
-  Scout виправить дані або база перейде на іншу ревізію musl. Локально —
-  `docker scout cves … --vex-location infra/images/vex.json --vex-author meridian`.
+- **Шлагбаум суворий для всіх п'яти образів** (Docker Publish і job `scan`):
+  без `only-fixed`, VEX і винятків. CVE без виправленої версії лишає скан
+  червоним, доки upstream не дасть, що бампнути. Зараз червоний
+  `meridian-auth`: CVE-2026-32286 (GO-2026-4518) у `jackc/pgproto3/v2` 2.3.3,
+  виправлення немає, гілка v2 закрита. Бампом не прибирається: його тягне
+  `jackc/pgconn` v1, який імпортує сам GoTrue (`internal/utilities`), а не
+  лише pop. Upstream тримає цю CVE у своєму фільтрі vulncheck
+  (`hack/vulncheck-filter`); закриється, коли GoTrue перейде на pgx v5.
 - **Прибрати бамп**, коли upstream оновить модулі: видалити рядок `go get …`
   у `auth.Dockerfile`. Перевірка — `grep` версій у `go.mod` нового тега.
 - **Self-host збирає їх сам**, як `caddy`: namespace Docker Hub у
