@@ -11,7 +11,7 @@ Docker Compose стека, Caddy, PowerSync, образ застосунку й 
 | `../.env.example` | Необов'язковий: усе має типові значення. Секретів тут немає й не буде |
 | `init/generate-secrets.mjs` | Генерує секрети у спільний том при першому запуску |
 | `db/roles.sql` | Паролі службових ролей Postgres — раз, під час ініціалізації бази |
-| `images/*.Dockerfile` | Похідні образи `init`, `db` (його ж бере `migrate`), `auth`, `powersync`: свіжі пакети Alpine, GoTrue з вихідного коду (нижче, MER-181) |
+| `images/*.Dockerfile` | Похідні образи `init`, `db` (його ж бере `migrate`), `powersync`: свіжі пакети Alpine (нижче, MER-181) |
 | `web.Dockerfile` | Образ `caddy`: Caddy зі статичною збіркою `apps/web`. Контекст збірки — корінь репозиторію ([README](caddy/README.md#образ-застосунку)) |
 | `caddy-build/main.go` | Точка входу Caddy для власної збірки бінарника ([README](caddy/README.md#що-всередині-образу)) |
 | `caddy/Caddyfile` | Єдиний вхід: одне походження, чотири маршрути ([README](caddy/README.md)) |
@@ -38,10 +38,9 @@ Dockerfile офіційного образу (`caddyserver/caddy-docker`). Ін�
 
 - **Версії образів (MER-171)** новіші за офіційний compose Supabase: той пінить
   образи з CVE, для яких уже є виправлення. Тег стороннього образу живе в
-  `FROM` його `images/*.Dockerfile` (у GoTrue — `ARG GOTRUE_VERSION` і
-  `GOTRUE_COMMIT`), у `compose.yaml` лише PostgREST. Новий тег — це
-  реліз-нотатки й міграції між версіями (GoTrue й PowerSync мігрують свої таблиці на старті),
-  потім стек із наявним томом і з нуля: вхід, `create_family`, запис через
+  `FROM` його `images/*.Dockerfile`, у `compose.yaml` — лише GoTrue й
+  PostgREST. Новий тег — це реліз-нотатки й міграції між версіями (GoTrue й
+  PowerSync мігрують свої таблиці на старті), потім стек із наявним томом і з нуля: вхід, `create_family`, запис через
   PostgREST, `rpc/starter_set`, потік sync. Postgres — лише в межах мажору 17:
   том той самий, `pg_upgrade` не потрібен.
 - **`$$` в оболонках сервісів** — екранований долар: Compose перетворює його
@@ -117,9 +116,9 @@ Dockerfile офіційного образу (`caddyserver/caddy-docker`). Ін�
   помилка дії), і до `setup-node` з `cache: pnpm`, бо той кличе
   `pnpm store path`. Node 22, як в образі. `--frozen-lockfile`: розбіжність
   лок-файлу валить збірку.
-- `docker-publish.yml` на пуш у гілку чи тег `v*` матрицею збирає п'ять
-  образів — `meridian` (`web.Dockerfile`, контекст — корінь) і
-  `meridian-{db,auth,powersync,init}` (`images/`, контекст — `images/`),
+- `docker-publish.yml` на пуш у гілку чи тег `v*` матрицею збирає чотири
+  образи — `meridian` (`web.Dockerfile`, контекст — корінь) і
+  `meridian-{db,powersync,init}` (`images/`, контекст — `images/`),
   сканує кожен і публікує на Docker Hub.
   Namespace береться з секрету `DOCKERHUB_USERNAME`, логін — токеном, а не
   паролем (відкликається окремо). Кеш шарів — `type=gha`, окремий `scope` на
@@ -144,9 +143,9 @@ Dockerfile офіційного образу (`caddyserver/caddy-docker`). Ін�
   `main` і `latest`.
 - `image-scan.yml` раз на тиждень сканує вже опублікований `staging`,
   JS-залежності цієї гілки (`pnpm audit`) і сторонні образи стека (MER-171):
-  job `scan` — п'ять наших опублікованих образів, job `stack-images` бере з
-  `docker compose config` образи сервісів без `build` (після MER-181 це лише
-  PostgREST), матриця `stack` сканує кожен із реєстру. Усі скани суворі:
+  job `scan` — чотири наші опубліковані образи, job `stack-images` бере з
+  `docker compose config` образи сервісів без `build` (після MER-181 це GoTrue
+  й PostgREST), матриця `stack` сканує кожен із реєстру. Усі скани суворі:
   будь-яка Critical/High — червоний, без `only-fixed`, VEX і винятків, навіть
   коли виправлення ще немає. Червоний скан — сигнал шукати новіший тег для
   `compose.yaml` або перезбирати самим (нижче). Той самий файл лежить і на `main`:
@@ -162,10 +161,12 @@ workflow запускається лише з тієї гілки, в якій �
 ## Похідні образи (MER-181)
 
 Реліз — лише з зеленими сканами, а готові образи Supabase й PowerSync
-тягнуть Critical/High (zlib, openssl, musl в Alpine; `x/net` і `go-jose` у
-GoTrue). Upstream їх не перезбирає тижнями, тож кожен образ стека, крім
-PostgREST (0/0 і без оболонки), — надбудова в `images/`: свіжі пакети, як у
-runtime-стадії `caddy`, інша гілка Alpine або бамп Go-модулів:
+тягнуть Critical/High (zlib, openssl, musl в Alpine). Upstream їх не
+перезбирає тижнями, тож `db`, `powersync` і `init` — надбудови в `images/`:
+свіжі пакети, як у runtime-стадії `caddy`, або інша гілка Alpine. PostgREST
+(0/0 і без оболонки) і GoTrue — оригінали: GoTrue до cutover на Better Auth
+лишається стоковим, разом із його знахідками й червоним `stack` в Image Scan
+(MER-200):
 
 - **`db` — `FROM` оригіналу й `apk upgrade`.** `USER`, `ENTRYPOINT`, `CMD` і
   `HEALTHCHECK` успадковуються. Postgres тут із Nix, тож `apk upgrade` чіпає
@@ -185,25 +186,8 @@ runtime-стадії `caddy`, інша гілка Alpine або бамп Go-мо
   запускає `node generate-secrets.mjs` на вбудованих модулях, а всі
   npm-знахідки сканера сиділи у вбудованому npm. Alpine 3.23 — з тієї ж
   причини, що й `powersync`.
-- **`auth` — GoTrue з вихідного коду за тегом**, за зразком
-  `caddy-build` і upstream-Dockerfile `supabase/auth`: `git clone` тега з
-  перевіркою коміту (`GOTRUE_COMMIT` — тег у git можна пересунути), бамп
-  Go-модулів окремим `RUN`, `make auth` (лише один бінарник, не всі
-  платформи `make build`). Runtime — `alpine:3.23` з `apk upgrade`, як у
-  `caddy` (upstream бере плаваючий `alpine:3`); користувач `supabase` з
-  uid 1000 і міграції в `GOTRUE_DB_MIGRATIONS_PATH` — як в оригіналі; симлінка
-  `gotrue` немає, compose кличе `auth`. Go-стадія — версія з `go.mod` GoTrue
-  (`go 1.27.4`), а не `caddy-build`.
-- **Шлагбаум суворий для всіх п'яти образів** (Docker Publish і job `scan`):
-  без `only-fixed`, VEX і винятків. CVE без виправленої версії лишає скан
-  червоним, доки upstream не дасть, що бампнути. Зараз червоний
-  `meridian-auth`: CVE-2026-32286 (GO-2026-4518) у `jackc/pgproto3/v2` 2.3.3,
-  виправлення немає, гілка v2 закрита. Бампом не прибирається: його тягне
-  `jackc/pgconn` v1, який імпортує сам GoTrue (`internal/utilities`), а не
-  лише pop. Upstream тримає цю CVE у своєму фільтрі vulncheck
-  (`hack/vulncheck-filter`); закриється, коли GoTrue перейде на pgx v5.
-- **Прибрати бамп**, коли upstream оновить модулі: видалити рядок `go get …`
-  у `auth.Dockerfile`. Перевірка — `grep` версій у `go.mod` нового тега.
+- **Шлагбаум суворий для всіх чотирьох образів** (Docker Publish і job `scan`),
+  як і решта сканів (вище).
 - **Self-host збирає їх сам**, як `caddy`: namespace Docker Hub у
   репозиторії не зашитий (`README.md`, «Готовий образ»), тож `compose.yaml`
   не може назвати опублікований образ. Готові — накладкою

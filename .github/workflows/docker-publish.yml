@@ -23,9 +23,6 @@ jobs:
           - name: meridian-db
             context: infra/images
             file: infra/images/db.Dockerfile
-          - name: meridian-auth
-            context: infra/images
-            file: infra/images/auth.Dockerfile
           - name: meridian-powersync
             context: infra/images
             file: infra/images/powersync.Dockerfile

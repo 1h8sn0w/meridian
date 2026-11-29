@@ -69,9 +69,7 @@ services:
         condition: service_healthy
 
   auth:
-    build:
-      context: infra/images
-      dockerfile: auth.Dockerfile
+    image: supabase/gotrue:v2.199.0
     restart: unless-stopped
     entrypoint:
       - /bin/sh

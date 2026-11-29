@@ -16,7 +16,6 @@ jobs:
         image:
           - meridian
           - meridian-db
-          - meridian-auth
           - meridian-powersync
           - meridian-init
         tag: [staging]
