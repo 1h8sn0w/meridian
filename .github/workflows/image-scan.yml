@@ -8,16 +8,26 @@ on:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    permissions: {}
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
+        image:
+          - meridian
+          - meridian-db
+          - meridian-powersync
+          - meridian-init
         tag: [staging]
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: staging
+
       - uses: docker/scout-action@v1
         with:
           command: cves
-          image: ${{ secrets.DOCKERHUB_USERNAME }}/meridian:${{ matrix.tag }}
+          image: ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.image }}:${{ matrix.tag }}
           only-severities: critical,high
           exit-code: true
           summary: true
@@ -52,7 +62,6 @@ jobs:
           command: cves
           image: registry://${{ matrix.image }}
           only-severities: critical,high
-          only-fixed: true
           exit-code: true
           summary: true
           dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
