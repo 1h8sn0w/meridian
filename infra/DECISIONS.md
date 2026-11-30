@@ -170,7 +170,11 @@ workflow запускається лише з тієї гілки, в якій �
 
 - **`db` — `FROM` оригіналу й `apk upgrade`.** `USER`, `ENTRYPOINT`, `CMD` і
   `HEALTHCHECK` успадковуються. Postgres тут із Nix, тож `apk upgrade` чіпає
-  лише базові пакети Alpine, не сам сервер.
+  лише базові пакети Alpine, не сам сервер. Прибрано те, чим стек не
+  користується, а сканер знаходить Medium (MER-210): `curl` з Alpine
+  (тягнув `libcurl` і `nghttp2-libs`, CVE-2026-58055 «not fixed»; healthcheck
+  — `pg_isready`, `pg_net` лінкується з curl із Nix) і HTML-адмінку groonga
+  (`share/groonga/html`, jquery-ui 1.12.1).
 - **`powersync` — фінальна стадія оригіналу, перенесена на `alpine:3.23`.**
   Upstream сам збирається multi-stage на голий `alpine:3.24`: `node` з
   офіційного образу й `/app`. Ми робимо те саме на 3.23: `/app` з
