@@ -68,7 +68,7 @@ jobs:
         with:
           command: cves
           image: local://${{ matrix.name }}:scan
-          only-severities: critical,high
+          only-severities: critical,high,medium
           exit-code: true
           summary: true
           dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}

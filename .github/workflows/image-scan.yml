@@ -28,7 +28,7 @@ jobs:
         with:
           command: cves
           image: ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.image }}:${{ matrix.tag }}
-          only-severities: critical,high
+          only-severities: critical,high,medium
           exit-code: true
           summary: true
           dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -61,7 +61,7 @@ jobs:
         with:
           command: cves
           image: registry://${{ matrix.image }}
-          only-severities: critical,high
+          only-severities: critical,high,medium
           exit-code: true
           summary: true
           dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -82,4 +82,4 @@ jobs:
         with:
           node-version: 22
 
-      - run: pnpm audit --audit-level high
+      - run: pnpm audit --audit-level moderate

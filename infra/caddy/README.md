@@ -84,9 +84,9 @@ Caddy віддає весь стек з одного походження, ро�
 compose монтує `infra/caddy`. Стадія `build` спершу копіює лише маніфести, щоб
 шар залежностей перевикористовувався; pnpm — через `corepack` за
 `packageManager`. `docker-publish.yml` сканує образ до публікації
-(`docker/scout-action`) і на будь-якій Critical чи High не публікує його
-(MER-174, `infra/DECISIONS.md`); раз на тиждень опублікований тег сканує
-скан за розкладом (нижче). CVE приходять кількома каналами, і на
+(`docker/scout-action`) і на будь-якій Critical, High чи Medium не публікує
+його (MER-174, MER-211, `infra/DECISIONS.md`); раз на тиждень опублікований
+тег сканує скан за розкладом (нижче). CVE приходять кількома каналами, і на
 кожен у `infra/web.Dockerfile` своя відповідь:
 
 - **Go-модулі, вкомпільовані в Caddy.** `apk upgrade` до них не дотягується, а
@@ -186,7 +186,7 @@ CVE сидить у Go-модулях Caddy (`caddy-build`), і це окрем�
   комітів** — вмикають знову кнопкою Enable workflow.
 
 **JS-залежності** в образ не потрапляють (збірка статична), тож їх перевіряє
-job `deps` того ж workflow: `pnpm audit --audit-level high` за lock-файлом, без
-встановлення (MER-131). Червоний — `pnpm update -r --no-save <пакет>`. Не
+job `deps` того ж workflow: `pnpm audit --audit-level moderate` за
+lock-файлом, без встановлення (MER-131). Червоний — `pnpm update -r --no-save <пакет>`. Не
 зрушує транзитивний пакет, хоч діапазон батька пускає, — тимчасовий `overrides`
 і `pnpm install --no-frozen-lockfile`, потім прибрати `overrides` і повторити.
