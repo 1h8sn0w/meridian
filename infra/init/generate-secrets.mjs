@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { createHmac, randomBytes } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
@@ -8,19 +8,6 @@ import process from 'node:process'
 const DIR = process.env.SECRETS_DIR ?? '/secrets'
 const ENV_FILE = path.join(DIR, 'app.env')
 const PGRST_FILE = path.join(DIR, 'postgrest.conf')
-
-const TEN_YEARS_SECONDS = 10 * 365 * 24 * 60 * 60
-
-const b64url = (value) => Buffer.from(value).toString('base64url')
-
-function signJwt(payload, secret) {
-  const header = b64url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))
-  const body = b64url(JSON.stringify(payload))
-  const signature = createHmac('sha256', secret)
-    .update(`${header}.${body}`)
-    .digest()
-  return `${header}.${body}.${b64url(signature)}`
-}
 
 const parseEnv = (text) =>
   Object.fromEntries(
@@ -49,18 +36,6 @@ function ensure(name, generate) {
 
 ensure('POSTGRES_PASSWORD', () => randomBytes(24).toString('hex'))
 ensure('JWT_SECRET', () => randomBytes(32).toString('hex'))
-ensure('ANON_KEY', () => {
-  const issuedAt = Math.floor(Date.now() / 1000)
-  return signJwt(
-    {
-      role: 'anon',
-      iss: 'supabase',
-      iat: issuedAt,
-      exp: issuedAt + TEN_YEARS_SECONDS,
-    },
-    env.JWT_SECRET,
-  )
-})
 ensure('BETTER_AUTH_SECRET', () => randomBytes(32).toString('hex'))
 
 if (added.length > 0) {

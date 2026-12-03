@@ -5,7 +5,10 @@ import type {
   PowerSyncBackendConnector,
   PowerSyncCredentials,
 } from '@powersync/web'
-import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js'
+import type { PostgrestError } from '@supabase/postgrest-js'
+import { AuthApiError } from '../auth-api.ts'
+import type { Rest } from '../rest.ts'
+import type { TokenSource } from '../token.ts'
 import { BOOLEAN_COLUMNS, JSON_COLUMNS } from './schema.ts'
 
 const FATAL_RESPONSE_CODES = [/^22...$/, /^23...$/, /^42501$/]
@@ -62,10 +65,10 @@ function fatalCode(error: unknown): string | null {
 }
 
 export async function applyCrudEntry(
-  supabase: SupabaseClient,
+  rest: Rest,
   entry: CrudEntry,
 ): Promise<{ error: PostgrestError | null }> {
-  const table = supabase.from(entry.table)
+  const table = rest.from(entry.table)
   const data = forServer(entry.table, entry.opData ?? {})
 
   switch (entry.op) {
@@ -81,22 +84,25 @@ export async function applyCrudEntry(
 }
 
 export function createConnector(
-  supabase: SupabaseClient,
+  rest: Rest,
+  source: Pick<TokenSource, 'get'>,
   endpoint: string,
   onRejected: (rejection: Rejection) => void,
 ): PowerSyncBackendConnector {
   return {
     async fetchCredentials(): Promise<PowerSyncCredentials | null> {
-      const { data, error } = await supabase.auth.getSession()
-      if (error) throw error
-      if (!data.session) return null
-
+      let issued
+      try {
+        issued = await source.get()
+      } catch (error) {
+        if (error instanceof AuthApiError && error.status === 401) return null
+        throw error
+      }
+      const { expiresAt } = issued.claims
       return {
         endpoint,
-        token: data.session.access_token,
-        expiresAt: data.session.expires_at
-          ? new Date(data.session.expires_at * 1000)
-          : undefined,
+        token: issued.token,
+        expiresAt: expiresAt === null ? undefined : new Date(expiresAt),
       }
     },
 
@@ -108,7 +114,7 @@ export function createConnector(
       try {
         for (const entry of transaction.crud) {
           lastEntry = entry
-          const { error } = await applyCrudEntry(supabase, entry)
+          const { error } = await applyCrudEntry(rest, entry)
           if (error) throw error
         }
         await transaction.complete()

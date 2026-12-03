@@ -7,15 +7,16 @@ import {
   useState,
 } from 'react'
 import type { ReactNode } from 'react'
-import type { Session, SupabaseClient } from '@supabase/supabase-js'
-import { familyIdFromToken, getSupabase } from './supabase'
-import { isPublicEnvReady } from './public-env'
-import type { PublicEnv } from './public-env'
+import { authApi } from './auth-api'
+import { getRest } from './rest'
+import type { Rest } from './rest'
+import { tokens } from './token'
+import { forgetIdentity, rememberIdentity, restoreIdentity } from './identity'
+import type { Identity } from './identity'
 import { authFailure, rpcFailure } from './messages'
 import type { Failure, Outcome } from './messages'
 import {
-  fetchEnabledProviders,
-  redirectError,
+  redirectErrorCode,
   startLink,
   startOAuth,
   takePendingLink,
@@ -23,8 +24,7 @@ import {
 } from './oauth'
 import type { OAuthProvider } from './oauth'
 
-type Status =
-  'not-configured' | 'loading' | 'signed-out' | 'no-family' | 'ready'
+type Status = 'loading' | 'signed-out' | 'no-family' | 'ready'
 
 type FamilyMember = { id: string; userId: string; email: string | null }
 type Family = { id: string; name: string }
@@ -48,14 +48,14 @@ type AuthValue = {
   linkReturn: LinkReturn | null
   dismissReturnNotices: () => void
   signIn: (email: string, password: string) => Promise<Outcome<null>>
-  signUp: (email: string, password: string) => Promise<Outcome<boolean>>
+  signUp: (email: string, password: string) => Promise<Outcome<null>>
   signInWith: (provider: OAuthProvider) => Promise<Outcome<null>>
   linkWith: (provider: OAuthProvider) => Promise<Outcome<null>>
   signOut: () => Promise<void>
   createFamily: (name: string) => Promise<Outcome<null>>
   joinFamily: (code: string) => Promise<Outcome<null>>
   createInvite: () => Promise<Outcome<Invite>>
-  supabase: SupabaseClient | null
+  rest: Rest
 }
 
 const AuthContext = createContext<AuthValue | null>(null)
@@ -66,15 +66,18 @@ export function useAuth(): AuthValue {
   return value
 }
 
-export function AuthProvider({
-  env,
-  children,
-}: {
-  env: PublicEnv
-  children: ReactNode
-}) {
-  const configured = isPublicEnvReady(env)
-  const [session, setSession] = useState<Session | null>(null)
+function failureOf(error: unknown): Failure {
+  return authFailure(
+    error instanceof Error ? error : { message: String(error) },
+  )
+}
+
+function navigate(url: string) {
+  window.location.assign(url)
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [identity, setIdentity] = useState<Identity | null>(null)
   const [resolved, setResolved] = useState(false)
   const [family, setFamily] = useState<Family | null>(null)
   const [members, setMembers] = useState<Array<FamilyMember>>([])
@@ -87,7 +90,7 @@ export function AuthProvider({
     setLinkReturn(null)
   }, [])
 
-  const familyId = familyIdFromToken(session?.access_token)
+  const familyId = identity?.familyId ?? null
   const [shownFamilyId, setShownFamilyId] = useState(familyId)
   if (shownFamilyId !== familyId) {
     setShownFamilyId(familyId)
@@ -96,56 +99,61 @@ export function AuthProvider({
     setInvite(null)
   }
 
-  useEffect(() => {
-    if (!configured) return
-    const supabase = getSupabase(env)
-    const { data } = supabase.auth.onAuthStateChange((event, next) => {
-      setSession(next)
-      setResolved(true)
-      if (next) setRedirectFailure(null)
-      if (event === 'SIGNED_OUT') setLinkReturn(null)
-    })
-    void supabase.auth.initialize().then(({ error }) => {
-      const cleaned = withoutRedirectError(window.location.href)
-      if (cleaned)
-        window.history.replaceState(window.history.state, '', cleaned)
-      const failure = error ? authFailure(redirectError(error)) : null
-      const provider = takePendingLink(window.sessionStorage)
-      if (provider) setLinkReturn({ provider, failure })
-      else if (failure) setRedirectFailure(failure)
-    })
-    return () => data.subscription.unsubscribe()
-  }, [configured, env])
+  const refreshIdentity = useCallback(async () => {
+    tokens.invalidate()
+    const { claims } = await tokens.get()
+    const next = rememberIdentity(window.localStorage, claims)
+    setIdentity(next)
+    if (next) setRedirectFailure(null)
+  }, [])
 
   useEffect(() => {
-    if (!configured) return
+    const href = window.location.href
+    const code = redirectErrorCode(href)
+    const cleaned = withoutRedirectError(href)
+    if (cleaned) window.history.replaceState(window.history.state, '', cleaned)
+    const failure = code ? authFailure({ code, message: code }) : null
+    const provider = takePendingLink(window.sessionStorage)
+
     const stale = new AbortController()
-    void fetchEnabledProviders(env).then((enabled) => {
+    void restoreIdentity(tokens, window.localStorage).then((restored) => {
+      if (stale.signal.aborted) return
+      if (provider) setLinkReturn({ provider, failure })
+      else if (failure && !restored) setRedirectFailure(failure)
+      setIdentity(restored)
+      setResolved(true)
+    })
+    return () => stale.abort()
+  }, [])
+
+  useEffect(() => {
+    const stale = new AbortController()
+    void authApi.providers().then((enabled) => {
       if (!stale.signal.aborted) setProviders(enabled)
     })
     return () => stale.abort()
-  }, [configured, env])
+  }, [])
 
   useEffect(() => {
-    if (!configured || !familyId) return
+    if (!familyId) return
     const stale = new AbortController()
-    const supabase = getSupabase(env)
+    const rest = getRest()
 
     void (async () => {
       const [familyRows, memberRows, inviteRows] = await Promise.all([
-        supabase
+        rest
           .from('family')
           .select('id,name')
           .is('deleted_at', null)
           .limit(1)
           .returns<Array<FamilyRow>>(),
-        supabase
+        rest
           .from('family_member')
           .select('id,user_id,email')
           .is('deleted_at', null)
           .order('created_at')
           .returns<Array<MemberRow>>(),
-        supabase
+        rest
           .from('family_invite')
           .select('code,expires_at')
           .is('deleted_at', null)
@@ -173,23 +181,58 @@ export function AuthProvider({
     })()
 
     return () => stale.abort()
-  }, [configured, env, familyId])
+  }, [familyId])
 
   const value = useMemo<AuthValue>(() => {
-    const status: Status = !configured
-      ? 'not-configured'
-      : !resolved
-        ? 'loading'
-        : !session
-          ? 'signed-out'
-          : familyId
-            ? 'ready'
-            : 'no-family'
+    const status: Status = !resolved
+      ? 'loading'
+      : !identity
+        ? 'signed-out'
+        : familyId
+          ? 'ready'
+          : 'no-family'
+
+    const signInThen = async (
+      request: () => Promise<unknown>,
+    ): Promise<Outcome<null>> => {
+      try {
+        await request()
+        await refreshIdentity()
+        return { ok: true, value: null }
+      } catch (error) {
+        return { ok: false, failure: failureOf(error) }
+      }
+    }
+
+    const familyRpc = async (
+      fn: string,
+      args: Record<string, string>,
+    ): Promise<Outcome<null>> => {
+      const { error } = await getRest().rpc(fn, args)
+      if (error) return { ok: false, failure: rpcFailure(error) }
+      try {
+        await refreshIdentity()
+        return { ok: true, value: null }
+      } catch (refreshError) {
+        return { ok: false, failure: failureOf(refreshError) }
+      }
+    }
+
+    const redirectTo = async (
+      start: () => Promise<void>,
+    ): Promise<Outcome<null>> => {
+      try {
+        await start()
+        return { ok: true, value: null }
+      } catch (error) {
+        return { ok: false, failure: failureOf(error) }
+      }
+    }
 
     return {
       status,
-      email: session?.user.email || null,
-      userId: session?.user.id ?? null,
+      email: identity?.email ?? null,
+      userId: identity?.userId ?? null,
       familyId,
       family,
       members,
@@ -198,80 +241,53 @@ export function AuthProvider({
       redirectFailure,
       linkReturn,
       dismissReturnNotices,
-      supabase: configured && resolved ? getSupabase(env) : null,
+      rest: getRest(),
 
-      signIn: async (email, password) => {
-        const { error } = await getSupabase(env).auth.signInWithPassword({
-          email,
-          password,
-        })
-        return error
-          ? { ok: false, failure: authFailure(error) }
-          : { ok: true, value: null }
-      },
+      signIn: (email, password) =>
+        signInThen(() => authApi.signInEmail(email, password)),
 
-      signUp: async (email, password) => {
-        const { data, error } = await getSupabase(env).auth.signUp({
-          email,
-          password,
-        })
-        if (error) return { ok: false, failure: authFailure(error) }
-        return { ok: true, value: data.session !== null }
-      },
+      signUp: (email, password) =>
+        signInThen(() => authApi.signUpEmail(email, password)),
 
-      signInWith: async (provider) => {
-        const { error } = await startOAuth(
-          getSupabase(env),
-          provider,
-          window.location.origin,
-        )
-        return error
-          ? { ok: false, failure: authFailure(error) }
-          : { ok: true, value: null }
-      },
+      signInWith: (provider) =>
+        redirectTo(() =>
+          startOAuth(authApi, provider, window.location.origin, navigate),
+        ),
 
-      linkWith: async (provider) => {
-        const { error } = await startLink(
-          getSupabase(env),
-          provider,
-          window.location.origin,
-          window.sessionStorage,
-        )
-        return error
-          ? { ok: false, failure: authFailure(error) }
-          : { ok: true, value: null }
-      },
+      linkWith: (provider) =>
+        redirectTo(() =>
+          startLink(
+            authApi,
+            provider,
+            window.location.origin,
+            window.sessionStorage,
+            navigate,
+          ),
+        ),
 
       signOut: async () => {
-        await getSupabase(env).auth.signOut()
+        await authApi.signOut().catch((error: unknown) => {
+          console.warn('[meridian] sign-out request failed:', error)
+        })
+        const { disconnectPowerSync } = await import('./powersync/db')
+        await disconnectPowerSync()
+        tokens.invalidate()
+        forgetIdentity(window.localStorage)
+        setIdentity(null)
+        setLinkReturn(null)
       },
 
-      createFamily: async (name) => {
-        const supabase = getSupabase(env)
-        const { error } = await supabase.rpc('create_family', {
-          family_name: name,
-        })
-        if (error) return { ok: false, failure: rpcFailure(error) }
-        await supabase.auth.refreshSession()
-        return { ok: true, value: null }
-      },
+      createFamily: (name) => familyRpc('create_family', { family_name: name }),
 
-      joinFamily: async (code) => {
-        const supabase = getSupabase(env)
-        const { error } = await supabase.rpc('accept_family_invite', {
-          invite_code: code,
-        })
-        if (error) return { ok: false, failure: rpcFailure(error) }
-        await supabase.auth.refreshSession()
-        return { ok: true, value: null }
-      },
+      joinFamily: (code) =>
+        familyRpc('accept_family_invite', { invite_code: code }),
 
       createInvite: async () => {
-        const supabase = getSupabase(env)
-        const { data, error } = await supabase.rpc('create_family_invite')
+        const rest = getRest()
+        const { data, error } = await rest.rpc('create_family_invite')
         if (error) return { ok: false, failure: rpcFailure(error) }
         const code = String(data)
-        const row = await supabase
+        const row = await rest
           .from('family_invite')
           .select('code,expires_at')
           .eq('code', code)
@@ -284,18 +300,17 @@ export function AuthProvider({
       },
     }
   }, [
-    configured,
     dismissReturnNotices,
-    env,
     family,
     familyId,
+    identity,
     invite,
     linkReturn,
     members,
     providers,
     redirectFailure,
+    refreshIdentity,
     resolved,
-    session,
   ])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

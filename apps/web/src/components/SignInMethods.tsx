@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import { EnvelopeSimple } from '@phosphor-icons/react'
-import type { UserIdentity } from '@supabase/supabase-js'
+import { authApi } from '../lib/auth-api'
+import type { AuthAccount } from '../lib/auth-api'
 import { useAuth } from '../lib/auth'
 import { authFailure } from '../lib/messages'
 import type { Failure } from '../lib/messages'
@@ -18,29 +19,32 @@ import {
 } from './ui'
 
 export function SignInMethodsPanel() {
-  const { supabase, providers, linkReturn, linkWith } = useAuth()
+  const { email, providers, linkReturn, linkWith } = useAuth()
   const messages = useMessages()
   const t = messages.family
-  const [identities, setIdentities] = useState<Array<UserIdentity> | null>(null)
+  const [accounts, setAccounts] = useState<Array<AuthAccount> | null>(null)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<Failure | null>(null)
   const lastMethodId = useId()
   const anyEnabled = providers.length > 0
 
   useEffect(() => {
-    if (!supabase || !anyEnabled) return
+    if (!anyEnabled) return
     const stale = new AbortController()
-    void supabase.auth.getUserIdentities().then(({ data, error }) => {
-      if (stale.signal.aborted) return
-      if (error) setFailure(authFailure(error))
-      else setIdentities(data.identities)
-    })
+    authApi.listAccounts().then(
+      (list) => {
+        if (!stale.signal.aborted) setAccounts(list)
+      },
+      (error: Error) => {
+        if (!stale.signal.aborted) setFailure(authFailure(error))
+      },
+    )
     return () => stale.abort()
-  }, [supabase, anyEnabled])
+  }, [anyEnabled])
 
   if (!anyEnabled) return null
 
-  const methods = identities ? signInMethods(identities, providers) : []
+  const methods = accounts ? signInMethods(accounts, providers, email) : []
   const lastMethodLocked = methods.some(
     (method) => method.kind === 'linked' && method.unlink === 'last-method',
   )
@@ -53,38 +57,35 @@ export function SignInMethodsPanel() {
     setBusy(false)
   }
 
-  const unlink = async (identity: UserIdentity) => {
-    if (!supabase) return
+  const unlink = async (account: AuthAccount) => {
     setBusy(true)
     setFailure(null)
-    const { error } = await supabase.auth.unlinkIdentity(identity)
-    if (error) setFailure(authFailure(error))
-    else
-      setIdentities(
-        (current) =>
-          current?.filter((i) => i.identity_id !== identity.identity_id) ??
-          null,
+    try {
+      await authApi.unlinkAccount(account)
+      setAccounts(
+        (current) => current?.filter((a) => a.id !== account.id) ?? null,
       )
+    } catch (error) {
+      setFailure(authFailure(error as Error))
+    }
     setBusy(false)
   }
 
   return (
     <Panel title={t.signInMethods}>
       <Hint>{t.signInMethodsHint}</Hint>
-      {identities ? (
+      {accounts ? (
         <ul className="m-0 list-none p-0">
           {methods.map((method) => (
             <MethodRow
               key={
-                method.kind === 'linked'
-                  ? method.identity.identity_id
-                  : method.provider
+                method.kind === 'linked' ? method.account.id : method.provider
               }
               method={method}
               busy={busy}
               lastMethodId={lastMethodId}
               onLink={(provider) => void link(provider)}
-              onUnlink={(identity) => void unlink(identity)}
+              onUnlink={(account) => void unlink(account)}
             />
           ))}
         </ul>
@@ -112,7 +113,7 @@ function MethodRow({
   busy: boolean
   lastMethodId: string
   onLink: (provider: OAuthProvider) => void
-  onUnlink: (identity: UserIdentity) => void
+  onUnlink: (account: AuthAccount) => void
 }) {
   const t = useMessages().family
   const { name, icon: Logo } =
@@ -148,7 +149,7 @@ function MethodRow({
           aria-describedby={
             method.unlink === 'last-method' ? lastMethodId : undefined
           }
-          onClick={() => onUnlink(method.identity)}
+          onClick={() => onUnlink(method.account)}
         >
           {t.unlink}
         </Button>

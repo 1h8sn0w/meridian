@@ -212,10 +212,10 @@ GoTrue пише в лог `Noop mail client being used`, `POST /auth/v1/recover`
 
 ## Секрети
 
-Пароль Postgres, `JWT_SECRET`, anon-ключ і `BETTER_AUTH_SECRET` генерує сервіс
+Пароль Postgres, `JWT_SECRET` і `BETTER_AUTH_SECRET` генерує сервіс
 `init` при першому запуску й кладе у том `secrets`. Ні в git, ні в `.env`, ні в `docker compose
 config` чи історію команд вони не потрапляють — їх ніхто не вводить руками.
-Прочитати anon-ключ — як у «Розробці застосунку» нижче. Файлів два: `app.env`
+Файлів два: `app.env`
 для оболонки сервісів і `postgrest.conf` для PostgREST, у якого оболонки немає.
 
 Генерація **ідемпотентна**: наявні ключі `app.env` не чіпаємо, відсутні
@@ -279,16 +279,16 @@ Workflow нічого не публікує, доки в налаштуванн�
 ## Розробка застосунку
 
 Стек — це прод-збірка. Для роботи над інтерфейсом зручніше `pnpm dev` поруч із
-піднятим стеком: та сама база, GoTrue і sync, але з гарячою заміною модулів.
+піднятим стеком: та сама база, вхід і sync, але з гарячою заміною модулів.
 
 ```bash
 docker compose up -d
-docker compose exec -T caddy sh -c '. /secrets/app.env; printf "PUBLIC_SUPABASE_URL=%s\nPUBLIC_SUPABASE_ANON_KEY=%s\nPUBLIC_POWERSYNC_URL=%s/sync\n" "$PUBLIC_SUPABASE_URL" "$ANON_KEY" "$PUBLIC_SUPABASE_URL"' > apps/web/.env
+cp apps/web/.env.example apps/web/.env   # STACK_URL = APP_URL стека
 pnpm install && pnpm dev
 ```
 
-Другий рядок потрібен тому, що `pnpm dev` — це Vite поза стеком: змінні він
-підставляє на етапі збірки, а anon-ключ існує лише всередині стека.
+Vite проксує `/auth`, `/rest` і `/sync` на стек (`apps/web/README.md`), тож
+браузер бачить одне походження, як у стеку.
 
 Міграції під час розробки — тим самим одноразовим сервісом, не з хоста:
 

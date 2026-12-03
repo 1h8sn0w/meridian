@@ -91,10 +91,6 @@ export const pl: Messages = {
     family: 'Rodzina',
   },
   gate: {
-    notConfigured: 'Aplikacja nie jest skonfigurowana',
-    noSupabase: 'Brak adresu Supabase',
-    serverMissing:
-      'Serwer nie otrzymał {url} ani {key}. Gdzie je znaleźć: {readme}; dla {dev}: {example}.',
     loading: 'Chwileczkę…',
     localDbPending: 'Przygotowujemy lokalną bazę danych…',
   },
@@ -245,10 +241,6 @@ export const pl: Messages = {
     passwordHint: 'Co najmniej 10 znaków.',
     submitSignIn: 'Zaloguj się',
     submitSignUp: 'Zarejestruj się',
-    confirmSent: (address) =>
-      'Konto utworzone. Na adres ' +
-      address +
-      ' wysłaliśmy e-mail z potwierdzeniem — otwórz go i wróć tutaj, aby się zalogować.',
     noAccount: 'Nie masz konta? ',
     haveAccount: 'Masz już konto? ',
     orContinueWith: 'lub',
@@ -394,8 +386,6 @@ export const pl: Messages = {
   },
   sync: {
     title: 'Synchronizacja',
-    notConfigured:
-      'Nie skonfigurowano: serwer nie otrzymał {url}. Aplikacja działa, ale dane zostają na tym urządzeniu. Gdzie znaleźć adres: {readme}.',
     error: 'Błąd',
     online: 'Online',
     connecting: 'Łączenie…',
@@ -438,25 +428,21 @@ export const pl: Messages = {
   },
   errors: {
     auth: {
-      invalid_credentials: 'Nieprawidłowy e-mail lub hasło.',
-      email_not_confirmed:
-        'E-mail nie jest jeszcze potwierdzony — sprawdź skrzynkę.',
-      user_already_exists: 'To konto już istnieje. Spróbuj się zalogować.',
-      weak_password: 'Hasło jest za krótkie. Co najmniej 10 znaków.',
-      validation_failed: 'Sprawdź e-mail i hasło.',
-      over_request_rate_limit: 'Za dużo prób. Spróbuj ponownie za minutę.',
-      over_email_send_rate_limit: 'Za dużo e-maili. Spróbuj ponownie później.',
-      signup_disabled: 'Rejestracja na tym serwerze jest wyłączona.',
-      identity_already_exists:
+      INVALID_EMAIL_OR_PASSWORD: 'Nieprawidłowy e-mail lub hasło.',
+      USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
+        'To konto już istnieje. Spróbuj się zalogować.',
+      PASSWORD_TOO_SHORT: 'Hasło jest za krótkie. Co najmniej 10 znaków.',
+      PASSWORD_TOO_LONG: 'Hasło jest za długie. Maksymalnie 128 znaków.',
+      VALIDATION_ERROR: 'Sprawdź e-mail i hasło.',
+      INVALID_EMAIL: 'Sprawdź e-mail i hasło.',
+      TOO_MANY_REQUESTS: 'Za dużo prób. Spróbuj ponownie za minutę.',
+      EMAIL_PASSWORD_SIGN_UP_DISABLED:
+        'Rejestracja na tym serwerze jest wyłączona.',
+      SOCIAL_ACCOUNT_ALREADY_LINKED:
         'To konto dostawcy jest już powiązane z innym użytkownikiem. Aplikacja nie łączy kont — zaloguj się na konto, z którym jest powiązane.',
-      manual_linking_disabled:
-        'Powiązywanie sposobów logowania jest na tym serwerze wyłączone.',
-      single_identity_not_deletable:
+      FAILED_TO_UNLINK_LAST_ACCOUNT:
         'To jedyny sposób logowania — nie można go odłączyć.',
-      email_conflict_identity_not_deletable:
-        'Nie udało się odłączyć: e-mail, który zostałby na koncie, należy już do innego użytkownika.',
-      identity_not_found: 'Ten sposób logowania jest już odłączony.',
-      email_exists: 'Ten e-mail należy już do innego użytkownika.',
+      ACCOUNT_NOT_FOUND: 'Ten sposób logowania jest już odłączony.',
     },
     rpc: {
       not_authenticated: 'Sesja wygasła. Zaloguj się ponownie.',
@@ -914,7 +900,6 @@ export const pl: Messages = {
     failed: (n) => 'Nie dodano: ' + n + ' — zobacz oznaczenia na kartach.',
     done: 'Gotowe.',
     nothing: 'Nic nie wybrano.',
-    noSupabase: 'Serwer Supabase nie jest skonfigurowany.',
     archiveFailed: (detail) =>
       'Dania dodano, ale tekst planu nie zapisał się w archiwum importów — do tego potrzebna jest sieć. ' +
       detail,

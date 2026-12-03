@@ -1,6 +1,6 @@
 import { parseStarterSet, starterMealId } from '@meridian/core'
 import type { StarterMeal } from '@meridian/core'
-import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Rest } from './rest.ts'
 import { messages } from './i18n/locale.ts'
 import { rpcFailure } from './messages.ts'
 import type { Failure, Outcome } from './messages.ts'
@@ -8,9 +8,9 @@ import type { Failure, Outcome } from './messages.ts'
 export type StarterStatus = 'none' | 'pending' | 'seeded'
 
 export async function starterStatus(
-  supabase: SupabaseClient,
+  rest: Rest,
 ): Promise<Outcome<StarterStatus>> {
-  const { data, error } = await supabase.rpc('starter_set_status')
+  const { data, error } = await rest.rpc('starter_set_status')
   if (error) return { ok: false, failure: rpcFailure(error) }
   return { ok: true, value: data as StarterStatus }
 }
@@ -18,10 +18,8 @@ export async function starterStatus(
 export type StarterFetch =
   Outcome<Array<StarterMeal>> | { ok: false; failure: Failure; broken: true }
 
-async function loadStarterMeals(
-  supabase: SupabaseClient,
-): Promise<StarterFetch> {
-  const { data, error } = await supabase.rpc('starter_set')
+async function loadStarterMeals(rest: Rest): Promise<StarterFetch> {
+  const { data, error } = await rest.rpc('starter_set')
   if (error) return { ok: false, failure: rpcFailure(error) }
   if (data === null) return { ok: true, value: [] }
   const parsed = parseStarterSet(data)
@@ -40,10 +38,8 @@ async function loadStarterMeals(
 
 let loaded: Promise<StarterFetch> | null = null
 
-export function fetchStarterMeals(
-  supabase: SupabaseClient,
-): Promise<StarterFetch> {
-  loaded ??= loadStarterMeals(supabase).then(
+export function fetchStarterMeals(rest: Rest): Promise<StarterFetch> {
+  loaded ??= loadStarterMeals(rest).then(
     (result) => {
       if (!result.ok) loaded = null
       return result
@@ -56,10 +52,8 @@ export function fetchStarterMeals(
   return loaded
 }
 
-export async function claimStarterSet(
-  supabase: SupabaseClient,
-): Promise<Outcome<boolean>> {
-  const { data, error } = await supabase.rpc('claim_starter_set')
+export async function claimStarterSet(rest: Rest): Promise<Outcome<boolean>> {
+  const { data, error } = await rest.rpc('claim_starter_set')
   if (error) return { ok: false, failure: rpcFailure(error) }
   return { ok: true, value: data === true }
 }

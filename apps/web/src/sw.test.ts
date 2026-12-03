@@ -66,9 +66,9 @@ const json = () =>
 const script = () =>
   new Response('', { headers: { 'content-type': 'text/javascript' } })
 
-test('API на тому самому походженні воркер не чіпає: /auth/v1, /rest/v1, /sync', async () => {
+test('API на тому самому походженні воркер не чіпає: /auth, /rest, /sync', async () => {
   const request = worker(json)
-  for (const path of ['/auth/v1/token', '/rest/v1/meal', '/sync/stream']) {
+  for (const path of ['/auth/token', '/rest/meal', '/sync/stream']) {
     assert.equal((await request(path)).handled, false, path)
   }
 })
@@ -105,7 +105,7 @@ test('навігація будь-якої адреси кладе HTML під �
 })
 
 test('навігація, що повернула не HTML, у кеш оболонки не потрапляє', async () => {
-  const result = await worker(json)('/rest/v1/meal', { mode: 'navigate' })
+  const result = await worker(json)('/rest/meal', { mode: 'navigate' })
   assert.equal(result.handled, true)
   assert.deepEqual(result.stored, [])
 })

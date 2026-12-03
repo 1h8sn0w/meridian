@@ -7,7 +7,6 @@ import { SYNCED_TABLES } from '../lib/powersync/schema'
 import { LocalDbPending } from './RequireLocalDb'
 import { Button, ErrorText, Hint, Panel } from './ui'
 import { intlLocale } from '../lib/i18n/locale'
-import { RichText } from '../lib/i18n/rich-text'
 import { useMessages } from '../lib/i18n/use-messages'
 
 const REJECTED_SHOWN = 5
@@ -56,29 +55,13 @@ function statusFailures(status: {
 }
 
 export function SyncPanel() {
-  const { configured, db, failure } = useSyncState()
+  const { db, failure } = useSyncState()
   const t = useMessages().sync
 
   if (failure) {
     return (
       <Panel title={t.title}>
         <LocalDbPending />
-      </Panel>
-    )
-  }
-
-  if (!configured) {
-    return (
-      <Panel title={t.title}>
-        <Hint>
-          <RichText
-            text={t.notConfigured}
-            parts={{
-              url: <code className="text-content">PUBLIC_POWERSYNC_URL</code>,
-              readme: <code className="text-content">infra/README.md</code>,
-            }}
-          />
-        </Hint>
       </Panel>
     )
   }

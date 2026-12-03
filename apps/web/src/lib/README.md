@@ -7,8 +7,11 @@
 
 | Модуль | Що |
 |--------|-----|
-| `auth.tsx` | Стан входу й сім'ї: сесія GoTrue, claim `family_id` |
-| `supabase.ts` | Один клієнт Supabase на вкладку |
+| `auth.tsx` | Стан входу й сім'ї: сесія Better Auth, claim `family_id` |
+| `auth-api.ts` | `fetch` по ендпоінтах Better Auth під `/auth` |
+| `token.ts` | JWT для PostgREST і PowerSync: кеш, single-flight, claims |
+| `rest.ts` | Один клієнт PostgREST (`/rest`) на вкладку, токен у кожному запиті |
+| `identity.ts` | Кеш особи для старту без мережі |
 | `oauth.ts` | Вхід і прив'язка Google, Discord, GitHub |
 | `public-env.ts` | Публічний конфіг рантаймом (`apps/web/README.md`) |
 | `release-gate.ts` | Мить запуску з `RELEASE_AT` і відлік до неї |
@@ -52,47 +55,37 @@
 
 ## auth.tsx
 
-**Сесія живе на пристрої:** вхід робить браузер через `@supabase/supabase-js`.
-Стан входу перевіряється один раз у кореневому маршруті (`AppGate`), і лише
-«увійшли й сім'я є» пускає до маршрутів застосунку.
+**Сесія — cookie Better Auth** (`httpOnly`); дані відкриває короткий JWT з
+`/auth/token`. Офіційного клієнта Better Auth немає: він тягне `nanostores` і
+своє сховище поруч з `AuthProvider`. Стан входу перевіряє `AppGate`.
 
-- **Після зміни членства обов'язковий `refreshSession()`.** Старий токен ще без
-  claim `family_id`, і застосунок бачитиме порожньо.
-- `onAuthStateChange` сам віддає `INITIAL_SESSION`, окремий `getSession()` не
-  потрібен; у колбеку — лише `setState` (вимога документації Supabase).
-  `SIGNED_OUT` гасить `linkReturn`: інакше наступний акаунт побачив би чужу
-  прив'язку.
-- Сім'я, склад і запрошення читаються без фільтра `family_id`: вибірку звужує
-  RLS. Відповіді для сім'ї, що встигла змінитись, відкидаються.
-- Інший `familyId` скидає сім'ю, склад і запрошення в рендері
-  (`shownFamilyId`), а не в ефекті.
-- `signUp` → `false`: сесії немає, GoTrue чекає підтвердження пошти. Термін
-  запрошення береться з бази, а не рахується тут.
-- Правила БД для членства й запрошень —
-  [`packages/db`](../../../../packages/db/README.md).
+- **Старт** (`restoreIdentity`): 401 — вихід і кеш стерто; мережа чи 5xx —
+  особа з кешу `meridian.identity` (не секрет), sync чекає мережі.
+- **Після входу й зміни членства — `refreshIdentity`**: старий токен ще без
+  claim `family_id`.
+- **Вихід:** `/auth/sign-out` → `disconnectPowerSync()` → забути токен і кеш.
+  SQLite лишається (чистить лише інша сім'я), тож черга переживає перелогін.
+- Сім'ю, склад і запрошення звужує RLS, без фільтра `family_id`; інший
+  `familyId` скидає їх у рендері (`shownFamilyId`).
 
-## supabase.ts
+## auth-api.ts, token.ts, rest.ts
 
-Один клієнт на вкладку: другий незалежно оновлював би той самий
-refresh-токен. Сесія — у `localStorage`;
-PKCE: повернення з `?code=` клієнт обмінює сам, якщо в сховищі є
-верифікатор, тож чужий `code` в адресі не чіпає.
-`familyIdFromToken` читає claim без перевірки підпису: це підказка
-інтерфейсу, доступ вирішує Postgres.
+- `AuthApiError` несе статус і код Better Auth для `authFailure`; 429 без
+  коду — `TOO_MANY_REQUESTS`. Реєстрація шле `name: ''` (поле обов'язкове).
+  `providers`: немає маршруту чи мережі — кнопок OAuth немає.
+- `token.ts`: кеш, поки до `exp` > 60 с, далі один запит на всіх;
+  відповідь після `invalidate()` в кеш не лягає. `readClaims` — без перевірки
+  підпису: підказка інтерфейсу, доступ вирішує Postgres.
+- `rest.ts`: `@supabase/postgrest-js` на `origin + /rest`; 401 —
+  `invalidate()` і один повтор.
 
 ## oauth.ts
 
-- Кнопки — лише для `true` у `external` з `/auth/v1/settings`; збій запиту —
-  екран як без OAuth. Помилку повернення (`?error_code=`) віддає
-  `initialize()`, `redirectError` бере код із `details` для `authFailure`.
-  `withoutRedirectError` прибирає її з адреси (supabase-js чистить лише
-  `code`).
-- Пошти може не бути (Discord без `email`): `auth.tsx` пише `''` як `null`.
-- Прив'язка (`startLink`) вертає на `/family`; позначка в `sessionStorage`
-  каже `auth.tsx`, що повернення — з прив'язки (`linkReturn`), а не вхід.
-  Що не відв'язується — тести `signInMethods`.
-- `redirectFailure` гасне з сесією, `linkReturn` — з переходом на інший шлях
-  (`dismissReturnNotices` в `AppGate`).
+- Помилка повернення — `?error=`: `redirectErrorCode` для `authFailure`,
+  `withoutRedirectError` чистить адресу.
+- `startLink` вертає на `/family`; позначка в `sessionStorage` робить
+  повернення `linkReturn`. Адреса є лише в пошти: акаунти Better Auth пошти
+  провайдера не тримають.
 
 ## messages.ts
 
@@ -240,6 +233,10 @@ PKCE: повернення з `?code=` клієнт обмінює сам, як�
 - **Наздоганяння прокрутки — 5 с від монтування** (`catchUpScroll`): локальна
   база відповідає за десятки мілісекунд. Повільніший телефон — підняти
   `timeoutMs`.
+- **Вихід без мережі — лише на пристрої:** cookie лишається, і наступний
+  старт з мережею знову впускає. Апгрейд — повторити `/auth/sign-out` пізніше.
+- **Сесія, що спливла під час роботи, не виводить на екран входу:** PostgREST
+  і sync отримують 401, вихід — на наступному старті.
 - **«Куплено» — на продукт, а не на кількість** (`shopping_check` за
   `item.key`): куплене «На 3 дні» видно купленим і в «Увесь план», де
   кількість більша. Апгрейд — кількість у позначці.
