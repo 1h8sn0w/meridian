@@ -58,6 +58,7 @@ pnpm-воркспейс. Команди — скрипти кореневого 
 | `apps/web/src/lib/powersync` | Синхронізація на пристрої: схема, конектор, `enqueue` | [`README.md`](apps/web/src/lib/powersync/README.md) |
 | `apps/web/src/lib/i18n` | Мова інтерфейсу: словники `uk`/`en`/`pl`/`de`, вибір мови, `Intl` | [`README.md`](apps/web/src/lib/i18n/README.md) |
 | `apps/web/src/routes` | Тонкі маршрути TanStack; `routeTree.gen.ts` генерується й комітиться | `apps/web/README.md` |
+| `apps/auth` | Сервіс входу на Better Auth: email і пароль, сесія, JWT (EdDSA, JWKS) для PostgREST і PowerSync | [`README.md`](apps/auth/README.md) |
 | `packages/core` | Домен чистим TS: генератор, заміна, провенанс, покупки, стартовий набір, виведені id | [`README.md`](packages/core/README.md) |
 | `packages/db` | SQL-міграції Postgres, `migrate.sh`, RLS, модель сім'ї | [`README.md`](packages/db/README.md) |
 | `packages/db/migrations` | Файли міграцій і таблиця «міграція → що робить» | [`README.md`](packages/db/migrations/README.md) |
@@ -84,10 +85,10 @@ V1 (прототип в одному HTML) видалено в MER-68 — шук
 
 Правила, що не належать одній теці:
 
-- **Один claim тримає все.** `family_id` у JWT кладе хук доступу GoTrue
-  (`compose.yaml`), на ньому стоять RLS (`public.current_family_id()`) і стріми
-  PowerSync (`auth.parameter('family_id')`). Немає claim — порожньо й без
-  помилок.
+- **Один claim тримає все.** `family_id` у JWT кладе сервіс входу
+  (`apps/auth`, `tokenClaims`), на ньому стоять RLS
+  (`public.current_family_id()`) і стріми PowerSync
+  (`auth.parameter('family_id')`). Немає claim — порожньо й без помилок.
 - **Синхронна таблиця змінюється в чотирьох місцях разом:** міграція
   (публікація `powersync`, `GRANT SELECT` для `powersync_role`),
   `infra/powersync/sync-config.yaml`, `AppSchema` і

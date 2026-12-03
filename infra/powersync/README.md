@@ -21,7 +21,7 @@
   `auth.parameter('family_id')` у правилах і `public.current_family_id()` у
   політиках читають одне значення, тож розійтися вони не можуть. Немає claim —
   немає й даних. Для акаунта без сім'ї це правильний стан, але так само
-  виглядає й неввімкнений хук доступу GoTrue: порожньо й без помилок. Перше, що
+  виглядає й збій видачі claim у `auth` (`tokenClaims`): порожньо й без помилок. Перше, що
   перевіряти, — чи є `family_id` у токені
   ([`infra/DECISIONS.md`](../DECISIONS.md#перевірка-на-живому-стеку)).
 - **`family_data` має `auto_subscribe: true`.** Клієнт отримує дані відразу
@@ -62,10 +62,9 @@
   анонімізовану телеметрію не віддаємо.
 - **`sslmode: disable`** для реплікації й сховища: усередині docker-мережі TLS
   немає. Підключення пряме до `db` — логічна реплікація пулера не терпить.
-- **`client_auth`:** `supabase: true` із явним `jwks_uri` — автовизначення
-  проєкту з рядка підключення для self-host не спрацьовує. Поруч
-  `supabase_jwt_secret` (HS256, MER-46) і `audience: ['authenticated']`; чому
-  обидва способи — [`DECISIONS.md`](../DECISIONS.md#рішення-які-тут-прийняті).
+- **`client_auth`:** лише `jwks_uri` сервісу `auth` (EdDSA, MER-200) і
+  `audience: ['meridian']`; спільного секрету й `supabase: true` немає. Ключ
+  після ротації видно до ~1 хв — [`DECISIONS.md`](../DECISIONS.md#рішення-які-тут-прийняті).
 - **`healthcheck.probes.use_http`** — `GET /probes/liveness` і
   `/probes/startup`; liveness смикає healthcheck контейнера в `compose.yaml`.
 - Обидва файли починаються директивою `# yaml-language-server: $schema=…` —

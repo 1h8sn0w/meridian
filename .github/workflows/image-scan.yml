@@ -18,6 +18,7 @@ jobs:
           - meridian-db
           - meridian-powersync
           - meridian-init
+          - meridian-auth
         tag: [staging]
     steps:
       - uses: actions/checkout@v7

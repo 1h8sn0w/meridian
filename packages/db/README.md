@@ -75,14 +75,15 @@ slot)`, `day_index` — довідковий номер дня в тижні. Р
 рівня JWT, а не `app_metadata` (MER-45: як приклад RBAC Supabase, простіше
 PowerSync); друга гілка у функції нічого не коштує.
 
-**Claim кладе хук доступу GoTrue** (`public.custom_access_token_hook`,
-MER-45) з `family_member` — при вході й при оновленні. Немає членства — немає
-claim, і клієнт не бачить нічого: це нормальний стан нового акаунта. Хук
-вмикає compose (`infra/DECISIONS.md`).
+**Claim кладе сервіс `auth`** (`public.member_family_id`, MER-200; до нього —
+хук GoTrue `public.custom_access_token_hook`, MER-45, прибирається на cutover
+MER-207) з `family_member` — на кожному `/auth/token`. Немає членства — немає
+claim, і клієнт не бачить нічого: це нормальний стан нового акаунта
+(`apps/auth/README.md`).
 
-**Хук — `SECURITY DEFINER`, свідомо не як у документації:** там роль
-`supabase_auth_admin` з політикою «бачить усе», що для `family_member`
-ламало б ізоляцію сімей. EXECUTE має лише сервер авторизації.
+**Функція claim — `SECURITY DEFINER`** (`member_family_id`, як і хук GoTrue
+до неї): політика «ця роль бачить усе» на `family_member` ламала б ізоляцію
+сімей. EXECUTE має лише `meridian_auth`.
 
 **Членство змінюють лише функції** (`create_family`, `create_family_invite`,
 `accept_family_invite`, `SECURITY DEFINER`): у акаунта без сім'ї немає claim.
@@ -137,6 +138,10 @@ migrate.sh`, без змінної — помилка з прикладом ря
 - **Ім'я файлу підставляється в SQL рядком, а не через `-v`:** змінні psql
   розгортає лише в тому, що читає сам (`-f`, stdin), а `-c` іде на сервер як
   є.
+- **Пароль `meridian_auth`** ставить `migrate.sh` після міграцій із
+  `POSTGRES_PASSWORD` (як `roles.sql` для `authenticator`): роль заводить
+  міграція `0017`, а `roles.sql` на наявному томі вже не виконується. Без
+  змінної (ручний `pnpm db:migrate`) крок пропускається.
 - **Успадкований журнал drizzle** переноситься раз: N рядків у
   `drizzle.__drizzle_migrations` — N перших файлів застосовано, схема
   `drizzle` зникає. Інакше `0000` і `0002` накотилися б удруге й стек не

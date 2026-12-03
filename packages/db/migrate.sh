@@ -36,6 +36,12 @@ done
 
 echo 'міграції на місці'
 
+if [ -n "${POSTGRES_PASSWORD:-}" ]; then
+  psql_ -v pw="$POSTGRES_PASSWORD" <<'SQL'
+ALTER ROLE meridian_auth WITH PASSWORD :'pw';
+SQL
+fi
+
 if [ -n "${STARTER_SET_PATH:-}" ]; then
   if [ -s "$STARTER_SET_PATH" ]; then
     if psql_ <<'SQL'

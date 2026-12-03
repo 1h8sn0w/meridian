@@ -29,6 +29,9 @@ jobs:
           - name: meridian-init
             context: infra/images
             file: infra/images/init.Dockerfile
+          - name: meridian-auth
+            context: .
+            file: infra/images/auth.Dockerfile
     steps:
       - uses: actions/checkout@v7
         with:

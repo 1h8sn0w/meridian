@@ -9,9 +9,9 @@ Docker Compose стека, Caddy, PowerSync, образ застосунку й 
 | `README.md` | Інструкція для людини: установка, домен, реєстрація, стартовий набір, готовий образ |
 | `../compose.yaml` | Увесь стек: init, db, migrate, auth, rest, powersync, caddy |
 | `../.env.example` | Необов'язковий: усе має типові значення. Секретів тут немає й не буде |
-| `init/generate-secrets.mjs` | Генерує секрети у спільний том при першому запуску |
+| `init/generate-secrets.mjs` | Дописує відсутні секрети в спільний том і щоразу переписує `postgrest.conf` |
 | `db/roles.sql` | Паролі службових ролей Postgres — раз, під час ініціалізації бази |
-| `images/*.Dockerfile` | Похідні образи `init`, `db` (його ж бере `migrate`), `powersync`: свіжі пакети Alpine (нижче, MER-181) |
+| `images/*.Dockerfile` | Похідні образи `init`, `db` (його ж бере `migrate`), `powersync`: свіжі пакети Alpine (нижче, MER-181); `auth` — сервіс входу `apps/auth` (MER-200) |
 | `web.Dockerfile` | Образ `caddy`: Caddy зі статичною збіркою `apps/web`. Контекст збірки — корінь репозиторію ([README](caddy/README.md#образ-застосунку)) |
 | `caddy-build/main.go` | Точка входу Caddy для власної збірки бінарника ([README](caddy/README.md#що-всередині-образу)) |
 | `caddy/Caddyfile` | Єдиний вхід: одне походження, чотири маршрути ([README](caddy/README.md)) |
@@ -38,9 +38,9 @@ Dockerfile офіційного образу (`caddyserver/caddy-docker`). Ін�
 
 - **Версії образів (MER-171)** новіші за офіційний compose Supabase: той пінить
   образи з CVE, для яких уже є виправлення. Тег стороннього образу живе в
-  `FROM` його `images/*.Dockerfile`, у `compose.yaml` — лише GoTrue й
-  PostgREST. Новий тег — це реліз-нотатки й міграції між версіями (GoTrue й
-  PowerSync мігрують свої таблиці на старті), потім стек із наявним томом і з нуля: вхід, `create_family`, запис через
+  `FROM` його `images/*.Dockerfile`, у `compose.yaml` — лише PostgREST. Новий
+  тег — це реліз-нотатки й міграції між версіями (PowerSync мігрує свої
+  таблиці на старті), потім стек із наявним томом і з нуля: вхід, `create_family`, запис через
   PostgREST, `rpc/starter_set`, потік sync. Postgres — лише в межах мажору 17:
   том той самий, `pg_upgrade` не потрібен.
 - **`$$` в оболонках сервісів** — екранований долар: Compose перетворює його
@@ -56,42 +56,12 @@ Dockerfile офіційного образу (`caddyserver/caddy-docker`). Ін�
   Стартовий набір монтується з `STARTER_SET_FILE`; не задано — `/dev/null`.
   `create_host_path: false` — хибний шлях зупиняє запуск, а не створює
   порожній каталог.
-- **`auth`:** `GOTRUE_MAILER_AUTOCONFIRM=true` типово, бо пошти в стеку немає і
-  лист підтвердження нікуди б не пішов (закрити реєстрацію — `README.md`).
-- **`auth`, OAuth (MER-162):** `GOTRUE_EXTERNAL_{GOOGLE,DISCORD,GITHUB}_*` з
-  `.env`, типово вимкнено. `REDIRECT_URI` = `${APP_URL}/auth/v1/callback`:
-  `handle_path /auth/v1/*` віддає його GoTrue, не SPA. `URI_ALLOW_LIST` не
-  треба: GoTrue пускає `redirect_to` з хостом `SITE_URL`
-  (`IsRedirectURLValid`). `API_EXTERNAL_URL` лишився без `/auth/v1`: OAuth
-  вбудованих провайдерів його не бере (лише листи й `custom:`-провайдери).
-- **`auth`, прив'язка (MER-163):** `GOTRUE_SECURITY_MANUAL_LINKING_ENABLED=true`
-  відкриває `/user/identities/authorize` і `DELETE /user/identities/{id}`.
-  `GOTRUE_EXPERIMENTAL_PROVIDERS_WITH_OWN_LINKING_DOMAIN` типово
-  `google,discord,github` вимикає автоприв'язку за поштою: у GoTrue v2.199.0
-  `DetermineAccountLinking` (`internal/models/linking.go`) рахує пошту
-  підтвердженою, якщо `email.Verified || config.Mailer.Autoconfirm`, а GitHub
-  (`provider/github.go`) віддає всі адреси з `/user/emails`, і непідтверджені.
-  З нашим типовим `AUTOCONFIRM=true` це захоплення акаунта чужим входом.
-  З v2.198.0 змінна застаріла, але діє: `ApplyDefaults`
-  (`internal/conf/configuration.go`) переносить список у
-  `GOTRUE_EXPERIMENTAL_PROVIDER_LINKING_DOMAINS` як `провайдер=провайдер`, тобто
-  кожен провайдер і далі у власному домені.
-- **`auth`, ліміти (MER-170):** `GOTRUE_RATE_LIMIT_HEADER=X-Real-IP`. Без
-  нього GoTrue v2.199.0 не застосовує жодного ліміту за IP
-  (`performRateLimitingWithHeader`). Вхід паролем і оновлення токена — лімітер
-  `Token`: сплеск 30, далі `GOTRUE_RATE_LIMIT_TOKEN_REFRESH` (150) на 5 хв з
-  адреси. `X-Real-IP`, а не `X-Forwarded-For`: GoTrue бере перше значення
-  списку, а за довіреним проксі перше значення XFF пише клієнт. Заголовок
-  ставить Caddy (`caddy/README.md`). `Sb-Forwarded-For` вимкнений типово
-  (`GOTRUE_SECURITY_SB_FORWARDED_FOR_ENABLED`), його не вмикати.
-  `GOTRUE_PASSWORD_MIN_LENGTH=10` діє на реєстрацію й зміну пароля; вхід
-  коротшим наявним паролем проходить (у відповіді лише поле `weak_password`),
-  тож форма вимагає мінімум лише при реєстрації (`NEW_PASSWORD_MIN_LENGTH` в
-  `AuthScreen`).
-  Ціна: вхід через провайдера без ручної прив'язки створює окремий акаунт
-  з `is_sso_user=true`, і `PUT /user` не дає йому задати пароль чи пошту.
-  Ручна прив'язка (`linkIdentityToUser`) пошти не звіряє: людина вже увійшла.
-  Відв'язати останню ідентичність GoTrue не дає (`single_identity_not_deletable`).
+- **`auth`** — Better Auth (`apps/auth`, MER-200): роль `meridian_auth`,
+  `DATABASE_URL` збирає оболонка з `POSTGRES_PASSWORD`. Healthcheck —
+  `GET /auth/ok` через `node -e fetch` (без `wget`). `rest` і `powersync`
+  чекають на `auth: service_healthy`: ключ підпису має бути в `authn.jwks` до
+  першого запиту ([README](../apps/auth/README.md#ensuresigningkey)). Закрита
+  реєстрація, ліміти й OAuth — MER-203 і MER-205; до них реєстрація відкрита.
 - **`powersync`:** імена `PS_*` обов'язкові — `!env` у `service.yaml` приймає
   лише їх. Healthcheck смикає HTTP-пробу `/probes/liveness`
   (`healthcheck.probes.use_http` у `service.yaml`).
@@ -143,9 +113,9 @@ Dockerfile офіційного образу (`caddyserver/caddy-docker`). Ін�
   `main` і `latest`.
 - `image-scan.yml` раз на тиждень сканує вже опублікований `staging`,
   JS-залежності цієї гілки (`pnpm audit`) і сторонні образи стека (MER-171):
-  job `scan` — чотири наші опубліковані образи, job `stack-images` бере з
-  `docker compose config` образи сервісів без `build` (після MER-181 це GoTrue
-  й PostgREST), матриця `stack` сканує кожен із реєстру. Усі скани суворі:
+  job `scan` — п'ять наших опублікованих образів, job `stack-images` бере з
+  `docker compose config` образи сервісів без `build` (після MER-200 — лише
+  PostgREST), матриця `stack` сканує кожен із реєстру. Усі скани суворі:
   будь-яка Critical/High — червоний, без `only-fixed`, VEX і винятків, навіть
   коли виправлення ще немає. Червоний скан — сигнал шукати новіший тег для
   `compose.yaml` або перезбирати самим (нижче). Той самий файл лежить і на `main`:
@@ -164,9 +134,8 @@ workflow запускається лише з тієї гілки, в якій �
 тягнуть Critical/High (zlib, openssl, musl в Alpine). Upstream їх не
 перезбирає тижнями, тож `db`, `powersync` і `init` — надбудови в `images/`:
 свіжі пакети, як у runtime-стадії `caddy`, або інша гілка Alpine. PostgREST
-(0/0 і без оболонки) і GoTrue — оригінали: GoTrue до cutover на Better Auth
-лишається стоковим, разом із його знахідками й червоним `stack` в Image Scan
-(MER-200):
+(0/0 і без оболонки) — оригінал. `auth` — наш власний сервіс, але образ
+зібрано за тим самим зразком:
 
 - **`db` — `FROM` оригіналу й `apk upgrade`.** `USER`, `ENTRYPOINT`, `CMD` і
   `HEALTHCHECK` успадковуються. Postgres тут із Nix, тож `apk upgrade` чіпає
@@ -190,7 +159,13 @@ workflow запускається лише з тієї гілки, в якій �
   запускає `node generate-secrets.mjs` на вбудованих модулях, а всі
   npm-знахідки сканера сиділи у вбудованому npm. Alpine 3.23 — з тієї ж
   причини, що й `powersync`.
-- **Шлагбаум суворий для всіх чотирьох образів** (Docker Publish і job `scan`),
+- **`auth` — `apps/auth` на `alpine:3.23`, як `powersync`.** Build-стадія
+  `node:<версія>-alpine3.23` ставить лише прод-залежності пакета точно за
+  lockfile (`pnpm install --prod --filter`; `pnpm deploy` без
+  `injectWorkspacePackages` резолвить заново), runtime — `apk upgrade`, `libstdc++`, бінарник
+  `node` і `/app`, без npm; uid 902. Контекст — корінь репозиторію (lockfile
+  воркспейсу). `NODE_VERSION` — та сама, що в `powersync`.
+- **Шлагбаум суворий для всіх п'яти образів** (Docker Publish і job `scan`),
   як і решта сканів (вище).
 - **Self-host збирає їх сам**, як `caddy`: namespace Docker Hub у
   репозиторії не зашитий (`README.md`, «Готовий образ»), тож `compose.yaml`
@@ -216,13 +191,16 @@ PID 1 лишається за `sh` і сигнал зупинки не дохо�
 
 > **Наслідок.** У образі PostgREST немає навіть `/bin/sh` — він єдиний
 > отримує згенерований конфіг-файл. Файли в томі мають права 0644, а не 0600:
-> GoTrue, PostgREST і PowerSync працюють не від root (uid `supabase`, 1000 і
-> 901).
+> `auth`, PostgREST і PowerSync працюють не від root (uid 902, 1000 і 901).
 
 **`generate-secrets.mjs`:** `app.env` читає `sh`, тож рядки `KEY=VALUE` без
-пробілів і лапок (значення — hex і base64url). `JWT_SECRET` — 64 hex (GoTrue
-вимагає ≥ 32 символів), один на стек: ним PostgREST і PowerSync перевіряють
-токени (MER-46). Anon-ключ — HS256 у формі `generate-keys.sh` Supabase
+пробілів і лапок (значення — hex і base64url). Наявні ключі не чіпає, а
+відсутні дописує в кінець: так наявний том отримує `BETTER_AUTH_SECRET`
+(MER-200) без зміни пароля бази. `postgrest.conf` переписує щоразу — його
+вміст іде з коду, а не з тому. `BETTER_AUTH_SECRET` — 64 hex, шифрує
+приватні ключі підпису в `authn.jwks`. `JWT_SECRET` і anon-ключ лишаються
+лише для `caddy` до клієнта без `supabase-js` (MER-201) і зникають на
+cutover (MER-207); токени ними більше ніхто не перевіряє. Anon-ключ — HS256 у формі `generate-keys.sh` Supabase
 (`role`, `iss: supabase`) зі строком 10 років: це конфіг сервісів, а не сесія,
 і коротший строк одного дня мовчки зупинив би самохост. `db-uri` PostgREST —
 під `authenticator`, звідки він перемикається на `anon`/`authenticated` за
@@ -245,10 +223,13 @@ supavisor у коді не згадуються. Разом з ними пішл
 > решті (`pgbouncer`, `supabase_storage_admin`, `supabase_functions_admin`)
 > свідомо ні. Пароль — через `\set` зі змінної, яку приносить оболонка `db`.
 
-**Хук доступу — рядок у `compose.yaml`, а не крок установки.** Без
-`GOTRUE_HOOK_CUSTOM_ACCESS_TOKEN_*` GoTrue не покличе
-`public.custom_access_token_hook`, у токені не буде claim `family_id`, і
-застосунок не побачить жодного рядка — мовчки (MER-45).
+**Токен — EdDSA з JWKS, без спільного секрету (MER-200).** Ключ підпису
+знає лише `auth`; PostgREST бере публічні ключі з `authn.jwks` через
+`db-pre-config = postgrest.pre_config` (URL JWKS він не тягне) і перечитує їх
+за `NOTIFY` тригера, PowerSync — з `http://auth:3000/auth/jwks`. `aud` =
+`meridian` (`jwt-aud` у `postgrest.conf`, `audience` у `service.yaml`).
+Claim `family_id` кладе сам `auth` (`public.member_family_id`), без хука:
+немає членства — немає claim, і застосунок не бачить жодного рядка, мовчки.
 
 **Схему накочує стек, а не людина.** `migrate` — одноразовий сервіс, і все, що
 працює з даними, чекає на його успішне завершення
@@ -272,12 +253,9 @@ RLS і хука. Як саме — `packages/db/README.md` (MER-69).
 `powersync_role` (`LOGIN REPLICATION BYPASSRLS` + `SELECT`) уже заводить
 MER-44, але **без пароля** — секрети в git не потрапляють.
 
-**PowerSync перевіряє токени спільним секретом, а не JWKS** (MER-46). GoTrue у
-self-host досі підписує токени симетричним ключем: `kid` немає, а
-`/.well-known/jwks.json` віддає `{"keys":[]}`. Тому в `service.yaml` поруч із
-`jwks_uri` стоїть `supabase_jwt_secret`. Без нього sync відповідає
-`401 PSYNC_S2101`, і виглядає це як «правила не працюють». Обидва способи
-поруч навмисно: після переходу на асиметричні ключі JWKS почне вигравати сам.
+**PowerSync перевіряє токени за JWKS сервісу `auth`** (MER-200; до нього —
+спільним секретом GoTrue, MER-46). Нового ключа після ротації він не бачить
+до ~1 хв і відповідає `401 PSYNC_S2101`; клієнт PowerSync повторює сам.
 
 **Сервера застосунку немає — лише файли й конфіг.** Від стека потрібен рівно
 публічний конфіг (`PUBLIC_*`), і його Caddy вписує в `/env.js` шаблоном.
@@ -294,11 +272,10 @@ docker compose logs auth | grep -i error
 docker compose logs powersync | grep "New checkpoint"
 ```
 
-Перша — що в токені є `family_id`, інакше RLS не покаже жодного рядка
-(MER-45). Друга — що бакет сім'ї зійшовся: після входу в логах PowerSync
+Перша — що `auth` стартував (розбіжність схеми чи відсутня змінна — тут) і
+видає токени. Друга — що бакет сім'ї зійшовся: після входу в логах PowerSync
 з'являється `family_data|0["<family_id>"]`, тобто claim доїхав і правила його
-прочитали (MER-46). Порожньо й без помилок — див.
-абзац про хук доступу вище.
+прочитали (MER-46). Порожньо й без помилок — див. абзац про токен вище.
 
 ---
 
@@ -309,8 +286,7 @@ docker compose logs powersync | grep "New checkpoint"
 | конфіг називається `powersync.yaml` | `service.yaml` (+ окремий `sync-config.yaml`), шлях задається `POWERSYNC_CONFIG_PATH` | `powersync-ja/self-host-demo` |
 | `client_auth.allow_local_jwks` вмикає локальні JWKS-адреси | такого ключа більше немає; є зворотний `block_local_jwks` (типово `false`) | JSON-схема `@powersync/service-schema` |
 | «bucket по `family_id`» | бакети — legacy `bucket_definitions`; актуальні Sync Streams з `config: edition: 3`, параметр — `auth.parameter('family_id')` | docs.powersync.com/sync/streams |
-| для перевірки токенів досить `PS_JWKS_URL` | self-host GoTrue лишається на HS256, JWKS порожній — потрібен ще `client_auth.supabase_jwt_secret` | розділ вище, перевірено на живому стеку |
 
-Імена змінних із контракту (`PS_DATABASE_URI`, `PS_JWKS_URL`, `PUBLIC_*`)
+Імена змінних із контракту (`PS_DATABASE_URI`, `PUBLIC_*`)
 збережено: у конфізі PowerSync вони підставляються через `!env`, а той приймає
 будь-яке ім'я з префіксом `PS_`.
