@@ -3,7 +3,7 @@ import type { BetterAuthOptions } from 'better-auth'
 import { jwt } from 'better-auth/plugins'
 import pg from 'pg'
 
-export const AUTH_SCHEMA = 'authn'
+const AUTH_SCHEMA = 'authn'
 export const AUDIENCE = 'meridian'
 export const TOKEN_LIFETIME = '15m'
 

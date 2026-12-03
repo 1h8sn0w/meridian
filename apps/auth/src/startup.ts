@@ -29,8 +29,6 @@ export function schemaDrift(
 }
 
 export class SchemaDriftError extends Error {
-  readonly drift: string[]
-
   constructor(drift: string[]) {
     super(
       [
@@ -40,7 +38,6 @@ export class SchemaDriftError extends Error {
       ].join('\n'),
     )
     this.name = 'SchemaDriftError'
-    this.drift = drift
   }
 }
 

@@ -185,6 +185,9 @@ demo- і seed-дані, README, коміти, PR, задачі й докумен
   стартера TanStack Start), `unrs-resolver` (`eslint-plugin-import-x`) і
   `@journeyapps/wa-sqlite` (його postinstall тягне бінарник
   SQLite під версію PowerSync, без нього клієнтської бази немає, MER-46).
+  `overrides`: `nanostores` вирізано з дерева `better-auth` (потрібен лише його
+  браузерним клієнтам, MER-200), `cross-spawn` ≥ 7.1.2 у dev-ланцюжку eslint
+  (GHSA-ghv9-86vm-4v8m, Critical).
   `ignoredOptionalDependencies: @napi-rs/canvas` — рендер PDF у Node (37 МБ),
   а потрібен лише текстовий шар у браузері (MER-52).
 - **ESLint спільний:** правила — `eslint.config.base.mjs` у корені, `eslint.config.js`
