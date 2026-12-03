@@ -9,10 +9,9 @@ const env = readAuthEnv({
 const pool = createPool(env.databaseUrl)
 
 try {
-  const plan = await getMigrations(
-    authOptions(env, pool, familyLookup(pool)),
-    { throwOnUnsafe: false },
-  )
+  const plan = await getMigrations(authOptions(env, pool, familyLookup(pool)), {
+    throwOnUnsafe: false,
+  })
   process.stdout.write(`${await plan.compileMigrations()}\n`)
 } finally {
   await pool.end()

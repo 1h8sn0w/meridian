@@ -86,7 +86,10 @@ test('токен підписано EdDSA з kid для PostgREST і PowerSync, 
 
 test('family_id потрапляє в токен лише тоді, коли користувач у сім’ї', async () => {
   const familyId = '7f2b8a4e-0d7c-4a8e-9a51-2c1f0e6b9d33'
-  assert.equal((await issueToken(setup(familyId).auth)).payload.family_id, familyId)
+  assert.equal(
+    (await issueToken(setup(familyId).auth)).payload.family_id,
+    familyId,
+  )
   assert.equal('family_id' in (await issueToken(setup().auth)).payload, false)
 })
 
