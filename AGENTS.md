@@ -58,6 +58,7 @@ pnpm-воркспейс. Команди — скрипти кореневого 
 | `apps/web/src/lib/powersync` | Синхронізація на пристрої: схема, конектор, `enqueue` | [`README.md`](apps/web/src/lib/powersync/README.md) |
 | `apps/web/src/lib/i18n` | Мова інтерфейсу: словники `uk`/`en`/`pl`/`de`, вибір мови, `Intl` | [`README.md`](apps/web/src/lib/i18n/README.md) |
 | `apps/web/src/routes` | Тонкі маршрути TanStack; `routeTree.gen.ts` генерується й комітиться | `apps/web/README.md` |
+| `apps/auth` | Сервіс входу на Better Auth: email і пароль, сесія, JWT (EdDSA, JWKS) для PostgREST і PowerSync | [`README.md`](apps/auth/README.md) |
 | `packages/core` | Домен чистим TS: генератор, заміна, провенанс, покупки, стартовий набір, виведені id | [`README.md`](packages/core/README.md) |
 | `packages/db` | SQL-міграції Postgres, `migrate.sh`, RLS, модель сім'ї | [`README.md`](packages/db/README.md) |
 | `packages/db/migrations` | Файли міграцій і таблиця «міграція → що робить» | [`README.md`](packages/db/migrations/README.md) |
@@ -84,10 +85,10 @@ V1 (прототип в одному HTML) видалено в MER-68 — шук
 
 Правила, що не належать одній теці:
 
-- **Один claim тримає все.** `family_id` у JWT кладе хук доступу GoTrue
-  (`compose.yaml`), на ньому стоять RLS (`public.current_family_id()`) і стріми
-  PowerSync (`auth.parameter('family_id')`). Немає claim — порожньо й без
-  помилок.
+- **Один claim тримає все.** `family_id` у JWT кладе сервіс входу
+  (`apps/auth`, `tokenClaims`), на ньому стоять RLS
+  (`public.current_family_id()`) і стріми PowerSync
+  (`auth.parameter('family_id')`). Немає claim — порожньо й без помилок.
 - **Синхронна таблиця змінюється в чотирьох місцях разом:** міграція
   (публікація `powersync`, `GRANT SELECT` для `powersync_role`),
   `infra/powersync/sync-config.yaml`, `AppSchema` і
@@ -184,6 +185,9 @@ demo- і seed-дані, README, коміти, PR, задачі й докумен
   стартера TanStack Start), `unrs-resolver` (`eslint-plugin-import-x`) і
   `@journeyapps/wa-sqlite` (його postinstall тягне бінарник
   SQLite під версію PowerSync, без нього клієнтської бази немає, MER-46).
+  `overrides`: `nanostores` вирізано з дерева `better-auth` (потрібен лише його
+  браузерним клієнтам, MER-200), `cross-spawn` ≥ 7.1.2 у dev-ланцюжку eslint
+  (GHSA-ghv9-86vm-4v8m, Critical).
   `ignoredOptionalDependencies: @napi-rs/canvas` — рендер PDF у Node (37 МБ),
   а потрібен лише текстовий шар у браузері (MER-52).
 - **ESLint спільний:** правила — `eslint.config.base.mjs` у корені, `eslint.config.js`

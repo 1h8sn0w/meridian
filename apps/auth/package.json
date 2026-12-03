@@ -1,0 +1,22 @@
+{
+  "name": "@meridian/auth",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "schema": "node src/schema.ts",
+    "typecheck": "tsc",
+    "lint": "eslint",
+    "test": "node --test \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "better-auth": "^1.7.29",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "@types/pg": "^8.23.1",
+    "eslint": "^10.16.0",
+    "typescript": "^6.0.2"
+  }
+}

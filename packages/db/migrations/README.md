@@ -29,3 +29,4 @@
 | `0014_profile_with_snack.sql` | MER-78: `profile.with_snack` — чи є в днях профілю перекус, `boolean NOT NULL DEFAULT true` |
 | `0015_meal_macros_approx.sql` | MER-141: `meal.macros_approx` — «≈» на БЖВ, `boolean NOT NULL DEFAULT false` |
 | `0016_shopping_extra.sql` | MER-154: `shopping_extra` — свої пункти списку покупок, без відбитка плану |
+| `0017_authn.sql` | MER-200: схема `authn` (таблиці Better Auth з `pnpm --filter @meridian/auth schema`, camelCase як є), роль `meridian_auth` (пароль ставить `migrate.sh`), `public.member_family_id(uuid)` для claim, `postgrest.pre_config()` (JWKS з `authn.jwks`, вікно grace — доба) і тригер `NOTIFY pgrst` на `authn.jwks` |

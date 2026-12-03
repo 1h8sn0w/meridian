@@ -20,10 +20,8 @@ sync_config:
   path: sync-config.yaml
 
 client_auth:
-  supabase: true
-  jwks_uri: !env PS_JWKS_URL
-  supabase_jwt_secret: !env PS_JWT_SECRET
-  audience: ['authenticated']
+  jwks_uri: http://auth:3000/auth/jwks
+  audience: ['meridian']
 
 healthcheck:
   probes:
