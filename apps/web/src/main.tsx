@@ -1,7 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
 import { routeTree } from './routeTree.gen'
-import { readPublicEnv } from './lib/public-env'
 import { AuthProvider } from './lib/auth'
 import { SyncProvider } from './lib/powersync/provider'
 import { Sky, applySky, markClassicScrollbar } from './components/Sky'
@@ -27,8 +26,6 @@ declare module '@tanstack/react-router' {
   }
 }
 
-const env = readPublicEnv()
-
 applySky(minutesOf(new Date()), DEFAULT_MEAL_WINDOWS)
 markClassicScrollbar()
 applyLocale()
@@ -40,8 +37,8 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 
 createRoot(document.getElementById('root') as HTMLElement).render(
-  <AuthProvider env={env}>
-    <SyncProvider env={env}>
+  <AuthProvider>
+    <SyncProvider>
       <MealWindowsProvider>
         <Sky />
         <ClickSpark />

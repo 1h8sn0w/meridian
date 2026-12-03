@@ -77,10 +77,6 @@ export const en: Messages = {
     family: 'Family',
   },
   gate: {
-    notConfigured: 'The app is not configured',
-    noSupabase: 'No Supabase address',
-    serverMissing:
-      'The server did not get {url} and {key}. Where to find them: {readme}; for {dev}: {example}.',
     loading: 'One moment…',
     localDbPending: 'Preparing the local database…',
   },
@@ -229,10 +225,6 @@ export const en: Messages = {
     passwordHint: 'At least 10 characters.',
     submitSignIn: 'Sign in',
     submitSignUp: 'Sign up',
-    confirmSent: (address) =>
-      'Account created. A confirmation email was sent to ' +
-      address +
-      ' — open it and come back here to sign in.',
     noAccount: 'No account yet? ',
     haveAccount: 'Already have an account? ',
     orContinueWith: 'or',
@@ -377,8 +369,6 @@ export const en: Messages = {
   },
   sync: {
     title: 'Sync',
-    notConfigured:
-      'Not configured: the server did not get {url}. The app works, but the data stays on this device. Where to find the address: {readme}.',
     error: 'Error',
     online: 'Online',
     connecting: 'Connecting…',
@@ -425,24 +415,20 @@ export const en: Messages = {
   },
   errors: {
     auth: {
-      invalid_credentials: 'Wrong email or password.',
-      email_not_confirmed: 'The email is not confirmed yet — check your inbox.',
-      user_already_exists: 'This account already exists. Try signing in.',
-      weak_password: 'The password is too short. At least 10 characters.',
-      validation_failed: 'Check the email and password.',
-      over_request_rate_limit: 'Too many attempts. Try again in a minute.',
-      over_email_send_rate_limit: 'Too many emails. Try again later.',
-      signup_disabled: 'Sign-up is disabled on this server.',
-      identity_already_exists:
+      INVALID_EMAIL_OR_PASSWORD: 'Wrong email or password.',
+      USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
+        'This account already exists. Try signing in.',
+      PASSWORD_TOO_SHORT: 'The password is too short. At least 10 characters.',
+      PASSWORD_TOO_LONG: 'The password is too long. At most 128 characters.',
+      VALIDATION_ERROR: 'Check the email and password.',
+      INVALID_EMAIL: 'Check the email and password.',
+      TOO_MANY_REQUESTS: 'Too many attempts. Try again in a minute.',
+      EMAIL_PASSWORD_SIGN_UP_DISABLED: 'Sign-up is disabled on this server.',
+      SOCIAL_ACCOUNT_ALREADY_LINKED:
         'This provider account is already linked to another user. The app cannot merge accounts — sign in with the account it is linked to.',
-      manual_linking_disabled:
-        'Linking sign-in methods is disabled on this server.',
-      single_identity_not_deletable:
+      FAILED_TO_UNLINK_LAST_ACCOUNT:
         'This is the only sign-in method — it cannot be unlinked.',
-      email_conflict_identity_not_deletable:
-        'Could not unlink: the email left on the account already belongs to another user.',
-      identity_not_found: 'This sign-in method is already unlinked.',
-      email_exists: 'This email already belongs to another user.',
+      ACCOUNT_NOT_FOUND: 'This sign-in method is already unlinked.',
     },
     rpc: {
       not_authenticated: 'The session is lost. Sign in again.',
@@ -906,7 +892,6 @@ export const en: Messages = {
     failed: (n) => 'Not added: ' + n + ' — see the marks on the cards.',
     done: 'Done.',
     nothing: 'Nothing selected.',
-    noSupabase: 'The Supabase server is not configured.',
     archiveFailed: (detail) =>
       'The meals were added, but the plan text was not saved to the import archive — that needs a network. ' +
       detail,

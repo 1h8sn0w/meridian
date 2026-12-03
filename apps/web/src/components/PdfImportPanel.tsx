@@ -87,7 +87,7 @@ export function PdfImportPanel({
   const db = usePowerSync()
   const messages = useMessages()
   const t = messages.pdf
-  const { supabase } = useAuth()
+  const { rest } = useAuth()
   const pool = useMeals()
 
   const [source, setSource] = useState<Source | null>(null)
@@ -225,8 +225,7 @@ export function PdfImportPanel({
     if (!source || archived || archiveInFlight.current) return
     archiveInFlight.current = true
     try {
-      if (!supabase) throw new Error(t.noSupabase)
-      await archivePlanSource(supabase, familyId, source.fileName, source.text)
+      await archivePlanSource(rest, familyId, source.fileName, source.text)
       setArchived(true)
       setProblem(null)
     } catch (error) {

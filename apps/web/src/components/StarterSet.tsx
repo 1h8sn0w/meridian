@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { usePowerSync, useStatus } from '@powersync/react'
 import type { CommonPowerSyncDatabase } from '@powersync/web'
-import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Rest } from '../lib/rest'
 import type { Meal } from '@meridian/core'
 import { Package } from '@phosphor-icons/react'
 import { useAuth } from '../lib/auth'
@@ -24,7 +24,7 @@ import { Button, ErrorText, Hint, InfoText } from './ui'
 
 function seedSteps(
   db: CommonPowerSyncDatabase,
-  supabase: SupabaseClient,
+  rest: Rest,
   familyId: string,
   signal: AbortSignal,
 ): SeedSteps {
@@ -33,29 +33,29 @@ function seedSteps(
     seededHere: () => seededHere(familyId),
     rememberSeeded: () => rememberSeeded(familyId),
     firstSync: () => db.waitForFirstSync(signal),
-    status: () => starterStatus(supabase),
+    status: () => starterStatus(rest),
     poolHasMeals: async () =>
       (await db.getOptional(
         'SELECT 1 FROM meal WHERE deleted_at IS NULL LIMIT 1',
       )) !== null,
-    fetchMeals: () => fetchStarterMeals(supabase),
+    fetchMeals: () => fetchStarterMeals(rest),
     write: (meals) => seedStarterMeals(db, familyId, meals),
-    claim: () => claimStarterSet(supabase),
+    claim: () => claimStarterSet(rest),
   }
 }
 
 export function StarterSeed() {
-  const { familyId, supabase } = useAuth()
+  const { familyId, rest } = useAuth()
   const { db } = useSyncState()
 
   useEffect(() => {
-    if (!db || !supabase || !familyId) return
+    if (!db || !familyId) return
     const stop = new AbortController()
-    autoSeed(seedSteps(db, supabase, familyId, stop.signal)).catch(
+    autoSeed(seedSteps(db, rest, familyId, stop.signal)).catch(
       (error: unknown) => console.error(error),
     )
     return () => stop.abort()
-  }, [db, familyId, supabase])
+  }, [db, familyId, rest])
 
   return null
 }
@@ -70,7 +70,7 @@ export function StarterOffer({
   const db = usePowerSync()
   const t = useMessages().starter
   const { hasSynced } = useStatus()
-  const { supabase } = useAuth()
+  const { rest } = useAuth()
   const [set, setSet] = useState<StarterFetch | null>(null)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<Failure | null>(null)
@@ -85,9 +85,9 @@ export function StarterOffer({
   }, [])
 
   useEffect(() => {
-    if (!supabase || !hasSynced) return
+    if (!hasSynced) return
     let cancelled = false
-    fetchStarterMeals(supabase).then(
+    fetchStarterMeals(rest).then(
       (result) => {
         if (!cancelled) setSet(result)
       },
@@ -96,7 +96,7 @@ export function StarterOffer({
     return () => {
       cancelled = true
     }
-  }, [hasSynced, supabase])
+  }, [hasSynced, rest])
 
   const missing = useMemo(
     () =>
@@ -110,7 +110,7 @@ export function StarterOffer({
     [familyId, meals, set],
   )
 
-  if (!hasSynced || !supabase || !set) return null
+  if (!hasSynced || !set) return null
   if (!set.ok)
     return 'broken' in set ? <ErrorText failure={set.failure} /> : null
   if (!missing.length && added === null) return null
@@ -123,7 +123,7 @@ export function StarterOffer({
       setAdded(await seedStarterMeals(db, familyId, set.value))
       await markSeeded({
         cancelled: () => !alive.current,
-        claim: () => claimStarterSet(supabase),
+        claim: () => claimStarterSet(rest),
         rememberSeeded: () => rememberSeeded(familyId),
       })
     } catch (cause) {

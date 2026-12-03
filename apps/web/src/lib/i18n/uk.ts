@@ -93,10 +93,6 @@ export const uk = {
     family: 'Сім’я',
   },
   gate: {
-    notConfigured: 'Застосунок не налаштовано',
-    noSupabase: 'Немає адреси Supabase',
-    serverMissing:
-      'Сервер не отримав {url} і {key}. Де їх узяти — в {readme}; для {dev} — в {example}.',
     loading: 'Хвилинку…',
     localDbPending: 'Готуємо локальну базу…',
   },
@@ -245,10 +241,6 @@ export const uk = {
     passwordHint: 'Мінімум 10 символів.',
     submitSignIn: 'Увійти',
     submitSignUp: 'Зареєструватися',
-    confirmSent: (address: string) =>
-      'Акаунт створено. На ' +
-      address +
-      ' надіслано лист із підтвердженням — відкрийте його й поверніться сюди, щоб увійти.',
     noAccount: 'Ще немає акаунта? ',
     haveAccount: 'Уже маєте акаунт? ',
     orContinueWith: 'або',
@@ -395,8 +387,6 @@ export const uk = {
   },
   sync: {
     title: 'Синхронізація',
-    notConfigured:
-      'Не налаштована: сервер не отримав {url}. Застосунок працює, але дані лишаються на цьому пристрої. Де взяти адресу — в {readme}.',
     error: 'Помилка',
     online: 'Онлайн',
     connecting: 'З’єднуємось…',
@@ -442,24 +432,20 @@ export const uk = {
   },
   errors: {
     auth: {
-      invalid_credentials: 'Невірна пошта або пароль.',
-      email_not_confirmed: 'Пошту ще не підтверджено — перевірте лист.',
-      user_already_exists: 'Такий акаунт уже є. Спробуйте увійти.',
-      weak_password: 'Пароль закороткий. Мінімум 10 символів.',
-      validation_failed: 'Перевірте пошту й пароль.',
-      over_request_rate_limit: 'Забагато спроб. Спробуйте за хвилину.',
-      over_email_send_rate_limit: 'Забагато листів. Спробуйте пізніше.',
-      signup_disabled: 'Реєстрацію на цьому сервері вимкнено.',
-      identity_already_exists:
+      INVALID_EMAIL_OR_PASSWORD: 'Невірна пошта або пароль.',
+      USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
+        'Такий акаунт уже є. Спробуйте увійти.',
+      PASSWORD_TOO_SHORT: 'Пароль закороткий. Мінімум 10 символів.',
+      PASSWORD_TOO_LONG: 'Пароль задовгий. Максимум 128 символів.',
+      VALIDATION_ERROR: 'Перевірте пошту й пароль.',
+      INVALID_EMAIL: 'Перевірте пошту й пароль.',
+      TOO_MANY_REQUESTS: 'Забагато спроб. Спробуйте за хвилину.',
+      EMAIL_PASSWORD_SIGN_UP_DISABLED: 'Реєстрацію на цьому сервері вимкнено.',
+      SOCIAL_ACCOUNT_ALREADY_LINKED:
         'Цей акаунт провайдера вже прив’язаний до іншого користувача. Об’єднувати акаунти застосунок не вміє — увійдіть тим акаунтом, до якого він прив’язаний.',
-      manual_linking_disabled:
-        'Прив’язку способів входу на цьому сервері вимкнено.',
-      single_identity_not_deletable:
+      FAILED_TO_UNLINK_LAST_ACCOUNT:
         'Це єдиний спосіб входу — його не можна відв’язати.',
-      email_conflict_identity_not_deletable:
-        'Не вдалося відв’язати: пошта, що лишилася б в акаунті, уже належить іншому користувачу.',
-      identity_not_found: 'Цей спосіб входу вже відв’язано.',
-      email_exists: 'Ця пошта вже належить іншому користувачу.',
+      ACCOUNT_NOT_FOUND: 'Цей спосіб входу вже відв’язано.',
     } as Record<string, string>,
     rpc: {
       not_authenticated: 'Сесія втрачена. Увійдіть ще раз.',
@@ -935,7 +921,6 @@ export const uk = {
     failed: (n: number) => 'Не додано: ' + n + ' — див. позначки в картках.',
     done: 'Готово.',
     nothing: 'Нічого не вибрано.',
-    noSupabase: 'Сервер Supabase не налаштований.',
     archiveFailed: (detail: string) =>
       'Страви додано, але текст плану не збережено в архів імпортів — для цього потрібна мережа. ' +
       detail,

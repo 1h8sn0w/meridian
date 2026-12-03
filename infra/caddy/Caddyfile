@@ -24,7 +24,7 @@
 		}
 	}
 
-	handle_path /rest/v1/* {
+	handle_path /rest/* {
 		reverse_proxy rest:3000
 	}
 

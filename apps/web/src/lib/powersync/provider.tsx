@@ -9,15 +9,13 @@ import type { ReactNode } from 'react'
 import { PowerSyncContext } from '@powersync/react'
 import type { PowerSyncDatabase } from '@powersync/web'
 import { useAuth } from '../auth'
-import { getSupabase } from '../supabase'
-import { isSyncConfigured } from '../public-env'
-import type { PublicEnv } from '../public-env'
+import { getRest } from '../rest'
+import { tokens } from '../token'
 import { localDbFailure, syncFailure } from '../messages'
 import type { Failure, LocalDbFailure } from '../messages'
 import type { Rejection } from './connector'
 
 type SyncState = {
-  configured: boolean
   db: PowerSyncDatabase | null
   failure: LocalDbFailure | null
   connectFailure: Failure | null
@@ -27,7 +25,6 @@ type SyncState = {
 }
 
 const SyncStateContext = createContext<SyncState>({
-  configured: false,
   db: null,
   failure: null,
   connectFailure: null,
@@ -47,15 +44,10 @@ export function useSyncState(): SyncState {
   return useContext(SyncStateContext)
 }
 
-export function SyncProvider({
-  env,
-  children,
-}: {
-  env: PublicEnv
-  children: ReactNode
-}) {
+const SYNC_BASE = '/sync'
+
+export function SyncProvider({ children }: { children: ReactNode }) {
   const { familyId } = useAuth()
-  const configured = isSyncConfigured(env)
   const [db, setDb] = useState<PowerSyncDatabase | null>(null)
   const [failure, setFailure] = useState<LocalDbFailure | null>(null)
   const [connectFailure, setConnectFailure] = useState<Failure | null>(null)
@@ -100,10 +92,10 @@ export function SyncProvider({
 
       const [{ connectPowerSync, disconnectPowerSync }, connectorModule] =
         modules
-      if (!configured) return
       const connector = connectorModule.createConnector(
-        getSupabase(env),
-        env.powersyncUrl,
+        getRest(),
+        tokens,
+        window.location.origin + SYNC_BASE,
         (rejection) => {
           if (!isSuperseded()) setRejected((list) => [...list, rejection])
         },
@@ -130,7 +122,7 @@ export function SyncProvider({
         disconnectPowerSync(),
       )
     }
-  }, [attempt, configured, env, familyId, insecure])
+  }, [attempt, familyId, insecure])
 
   const retryConnect = useCallback(() => {
     setFailure(null)
@@ -142,7 +134,6 @@ export function SyncProvider({
   return (
     <SyncStateContext.Provider
       value={{
-        configured,
         db,
         failure: shownFailure,
         connectFailure,

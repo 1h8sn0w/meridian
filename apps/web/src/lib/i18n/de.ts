@@ -89,10 +89,6 @@ export const de: Messages = {
     family: 'Familie',
   },
   gate: {
-    notConfigured: 'Die App ist nicht eingerichtet',
-    noSupabase: 'Keine Supabase-Adresse',
-    serverMissing:
-      'Der Server hat {url} und {key} nicht erhalten. Wo sie zu finden sind: {readme}; für {dev}: {example}.',
     loading: 'Einen Moment…',
     localDbPending: 'Lokale Datenbank wird vorbereitet…',
   },
@@ -247,10 +243,6 @@ export const de: Messages = {
     passwordHint: 'Mindestens 10 Zeichen.',
     submitSignIn: 'Anmelden',
     submitSignUp: 'Registrieren',
-    confirmSent: (address) =>
-      'Konto erstellt. Eine Bestätigungs-E-Mail ging an ' +
-      address +
-      ' — öffne sie und komm zum Anmelden hierher zurück.',
     noAccount: 'Noch kein Konto? ',
     haveAccount: 'Schon ein Konto? ',
     orContinueWith: 'oder',
@@ -401,8 +393,6 @@ export const de: Messages = {
   },
   sync: {
     title: 'Synchronisierung',
-    notConfigured:
-      'Nicht eingerichtet: Der Server hat {url} nicht erhalten. Die App funktioniert, aber die Daten bleiben auf diesem Gerät. Wo die Adresse zu finden ist: {readme}.',
     error: 'Fehler',
     online: 'Online',
     connecting: 'Verbindung wird aufgebaut…',
@@ -451,28 +441,22 @@ export const de: Messages = {
   },
   errors: {
     auth: {
-      invalid_credentials: 'Falsche E-Mail oder falsches Passwort.',
-      email_not_confirmed:
-        'Die E-Mail ist noch nicht bestätigt — sieh in dein Postfach.',
-      user_already_exists:
+      INVALID_EMAIL_OR_PASSWORD: 'Falsche E-Mail oder falsches Passwort.',
+      USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
         'Dieses Konto existiert bereits. Versuche, dich anzumelden.',
-      weak_password: 'Das Passwort ist zu kurz. Mindestens 10 Zeichen.',
-      validation_failed: 'Prüfe E-Mail und Passwort.',
-      over_request_rate_limit:
+      PASSWORD_TOO_SHORT: 'Das Passwort ist zu kurz. Mindestens 10 Zeichen.',
+      PASSWORD_TOO_LONG: 'Das Passwort ist zu lang. Höchstens 128 Zeichen.',
+      VALIDATION_ERROR: 'Prüfe E-Mail und Passwort.',
+      INVALID_EMAIL: 'Prüfe E-Mail und Passwort.',
+      TOO_MANY_REQUESTS:
         'Zu viele Versuche. Versuche es in einer Minute erneut.',
-      over_email_send_rate_limit:
-        'Zu viele E-Mails. Versuche es später erneut.',
-      signup_disabled: 'Die Registrierung ist auf diesem Server deaktiviert.',
-      identity_already_exists:
+      EMAIL_PASSWORD_SIGN_UP_DISABLED:
+        'Die Registrierung ist auf diesem Server deaktiviert.',
+      SOCIAL_ACCOUNT_ALREADY_LINKED:
         'Dieses Anbieterkonto ist bereits mit einem anderen Benutzer verknüpft. Die App kann Konten nicht zusammenführen — melde dich mit dem Konto an, mit dem es verknüpft ist.',
-      manual_linking_disabled:
-        'Das Verknüpfen von Anmeldemethoden ist auf diesem Server deaktiviert.',
-      single_identity_not_deletable:
+      FAILED_TO_UNLINK_LAST_ACCOUNT:
         'Das ist die einzige Anmeldemethode — sie lässt sich nicht trennen.',
-      email_conflict_identity_not_deletable:
-        'Trennen fehlgeschlagen: Die E-Mail, die im Konto bliebe, gehört bereits einem anderen Benutzer.',
-      identity_not_found: 'Diese Anmeldemethode ist bereits getrennt.',
-      email_exists: 'Diese E-Mail gehört bereits einem anderen Benutzer.',
+      ACCOUNT_NOT_FOUND: 'Diese Anmeldemethode ist bereits getrennt.',
     },
     rpc: {
       not_authenticated: 'Die Sitzung ist verloren. Melde dich erneut an.',
@@ -952,7 +936,6 @@ export const de: Messages = {
       'Nicht hinzugefügt: ' + n + ' — siehe die Markierungen auf den Karten.',
     done: 'Fertig.',
     nothing: 'Nichts ausgewählt.',
-    noSupabase: 'Der Supabase-Server ist nicht eingerichtet.',
     archiveFailed: (detail) =>
       'Die Gerichte wurden hinzugefügt, aber der Plantext wurde nicht im Importarchiv gespeichert — dafür braucht es ein Netz. ' +
       detail,

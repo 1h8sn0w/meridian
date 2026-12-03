@@ -11,7 +11,6 @@ import {
   ErrorText,
   Field,
   Hint,
-  InfoText,
   LinkButton,
   PROVIDER_LOOK,
   Panel,
@@ -30,7 +29,6 @@ export function AuthScreen() {
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<Failure | null>(null)
-  const [confirmSent, setConfirmSent] = useState('')
   const [attempted, setAttempted] = useState(false)
   const minutes = minutesOf(useNow())
   const shownFailure = failure ?? (attempted ? null : redirectFailure)
@@ -39,15 +37,12 @@ export function AuthScreen() {
     setBusy(true)
     setAttempted(true)
     setFailure(null)
-    setConfirmSent('')
     const address = email.trim()
     const result =
       mode === 'sign-in'
         ? await signIn(address, password)
         : await signUp(address, password)
     if (!result.ok) setFailure(result.failure)
-    else if (mode === 'sign-up' && result.value === false)
-      setConfirmSent(address)
     setBusy(false)
   }
 
@@ -55,7 +50,6 @@ export function AuthScreen() {
     setBusy(true)
     setAttempted(true)
     setFailure(null)
-    setConfirmSent('')
     const result = await signInWith(provider)
     if (!result.ok) setFailure(result.failure)
     setBusy(false)
@@ -64,7 +58,6 @@ export function AuthScreen() {
   const switchMode = () => {
     setMode(mode === 'sign-in' ? 'sign-up' : 'sign-in')
     setFailure(null)
-    setConfirmSent('')
   }
 
   return (
@@ -138,7 +131,6 @@ export function AuthScreen() {
         ) : null}
 
         {shownFailure ? <ErrorText failure={shownFailure} /> : null}
-        {confirmSent ? <InfoText>{t.confirmSent(confirmSent)}</InfoText> : null}
       </Panel>
 
       <p className="m-0 text-center text-sm text-muted">
