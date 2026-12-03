@@ -81,12 +81,9 @@ COMMENT ON FUNCTION public.current_user_id() IS
 -- Hook): на вхід `{user_id, claims, authentication_method}`, на вихід та сама
 -- подія зі зміненим `claims`.
 --
--- SECURITY DEFINER — свідома розбіжність із прикладом у документації, де хук
--- виконується правами `supabase_auth_admin`, а таблиця відкривається йому
--- окремим GRANT і окремою політикою. Тут таблиця — `family_member`, чий сенс
--- саме в ізоляції по сім'ї; політика «а цій ролі видно все» суперечила б їй
--- буквально. Тож функція ходить правами власника, а виконувати її може лише
--- сервер авторизації (GRANT нижче).
+-- SECURITY DEFINER: функція ходить правами власника, бо політика сім'ї
+-- інакше закрила б `family_member`. Виклик із ролей застосунку забрано;
+-- claim `family_id` кладе сервіс auth через `member_family_id` (0017).
 --
 -- Немає сім'ї — немає й claim: користувач бачить рівно нічого, поки не створить
 -- сім'ю або не прийме запрошення. Це не помилка, це очікуваний стан новачка.
@@ -126,19 +123,7 @@ COMMENT ON FUNCTION public.custom_access_token_hook(jsonb) IS
 -- Postgres роздає EXECUTE на нові функції ролі PUBLIC — для SECURITY DEFINER це
 -- обов'язково забрати першим ділом.
 REVOKE EXECUTE ON FUNCTION public.custom_access_token_hook(jsonb)
-  FROM PUBLIC, anon, authenticated, service_role;
---> statement-breakpoint
--- `supabase_auth_admin` заводить сам Supabase; на чистому Postgres, на якому ці
--- міграції перевіряють, його немає — звідси перевірка.
-DO $$
-BEGIN
-  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'supabase_auth_admin') THEN
-    GRANT USAGE ON SCHEMA public TO supabase_auth_admin;
-    GRANT EXECUTE ON FUNCTION public.custom_access_token_hook(jsonb)
-      TO supabase_auth_admin;
-  END IF;
-END
-$$;
+  FROM PUBLIC, anon, authenticated;
 --> statement-breakpoint
 
 -- --- 3 · Створення сім'ї ---------------------------------------------------
@@ -316,7 +301,7 @@ GRANT EXECUTE ON FUNCTION
   public.create_family(text),
   public.create_family_invite(),
   public.accept_family_invite(text)
-  TO authenticated, service_role;
+  TO authenticated;
 --> statement-breakpoint
 
 -- --- 5 · Чек-лист «якщо додаєте таблицю» -----------------------------------
@@ -336,10 +321,10 @@ CREATE TRIGGER family_invite_touch_updated_at BEFORE UPDATE ON "family_invite"
 -- тримає, інша — `WITH CHECK` не дасть вписати себе в ЧУЖУ сім'ю: у того, хто
 -- сім'ї не має, `current_family_id()` порожній, і будь-який INSERT падає.
 REVOKE ALL ON TABLE "family_member", "family_invite"
-  FROM anon, authenticated, service_role;
+  FROM anon, authenticated;
 --> statement-breakpoint
 GRANT SELECT, INSERT, UPDATE ON TABLE "family_member", "family_invite"
-  TO authenticated, service_role;
+  TO authenticated;
 --> statement-breakpoint
 GRANT SELECT ON TABLE "family_member", "family_invite" TO powersync_role;
 --> statement-breakpoint

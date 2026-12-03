@@ -23,15 +23,20 @@ services:
         set -a; . /secrets/app.env; set +a
         exec docker-entrypoint.sh "$$@"
       - sh
-    command: ['postgres', '-D', '/etc/postgresql']
+    command:
+      - postgres
+      - -c
+      - wal_level=logical
+      - -c
+      - max_wal_senders=10
+      - -c
+      - max_replication_slots=10
     environment:
       POSTGRES_DB: postgres
-      POSTGRES_HOST: /var/run/postgresql
     volumes:
       - secrets:/secrets:ro
-      - ./infra/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+      - ./infra/db/roles.sql:/docker-entrypoint-initdb.d/99-roles.sql:ro
       - db-data:/var/lib/postgresql/data
-      - db-config:/etc/postgresql-custom
     healthcheck:
       test: ['CMD', 'pg_isready', '-U', 'postgres', '-h', 'localhost']
       interval: 5s
@@ -195,6 +200,5 @@ services:
 volumes:
   secrets:
   db-data:
-  db-config:
   caddy-data:
   caddy-config:

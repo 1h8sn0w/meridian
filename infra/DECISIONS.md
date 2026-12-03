@@ -41,17 +41,21 @@ Dockerfile офіційного образу (`caddyserver/caddy-docker`). Ін�
   `FROM` його `images/*.Dockerfile`, у `compose.yaml` — лише PostgREST. Новий
   тег — це реліз-нотатки й міграції між версіями (PowerSync мігрує свої
   таблиці на старті), потім стек із наявним томом і з нуля: вхід, `create_family`, запис через
-  PostgREST, `rpc/starter_set`, потік sync. Postgres — лише в межах мажору 17:
-  том той самий, `pg_upgrade` не потрібен.
+  PostgREST, `rpc/starter_set`, потік sync. Мажор Postgres лишається 17.
+  Том `supabase/postgres` на офіційний образ не переноситься файлами — лише
+  дампом ([README](README.md#перенесення-з-supabasepostgres), MER-202).
 - **`$$` в оболонках сервісів** — екранований долар: Compose перетворює його
   на `$`, і змінна доходить до `sh` нерозкритою. Один `$` Compose підставив би
   сам, порожнім рядком.
-- **`db`:** `POSTGRES_PASSWORD` з `app.env` іде в оточення як є (ім'я
-  збігається). `POSTGRES_HOST` — сокет: ініціалізація йде від `postgres`
-  локально, пароль потрібен лише мережевим підключенням. `roles.sql`
-  монтується в `init-scripts/99-roles.sql`: виконується після того, як образ
-  завів ролі, і до наших міграцій. Том `db-config` — ключ pgsodium, який образ
-  очікує після перезапуску. Порт назовні не публікується.
+- **`db`:** `postgres:17` (MER-202), не `supabase/postgres`. `POSTGRES_PASSWORD`
+  з `app.env` іде в оточення як є. `roles.sql` — у
+  `docker-entrypoint-initdb.d/99-roles.sql`, лише на порожньому томі: ролі
+  `anon`, `authenticated`, `authenticator` до міграцій. `wal_level=logical`
+  у команді. Тому `db-config` (ключ pgsodium) більше немає. `gosu` з образу
+  прибрано (`setpriv`), фінальна стадія — `FROM scratch`: інакше Scout лишає
+  Go stdlib з батьківського шару. Порт назовні не публікується. Наявний том
+  Supabase на цей образ не лягає: перенесення — `pg_dump`/`pg_restore` у
+  [`README.md`](README.md#перенесення-з-supabasepostgres).
 - **`migrate`** бере той самий образ, що й `db` (у ньому вже є `psql`).
   Стартовий набір монтується з `STARTER_SET_FILE`; не задано — `/dev/null`.
   `create_host_path: false` — хибний шлях зупиняє запуск, а не створює
@@ -213,14 +217,11 @@ supavisor у коді не згадуються. Разом з ними пішл
 мовчки ігнорує без `COMPOSE_FILE`. Каталог старої установки
 `/supabase-project/` ігнорує `.gitignore`.
 
-> Схема це витримує, бо не залежить від Supabase: RLS читає GUC
-> `request.jwt.claims` напряму, гранти `supabase_auth_admin` — під
-> `IF EXISTS` (MER-44/45). Ролі `anon`, `authenticated`, `service_role`,
-> `authenticator`, `supabase_auth_admin` приходять з образу
-> `supabase/postgres`. `db/roles.sql` видає пароль лише двом, що входять у базу
-> по мережі (`authenticator` — PostgREST, `supabase_auth_admin` — GoTrue);
-> решті (`pgbouncer`, `supabase_storage_admin`, `supabase_functions_admin`)
-> свідомо ні. Пароль — через `\set` зі змінної, яку приносить оболонка `db`.
+> Схема не залежить від Supabase: RLS читає GUC `request.jwt.claims` напряму
+> (MER-44/45). Ролі `anon`, `authenticated` і `authenticator` заводить
+> `db/roles.sql` на порожньому томі (MER-202); `meridian_auth` і
+> `powersync_role` — міграції. Пароль `authenticator` — той самий
+> `POSTGRES_PASSWORD`, через `\set`. Ролей `service_role` і `supabase_*` немає.
 
 **Токен — EdDSA з JWKS, без спільного секрету (MER-200).** Ключ підпису
 знає лише `auth`; PostgREST бере публічні ключі з `authn.jwks` через

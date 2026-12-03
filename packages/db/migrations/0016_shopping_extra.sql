@@ -18,9 +18,9 @@ CREATE POLICY "shopping_extra_family" ON "shopping_extra" AS PERMISSIVE FOR ALL 
 CREATE TRIGGER shopping_extra_touch_updated_at BEFORE UPDATE ON "shopping_extra"
   FOR EACH ROW EXECUTE FUNCTION public.touch_updated_at();
 
-REVOKE ALL ON TABLE "shopping_extra" FROM anon, authenticated, service_role;
+REVOKE ALL ON TABLE "shopping_extra" FROM anon, authenticated;
 
-GRANT SELECT, INSERT, UPDATE ON TABLE "shopping_extra" TO authenticated, service_role;
+GRANT SELECT, INSERT, UPDATE ON TABLE "shopping_extra" TO authenticated;
 
 GRANT SELECT ON TABLE "shopping_extra" TO powersync_role;
 

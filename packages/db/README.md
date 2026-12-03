@@ -159,25 +159,21 @@ Linux обмежено 128 КБ. Зіпсований JSON стек не зуп�
 Фізичний `DELETE` тут свідомий: таблиця службова, поза синхронізацією, пише в
 неї лише цей скрипт.
 
-## Перевірити без Supabase
+## Перевірити на чистому Postgres
 
-Міграції не залежать від схеми `auth` і ставляться на чистий Postgres;
-ролі Supabase — заглушками:
+Міграції не залежать від схеми `auth`. Ролі `anon` і `authenticated` мають
+існувати до них (`infra/db/roles.sql` у стеку; тут — ті самі два `CREATE ROLE`):
 
 ```bash
 docker run -d --name mer-pg -e POSTGRES_PASSWORD=postgres -p 55432:5432 postgres:17-alpine -c wal_level=logical
-docker exec mer-pg psql -U postgres -c "create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls; create role supabase_auth_admin noinherit login password 'x';"
+docker exec mer-pg psql -U postgres -c "create role anon nologin noinherit; create role authenticated nologin noinherit;"
 DATABASE_URL=postgresql://postgres:postgres@localhost:55432/postgres pnpm db:migrate
 ```
 
-Без `supabase_auth_admin` GRANT на хук пропускається. RLS:
-`SET ROLE authenticated`, `select set_config('request.jwt.claims',
+RLS: `SET ROLE authenticated`, `select set_config('request.jwt.claims',
 '{"family_id":"…"}', false)` — видно рівно рядки своєї сім'ї. Функції MER-45 —
-claims із `sub`, `public.create_family(…)`, потім
-`public.custom_access_token_hook(...)` із синтетичною подією: `family_id` у
-`claims`. На справжньому GoTrue (`supabase/gotrue`, схема `auth` заздалегідь,
-`search_path = auth`): два акаунти через `create_family` /
-`accept_family_invite` — в обох токенах один `family_id`.
+claims із `sub`, `public.create_family(…)`. Claim у токен кладе сервіс `auth`
+(`member_family_id`), не хук.
 
 ## Якщо додаєте таблицю
 

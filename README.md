@@ -97,10 +97,10 @@ docker compose up -d --build
 
 ### Бекап і відновлення
 
-Усе, що треба зберегти, лежить у томах Docker: `db-data` (база), `secrets` (паролі й ключі — без них база з бекапу не відкриється), `db-config` і `caddy-data` (сертифікати). Бекап — архів цих томів при зупиненому стеку. Команди виконуються з теки репозиторію, а архів лягає поруч із нею, щоб випадково не потрапити в git:
+Усе, що треба зберегти, лежить у томах Docker: `db-data` (база), `secrets` (паролі й ключі — без них база з бекапу не відкриється), `caddy-data` (сертифікати). Бекап — архів цих томів при зупиненому стеку. Команди виконуються з теки репозиторію, а архів лягає поруч із нею, щоб випадково не потрапити в git:
 
 ```sh
-VOLS="-v meridian_secrets:/v/secrets -v meridian_db-data:/v/db-data -v meridian_db-config:/v/db-config -v meridian_caddy-data:/v/caddy-data"
+VOLS="-v meridian_secrets:/v/secrets -v meridian_db-data:/v/db-data -v meridian_caddy-data:/v/caddy-data"
 docker compose stop
 docker run --rm $VOLS -v "$PWD/..":/backup alpine sh -c 'umask 077 && tar czf /backup/meridian-backup.tgz -C /v .'
 docker compose up -d
@@ -109,7 +109,7 @@ docker compose up -d
 Відновлення — на чистому хості (клон репозиторію, той самий `.env` і файл `STARTER_SET_FILE`, якщо його задано) або після `docker compose down -v`:
 
 ```sh
-VOLS="-v meridian_secrets:/v/secrets -v meridian_db-data:/v/db-data -v meridian_db-config:/v/db-config -v meridian_caddy-data:/v/caddy-data"
+VOLS="-v meridian_secrets:/v/secrets -v meridian_db-data:/v/db-data -v meridian_caddy-data:/v/caddy-data"
 docker compose create
 docker run --rm $VOLS -v "$PWD/..":/backup alpine tar xzf /backup/meridian-backup.tgz -C /v
 docker compose up -d
