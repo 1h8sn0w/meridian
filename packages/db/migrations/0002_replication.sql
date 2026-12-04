@@ -38,11 +38,11 @@ CREATE TRIGGER pdf_import_touch_updated_at BEFORE UPDATE ON "pdf_import"
 -- власник таблиць (`postgres`), і це має лишатися свідомою ручною дією.
 REVOKE ALL ON TABLE
   "family", "profile", "meal", "recipe", "week_plan", "plan_slot", "pdf_import"
-  FROM anon, authenticated, service_role;
+  FROM anon, authenticated;
 --> statement-breakpoint
 GRANT SELECT, INSERT, UPDATE ON TABLE
   "family", "profile", "meal", "recipe", "week_plan", "plan_slot", "pdf_import"
-  TO authenticated, service_role;
+  TO authenticated;
 --> statement-breakpoint
 -- `anon` не отримує нічого: до входу в застосунку дивитися нема на що.
 -- Політик для нього теж немає, тож навіть із правами він побачив би нуль

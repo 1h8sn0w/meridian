@@ -54,10 +54,10 @@ CREATE TRIGGER shopping_check_touch_updated_at BEFORE UPDATE ON "shopping_check"
 -- `anon` там теж є), потім видати рівно потрібне. DELETE не отримує ніхто —
 -- видалення тут це `deleted_at`.
 REVOKE ALL ON TABLE "meal_pref", "shopping_check"
-  FROM anon, authenticated, service_role;
+  FROM anon, authenticated;
 --> statement-breakpoint
 GRANT SELECT, INSERT, UPDATE ON TABLE "meal_pref", "shopping_check"
-  TO authenticated, service_role;
+  TO authenticated;
 --> statement-breakpoint
 GRANT SELECT ON TABLE "meal_pref", "shopping_check" TO powersync_role;
 --> statement-breakpoint

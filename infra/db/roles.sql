@@ -1,4 +1,7 @@
 \set pgpass `echo "$POSTGRES_PASSWORD"`
 
-ALTER USER authenticator WITH PASSWORD :'pgpass';
-ALTER USER supabase_auth_admin WITH PASSWORD :'pgpass';
+CREATE ROLE anon NOLOGIN NOINHERIT;
+CREATE ROLE authenticated NOLOGIN NOINHERIT;
+CREATE ROLE authenticator NOINHERIT LOGIN PASSWORD :'pgpass';
+GRANT anon TO authenticator;
+GRANT authenticated TO authenticator;

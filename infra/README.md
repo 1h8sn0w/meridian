@@ -298,3 +298,9 @@ docker compose up migrate
 
 Порт Postgres назовні не публікується свідомо: до бази ходять лише сервіси
 стека. Для разових запитів є `docker compose exec db psql -U postgres`.
+
+## Перенесення з supabase/postgres
+
+Cutover (MER-207): `pg_dump --data-only --disable-triggers` схем `public`, `authn`, `starter`
+(без ролей і `migrations`); `volume rm <проєкт>_db-data`; `up -d db`;
+`up migrate`; `pg_restore --data-only --disable-triggers`; `up -d`.

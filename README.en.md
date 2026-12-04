@@ -97,10 +97,10 @@ docker compose up -d --build
 
 ### Backup and restore
 
-Everything worth keeping lives in Docker volumes: `db-data` (the database), `secrets` (passwords and keys — without them the backed-up database won't open), `db-config` and `caddy-data` (certificates). A backup is an archive of these volumes taken with the stack stopped. The commands run from the repository folder, and the archive lands next to it so it can't end up in git by accident:
+Everything worth keeping lives in Docker volumes: `db-data` (the database), `secrets` (passwords and keys — without them the backed-up database won't open), `caddy-data` (certificates). A backup is an archive of these volumes taken with the stack stopped. The commands run from the repository folder, and the archive lands next to it so it can't end up in git by accident:
 
 ```sh
-VOLS="-v meridian_secrets:/v/secrets -v meridian_db-data:/v/db-data -v meridian_db-config:/v/db-config -v meridian_caddy-data:/v/caddy-data"
+VOLS="-v meridian_secrets:/v/secrets -v meridian_db-data:/v/db-data -v meridian_caddy-data:/v/caddy-data"
 docker compose stop
 docker run --rm $VOLS -v "$PWD/..":/backup alpine sh -c 'umask 077 && tar czf /backup/meridian-backup.tgz -C /v .'
 docker compose up -d
@@ -109,7 +109,7 @@ docker compose up -d
 Restore on a clean host (a clone of the repository, the same `.env` and the `STARTER_SET_FILE` file, if set) or after `docker compose down -v`:
 
 ```sh
-VOLS="-v meridian_secrets:/v/secrets -v meridian_db-data:/v/db-data -v meridian_db-config:/v/db-config -v meridian_caddy-data:/v/caddy-data"
+VOLS="-v meridian_secrets:/v/secrets -v meridian_db-data:/v/db-data -v meridian_caddy-data:/v/caddy-data"
 docker compose create
 docker run --rm $VOLS -v "$PWD/..":/backup alpine tar xzf /backup/meridian-backup.tgz -C /v
 docker compose up -d

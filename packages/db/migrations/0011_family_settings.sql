@@ -23,9 +23,9 @@ CREATE POLICY "family_settings_family" ON "family_settings" AS PERMISSIVE FOR AL
 CREATE TRIGGER family_settings_touch_updated_at BEFORE UPDATE ON "family_settings"
   FOR EACH ROW EXECUTE FUNCTION public.touch_updated_at();
 
-REVOKE ALL ON TABLE "family_settings" FROM anon, authenticated, service_role;
+REVOKE ALL ON TABLE "family_settings" FROM anon, authenticated;
 
-GRANT SELECT, INSERT, UPDATE ON TABLE "family_settings" TO authenticated, service_role;
+GRANT SELECT, INSERT, UPDATE ON TABLE "family_settings" TO authenticated;
 
 GRANT SELECT ON TABLE "family_settings" TO powersync_role;
 
