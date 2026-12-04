@@ -269,8 +269,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await authApi.signOut().catch((error: unknown) => {
           console.warn('[meridian] sign-out request failed:', error)
         })
-        const { disconnectPowerSync } = await import('./powersync/db')
-        await disconnectPowerSync()
         tokens.invalidate()
         forgetIdentity(window.localStorage)
         setIdentity(null)
