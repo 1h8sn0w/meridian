@@ -136,6 +136,8 @@ GITHUB_CLIENT_SECRET=<Client secret>
 
 and `docker compose up -d auth`. The "Continue with …" button appears on the sign-in screen by itself.
 
+If only one value of a pair is set, `auth` doesn't start and names the missing one. A new user who comes through a provider lands straight in the app with an account on the provider's email (this works with `DISABLE_EMAIL_SIGNUP=true` too). The provider must have verified that email: without one (Discord without the email permission) or with an unverified one, sign-in is refused with an explanation.
+
 **Linking to an existing account.** Family → Sign-in methods → Link: from then on any linked method opens the same account and the same family. There is deliberately no automatic linking by email: the auth service rejects a sign-in through an unlinked provider with an existing account's email and shows a hint. Sign in the usual way first, then link the provider. Only the last sign-in method can't be unlinked.
 
 <div align="center">

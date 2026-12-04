@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { betterAuth } from 'better-auth'
-import type { BetterAuthOptions } from 'better-auth'
-import { APIError } from 'better-auth/api'
+import type { BetterAuthOptions, BetterAuthPlugin } from 'better-auth'
+import { APIError, createAuthEndpoint } from 'better-auth/api'
 import { jwt } from 'better-auth/plugins'
 import pg from 'pg'
 
@@ -16,19 +16,39 @@ export const SESSION_LIFETIME_SECONDS = 90 * DAY_SECONDS
 
 export type SignUpMode = 'open' | 'oauth-only' | 'closed'
 
+const OAUTH_PROVIDERS = ['google', 'discord', 'github'] as const
+
+type OAuthProvider = (typeof OAUTH_PROVIDERS)[number]
+
+export type SocialProviders = Partial<
+  Record<OAuthProvider, { clientId: string; clientSecret: string }>
+>
+
 export interface AuthEnv {
   appUrl: string
   databaseUrl: string
   secret: string
   signUp: SignUpMode
+  socialProviders: SocialProviders
 }
 
 const FLAG_VALUES = ['', 'true', 'false']
 
+function credentialVars(provider: OAuthProvider) {
+  const prefix = provider.toUpperCase()
+  return [`${prefix}_CLIENT_ID`, `${prefix}_CLIENT_SECRET`] as const
+}
+
 export function readAuthEnv(env: NodeJS.ProcessEnv = process.env): AuthEnv {
-  const missing = ['APP_URL', 'DATABASE_URL', 'BETTER_AUTH_SECRET'].filter(
-    (name) => !env[name],
+  const configured = OAUTH_PROVIDERS.filter((provider) =>
+    credentialVars(provider).some((name) => env[name]),
   )
+  const missing = [
+    'APP_URL',
+    'DATABASE_URL',
+    'BETTER_AUTH_SECRET',
+    ...configured.flatMap(credentialVars),
+  ].filter((name) => !env[name])
   if (missing.length > 0) {
     throw new Error(`не задано змінні середовища: ${missing.join(', ')}`)
   }
@@ -48,6 +68,15 @@ export function readAuthEnv(env: NodeJS.ProcessEnv = process.env): AuthEnv {
         : env.DISABLE_EMAIL_SIGNUP === 'true'
           ? 'oauth-only'
           : 'open',
+    socialProviders: Object.fromEntries(
+      configured.map((provider) => {
+        const [clientId, clientSecret] = credentialVars(provider)
+        return [
+          provider,
+          { clientId: env[clientId]!, clientSecret: env[clientSecret]! },
+        ]
+      }),
+    ),
   }
 }
 
@@ -82,8 +111,24 @@ export async function tokenClaims(
   }
 }
 
+function providersRoute(socialProviders: SocialProviders) {
+  const providers = OAUTH_PROVIDERS.filter(
+    (provider) => provider in socialProviders,
+  )
+  return {
+    id: 'providers',
+    endpoints: {
+      providers: createAuthEndpoint(
+        '/providers',
+        { method: 'GET' },
+        async (ctx) => ctx.json(providers),
+      ),
+    },
+  } satisfies BetterAuthPlugin
+}
+
 export function authOptions(
-  env: Pick<AuthEnv, 'appUrl' | 'secret' | 'signUp'>,
+  env: Pick<AuthEnv, 'appUrl' | 'secret' | 'signUp' | 'socialProviders'>,
   database: NonNullable<BetterAuthOptions['database']>,
   lookupFamily: FamilyLookup,
 ) {
@@ -94,6 +139,26 @@ export function authOptions(
     secret: env.secret,
     trustedOrigins: [env.appUrl],
     telemetry: { enabled: false },
+    onAPIError: { errorURL: `${env.appUrl}/` },
+    socialProviders: env.socialProviders,
+    account: {
+      accountLinking: {
+        enabled: true,
+        disableImplicitLinking: true,
+        allowDifferentEmails: true,
+      },
+    },
+    user: {
+      validateUserInfo: ({ user, source }) =>
+        source.method === 'oauth' &&
+        source.action === 'create-user' &&
+        !user.emailVerified
+          ? {
+              error: 'email_not_verified',
+              errorDescription: 'Provider email is not verified',
+            }
+          : undefined,
+    },
     emailAndPassword: {
       enabled: true,
       disableSignUp: env.signUp !== 'open',
@@ -121,6 +186,7 @@ export function authOptions(
       ipAddress: { ipAddressHeaders: ['x-real-ip'] },
     },
     plugins: [
+      providersRoute(env.socialProviders),
       jwt({
         jwks: {
           keyPairConfig: { alg: 'EdDSA', crv: 'Ed25519' },

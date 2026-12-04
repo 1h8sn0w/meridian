@@ -31,7 +31,7 @@ export function AuthScreen() {
   const [failure, setFailure] = useState<Failure | null>(null)
   const [attempted, setAttempted] = useState(false)
   const minutes = minutesOf(useNow())
-  const shownFailure = failure ?? (attempted ? null : redirectFailure)
+  const shownRedirectFailure = attempted ? null : redirectFailure
 
   const submit = async () => {
     setBusy(true)
@@ -68,6 +68,11 @@ export function AuthScreen() {
 
       <Panel title={mode === 'sign-in' ? t.signIn : t.signUp}>
         <Hint>{mode === 'sign-in' ? t.signInHint : t.signUpHint}</Hint>
+        {shownRedirectFailure ? (
+          <div className="mb-3">
+            <ErrorText failure={shownRedirectFailure} />
+          </div>
+        ) : null}
 
         <form
           onSubmit={(e) => {
@@ -130,7 +135,7 @@ export function AuthScreen() {
           </div>
         ) : null}
 
-        {shownFailure ? <ErrorText failure={shownFailure} /> : null}
+        {failure ? <ErrorText failure={failure} /> : null}
       </Panel>
 
       <p className="m-0 text-center text-sm text-muted">

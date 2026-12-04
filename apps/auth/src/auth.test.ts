@@ -1,92 +1,26 @@
 import assert from 'node:assert/strict'
-import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { memoryAdapter } from 'better-auth/adapters/memory'
 import {
   addUser,
   AUDIENCE,
-  authOptions,
-  createAuth,
   KEY_GRACE_SECONDS,
   KEY_ROTATION_SECONDS,
   readAuthEnv,
   SESSION_LIFETIME_SECONDS,
 } from './auth.ts'
-import type { Auth, SignUpMode } from './auth.ts'
+import type { Auth } from './auth.ts'
 import { ensureSigningKey } from './startup.ts'
+import {
+  APP_URL,
+  clientIp,
+  CREDENTIALS,
+  errorCode,
+  post,
+  setup,
+} from './test-setup.ts'
 
-const APP_URL = 'https://meridian.example'
 const DAY_MS = 24 * 60 * 60 * 1000
-
-interface StoredKey {
-  id: string
-  expiresAt?: Date | null
-}
-
-function setup({
-  familyId = null,
-  mode = 'open',
-  appUrl = APP_URL,
-}: {
-  familyId?: string | null
-  mode?: SignUpMode
-  appUrl?: string
-} = {}) {
-  const db = {
-    user: [],
-    session: [],
-    account: [],
-    verification: [],
-    jwks: [] as StoredKey[],
-  }
-  const secret = randomBytes(32).toString('hex')
-  const withMode = (signUpMode: SignUpMode) =>
-    createAuth(
-      authOptions(
-        { appUrl, secret, signUp: signUpMode },
-        memoryAdapter(db),
-        async () => familyId,
-      ),
-    )
-  return { auth: withMode(mode), withMode, db }
-}
-
-let nextIp = 0
-
-function clientIp(): string {
-  nextIp += 1
-  return `203.0.113.${nextIp}`
-}
-
-function post(
-  auth: Auth,
-  path: string,
-  body: object,
-  {
-    ip = clientIp(),
-    appUrl = APP_URL,
-    origin = appUrl,
-  }: { ip?: string; appUrl?: string; origin?: string } = {},
-): Promise<Response> {
-  return auth.handler(
-    new Request(`${appUrl}/auth${path}`, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        origin,
-        'x-real-ip': ip,
-      },
-      body: JSON.stringify(body),
-    }),
-  )
-}
-
-const CREDENTIALS = { email: 'user@example.com', password: 'password-123' }
-
-async function errorCode(response: Response): Promise<string> {
-  return ((await response.json()) as { code: string }).code
-}
 
 async function newOAuthUser(auth: Auth) {
   const { internalAdapter } = await auth.$context
@@ -198,6 +132,7 @@ test('readAuthEnv називає всі відсутні змінні одраз
       databaseUrl: 'postgresql://meridian_auth@db/postgres',
       secret: 's',
       signUp: 'open',
+      socialProviders: {},
     },
   )
 })

@@ -438,11 +438,20 @@ export const pl: Messages = {
       TOO_MANY_REQUESTS: 'Za dużo prób. Spróbuj ponownie za minutę.',
       EMAIL_PASSWORD_SIGN_UP_DISABLED:
         'Rejestracja na tym serwerze jest wyłączona.',
-      SOCIAL_ACCOUNT_ALREADY_LINKED:
+      account_already_linked_to_different_user:
         'To konto dostawcy jest już powiązane z innym użytkownikiem. Aplikacja nie łączy kont — zaloguj się na konto, z którym jest powiązane.',
       FAILED_TO_UNLINK_LAST_ACCOUNT:
         'To jedyny sposób logowania — nie można go odłączyć.',
       ACCOUNT_NOT_FOUND: 'Ten sposób logowania jest już odłączony.',
+      SIGN_UP_DISABLED: 'Rejestracja na tym serwerze jest wyłączona.',
+      account_not_linked:
+        'Konto z tym adresem e-mail już istnieje, ale ten sposób logowania nie jest z nim powiązany. Zaloguj się jak zwykle i powiąż go: „Rodzina” → „Sposoby logowania”.',
+      email_not_found:
+        'Dostawca nie przekazał adresu e-mail, a bez niego nie da się utworzyć konta. Dodaj e-mail na koncie dostawcy i zezwól na dostęp do niego.',
+      email_not_verified:
+        'Adres e-mail na koncie dostawcy nie jest potwierdzony. Potwierdź go u dostawcy i spróbuj ponownie.',
+      unable_to_link_account:
+        'Nie udało się powiązać: dostawca nie potwierdził adresu e-mail albo sesja wygasła. Zaloguj się ponownie i powtórz.',
     },
     rpc: {
       not_authenticated: 'Sesja wygasła. Zaloguj się ponownie.',

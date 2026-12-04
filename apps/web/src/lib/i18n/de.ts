@@ -452,11 +452,20 @@ export const de: Messages = {
         'Zu viele Versuche. Versuche es in einer Minute erneut.',
       EMAIL_PASSWORD_SIGN_UP_DISABLED:
         'Die Registrierung ist auf diesem Server deaktiviert.',
-      SOCIAL_ACCOUNT_ALREADY_LINKED:
+      account_already_linked_to_different_user:
         'Dieses Anbieterkonto ist bereits mit einem anderen Benutzer verknüpft. Die App kann Konten nicht zusammenführen — melde dich mit dem Konto an, mit dem es verknüpft ist.',
       FAILED_TO_UNLINK_LAST_ACCOUNT:
         'Das ist die einzige Anmeldemethode — sie lässt sich nicht trennen.',
       ACCOUNT_NOT_FOUND: 'Diese Anmeldemethode ist bereits getrennt.',
+      SIGN_UP_DISABLED: 'Die Registrierung ist auf diesem Server deaktiviert.',
+      account_not_linked:
+        'Ein Konto mit dieser E-Mail gibt es bereits, aber diese Anmeldemethode ist nicht damit verknüpft. Melde dich wie gewohnt an und verknüpfe sie: „Familie“ → „Anmeldemethoden“.',
+      email_not_found:
+        'Der Anbieter hat keine E-Mail übermittelt, und ohne sie lässt sich kein Konto anlegen. Hinterlege eine E-Mail im Anbieterkonto und erlaube den Zugriff darauf.',
+      email_not_verified:
+        'Die E-Mail im Anbieterkonto ist nicht bestätigt. Bestätige sie beim Anbieter und versuche es erneut.',
+      unable_to_link_account:
+        'Verknüpfen fehlgeschlagen: Der Anbieter hat die E-Mail nicht bestätigt, oder die Sitzung ist abgelaufen. Melde dich erneut an und versuche es noch einmal.',
     },
     rpc: {
       not_authenticated: 'Die Sitzung ist verloren. Melde dich erneut an.',
