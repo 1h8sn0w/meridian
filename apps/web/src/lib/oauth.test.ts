@@ -178,11 +178,18 @@ test('останній спосіб входу не відв’язується,
   ])
 })
 
-test('акаунт провайдера вже в іншого користувача — текст без технічних деталей', () => {
-  assert.deepEqual(
-    authFailure(
-      new AuthApiError(400, 'SOCIAL_ACCOUNT_ALREADY_LINKED', 'linked'),
-    ),
-    { text: uk.errors.auth.SOCIAL_ACCOUNT_ALREADY_LINKED },
-  )
+test('кожен код повернення OAuth від сервера входу має текст без технічних деталей', () => {
+  for (const code of [
+    'account_not_linked',
+    'account_already_linked_to_different_user',
+    'unable_to_link_account',
+    'email_not_found',
+    'email_not_verified',
+    'SIGN_UP_DISABLED',
+  ]) {
+    const returned = redirectErrorCode(`${ORIGIN}/?error=${code}`)!
+    assert.deepEqual(authFailure({ code: returned, message: returned }), {
+      text: uk.errors.auth[code],
+    })
+  }
 })

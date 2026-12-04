@@ -424,11 +424,20 @@ export const en: Messages = {
       INVALID_EMAIL: 'Check the email and password.',
       TOO_MANY_REQUESTS: 'Too many attempts. Try again in a minute.',
       EMAIL_PASSWORD_SIGN_UP_DISABLED: 'Sign-up is disabled on this server.',
-      SOCIAL_ACCOUNT_ALREADY_LINKED:
+      account_already_linked_to_different_user:
         'This provider account is already linked to another user. The app cannot merge accounts — sign in with the account it is linked to.',
       FAILED_TO_UNLINK_LAST_ACCOUNT:
         'This is the only sign-in method — it cannot be unlinked.',
       ACCOUNT_NOT_FOUND: 'This sign-in method is already unlinked.',
+      SIGN_UP_DISABLED: 'Sign-up is disabled on this server.',
+      account_not_linked:
+        'An account with this email already exists, but this sign-in method is not linked to it. Sign in the usual way and link it: “Family” → “Sign-in methods”.',
+      email_not_found:
+        'The provider did not share an email, and an account cannot be created without one. Add an email to the provider account and allow access to it.',
+      email_not_verified:
+        'The email in the provider account is not verified. Verify it with the provider and try again.',
+      unable_to_link_account:
+        'Linking failed: the provider did not verify the email, or the session is stale. Sign in again and retry.',
     },
     rpc: {
       not_authenticated: 'The session is lost. Sign in again.',
