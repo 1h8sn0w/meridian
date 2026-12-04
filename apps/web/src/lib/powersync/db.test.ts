@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { enqueue } from './db.ts'
+import { enqueue, enqueueStart } from './db.ts'
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 5))
 
@@ -40,4 +40,28 @@ test('відмова операції, результат якої ніхто н
   void enqueue(() => Promise.reject(new Error('disconnect failed')))
   await tick()
   assert.equal(unhandled.mock.callCount(), 0)
+})
+
+test(
+  'черга тримає лише старт з’єднання: вихід не чекає з’єднання, що ніколи не завершиться',
+  { timeout: 1000 },
+  async () => {
+    const log: Array<string> = []
+    void enqueueStart(async () => {
+      log.push('connect:start')
+      return { running: new Promise<void>(() => {}) }
+    })
+    await enqueue(async () => {
+      log.push('disconnect')
+    })
+    assert.deepEqual(log, ['connect:start', 'disconnect'])
+  },
+)
+
+test('відмова з’єднання після старту доходить до того, хто його чекав', async () => {
+  const connecting = enqueueStart(async () => ({
+    running: Promise.reject(new Error('connect failed')),
+  }))
+  await assert.rejects(connecting, /connect failed/)
+  assert.equal(await enqueue(() => Promise.resolve('next')), 'next')
 })

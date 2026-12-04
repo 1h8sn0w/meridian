@@ -49,10 +49,18 @@ export function openPowerSync(familyId: string): Promise<PowerSyncDatabase> {
   })
 }
 
+export function enqueueStart(
+  start: () => Promise<{ running: Promise<void> }>,
+): Promise<void> {
+  return enqueue(start).then(({ running }) => running)
+}
+
 export function connectPowerSync(
   connector: PowerSyncBackendConnector,
 ): Promise<void> {
-  return enqueue(async () => (await openDatabase()).connect(connector))
+  return enqueueStart(async () => ({
+    running: (await openDatabase()).connect(connector),
+  }))
 }
 
 export function disconnectPowerSync(): Promise<void> {
