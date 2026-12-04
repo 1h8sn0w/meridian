@@ -194,7 +194,7 @@ docker compose run --rm --no-deps auth node src/add-user.ts user@example.com
 
 ## Секрети
 
-Пароль Postgres, `JWT_SECRET` і `BETTER_AUTH_SECRET` генерує сервіс
+Пароль Postgres і `BETTER_AUTH_SECRET` генерує сервіс
 `init` при першому запуску й кладе у том `secrets`. Ні в git, ні в `.env`, ні в `docker compose
 config` чи історію команд вони не потрапляють — їх ніхто не вводить руками.
 Файлів два: `app.env`

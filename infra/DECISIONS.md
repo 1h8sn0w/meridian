@@ -9,7 +9,7 @@ Docker Compose стека, Caddy, PowerSync, образ застосунку й 
 | `README.md` | Інструкція для людини: установка, домен, реєстрація, стартовий набір, готовий образ |
 | `../compose.yaml` | Увесь стек: init, db, migrate, auth, rest, powersync, caddy |
 | `../.env.example` | Необов'язковий: усе має типові значення. Секретів тут немає й не буде |
-| `init/generate-secrets.mjs` | Дописує відсутні секрети в спільний том і щоразу переписує `postgrest.conf` |
+| `init/generate-secrets.mjs` | Дописує відсутні секрети в спільний том, прибирає застарілі й щоразу переписує `postgrest.conf` |
 | `db/roles.sql` | Паролі службових ролей Postgres — раз, під час ініціалізації бази |
 | `images/*.Dockerfile` | Похідні образи `init`, `db` (його ж бере `migrate`), `powersync`: свіжі пакети Alpine (нижче, MER-181); `auth` — сервіс входу `apps/auth` (MER-200) |
 | `web.Dockerfile` | Образ `caddy`: Caddy зі статичною збіркою `apps/web`. Контекст збірки — корінь репозиторію ([README](caddy/README.md#образ-застосунку)) |
@@ -207,9 +207,9 @@ PID 1 лишається за `sh` і сигнал зупинки не дохо�
 відсутні дописує в кінець: так наявний том отримує `BETTER_AUTH_SECRET`
 (MER-200) без зміни пароля бази. `postgrest.conf` переписує щоразу — його
 вміст іде з коду, а не з тому. `BETTER_AUTH_SECRET` — 64 hex, шифрує
-приватні ключі підпису в `authn.jwks`. Anon-ключа немає (MER-201); у томі
-до MER-201 рядок лишається й нічого не робить.
-`JWT_SECRET` більше ніхто не читає, зникає на cutover (MER-207). `db-uri` PostgREST —
+приватні ключі підпису в `authn.jwks`. `JWT_SECRET` і `ANON_KEY` стека
+GoTrue (`RETIRED`) він з тому видаляє, решту рядків лишає як є (MER-207;
+тримає `generate-secrets.test.mjs`). `db-uri` PostgREST —
 під `authenticator`, звідки він перемикається на `anon`/`authenticated` за
 claim `role`.
 
