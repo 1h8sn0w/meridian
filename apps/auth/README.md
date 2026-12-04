@@ -15,12 +15,19 @@ TypeScript виконує сам Node (type stripping), як `node --test` у р
   мережі compose, назовні — через Caddy (`/auth/*`).
 - `schema.ts` — `pnpm --filter @meridian/auth schema`: SQL таблиць Better Auth
   для нової міграції.
+- `add-user.ts` — `docker compose run --rm --no-deps auth node src/add-user.ts
+  <email>`: акаунт при закритій реєстрації (`addUser`). `run`, а не `exec`:
+  змінні оточення збирає entrypoint сервісу (`compose.yaml`).
 
 ## Оточення
 
 `APP_URL` (з `compose.yaml`), `DATABASE_URL` (роль `meridian_auth`, збирає
 оболонка сервісу з `POSTGRES_PASSWORD`), `BETTER_AUTH_SECRET` (`app.env`, сервіс
 `init`). Бракує будь-якої — вихід до старту з переліком усіх відсутніх.
+
+`DISABLE_SIGNUP`, `DISABLE_EMAIL_SIGNUP` (`.env`, типово `false`) —
+`SignUpMode`: `closed` сильніший за `oauth-only`. Значення не `true`/`false`
+(`True`, `yes`) — вихід до старту: опечатка не має тихо відкривати реєстрацію.
 
 `BETTER_AUTH_SECRET` шифрує приватні ключі в `authn.jwks` (AES-256-GCM).
 Змінити його = втратити ключі підпису: видалити рядки `authn.jwks`, сервіс
@@ -32,14 +39,36 @@ TypeScript виконує сам Node (type stripping), як `node --test` у р
 id — `uuid` (`advanced.database.generateId`), бо `family_member.user_id` —
 `uuid`. Телеметрію вимкнено явно. Пароль 10–128 символів. IP клієнта —
 заголовок `X-Real-IP`, який ставить Caddy (`infra/caddy/README.md`): без нього
-вбудовані ліміти Better Auth рахують усіх в одному спільному кошику. Правила
-лімітів — MER-203.
+вбудовані ліміти Better Auth рахують усіх в одному спільному кошику.
+
+Ліміти (`rateLimit.enabled: true`, бо типово Better Auth вмикає їх лише з
+`NODE_ENV=production`) — його типові: `/sign-in/*`, `/sign-up/*` — 3 запити
+за 10 с з адреси, решта шляхів — 100 за 10 с; лічильник окремий на адресу й
+шлях. Тримають тести `auth.test.ts`, не конфіг: бамп, що змінить типові,
+зловлять вони.
+
+Реєстрація: `oauth-only` і `closed` вимикають `emailAndPassword` sign-up
+(`EMAIL_PASSWORD_SIGN_UP_DISABLED`, переклад є в застосунку); `closed` ще й
+відмовляє будь-якому новому користувачу в `databaseHooks.user.create.before`
+(`SIGN_UP_DISABLED`) — так закрито й OAuth.
+
+Сесія — 90 днів (`SESSION_LIFETIME_SECONDS`), продовжується раз на добу
+(типовий `updateAge`). Cookie типові: `HttpOnly`, `SameSite=Lax`, `Secure` і
+префікс `__Secure-` — коли `APP_URL` на `https://`; на `http://` без `Secure`,
+інакше браузер не зберіг би її. Чужий `Origin` — 403.
 
 Плагін `jwt`: EdDSA (Ed25519), `aud` = `meridian` (`AUDIENCE`), `iss` =
 `APP_URL`, `exp` — 15 хв (`TOKEN_LIFETIME`; число Better Auth сприйняв би як
 абсолютний `exp`, тому рядок). Ключ ротується раз на 90 днів
 (`KEY_ROTATION_SECONDS`), прострочений лишається в JWKS ще добу
 (`KEY_GRACE_SECONDS`) — з запасом більше за час життя токена.
+
+### addUser
+
+Заводить акаунт із випадковим паролем (18 байт, base64url) і повертає пароль.
+`add-user.ts` будує для цього окремий екземпляр із `signUp: 'open'`: закритий
+відмовив би і `signUpEmail`, і хуком. Вхід HTTP він не відкриває — лише
+процес у контейнері з доступом до бази.
 
 ### tokenClaims
 
@@ -95,5 +124,8 @@ healthcheck, а `rest` і `powersync` чекають на `auth: service_healthy
   PostgREST і отримати один 401 (клієнт повторює). PowerSync перечитує JWKS із
   затримкою до ~1 хв. Раз на 90 днів — прийнятно; апгрейд — випускати ключ
   наперед таймером сервісу.
+- **Лічильники лімітів — у пам'яті процесу.** Рестарт `auth` їх обнуляє, а
+  другий екземпляр сервісу рахував би окремо. Один процес на стек —
+  достатньо; апгрейд — `rateLimit.storage: 'database'` з міграцією таблиці.
 - **Гілка `app_metadata` у `current_family_id()`** і хук GoTrue лишаються до
   cutover (MER-207).

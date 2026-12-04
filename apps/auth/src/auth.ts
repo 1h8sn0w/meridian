@@ -1,5 +1,7 @@
+import { randomBytes } from 'node:crypto'
 import { betterAuth } from 'better-auth'
 import type { BetterAuthOptions } from 'better-auth'
+import { APIError } from 'better-auth/api'
 import { jwt } from 'better-auth/plugins'
 import pg from 'pg'
 
@@ -10,12 +12,18 @@ export const TOKEN_LIFETIME = '15m'
 const DAY_SECONDS = 24 * 60 * 60
 export const KEY_ROTATION_SECONDS = 90 * DAY_SECONDS
 export const KEY_GRACE_SECONDS = DAY_SECONDS
+export const SESSION_LIFETIME_SECONDS = 90 * DAY_SECONDS
+
+export type SignUpMode = 'open' | 'oauth-only' | 'closed'
 
 export interface AuthEnv {
   appUrl: string
   databaseUrl: string
   secret: string
+  signUp: SignUpMode
 }
+
+const FLAG_VALUES = ['', 'true', 'false']
 
 export function readAuthEnv(env: NodeJS.ProcessEnv = process.env): AuthEnv {
   const missing = ['APP_URL', 'DATABASE_URL', 'BETTER_AUTH_SECRET'].filter(
@@ -24,10 +32,22 @@ export function readAuthEnv(env: NodeJS.ProcessEnv = process.env): AuthEnv {
   if (missing.length > 0) {
     throw new Error(`не задано змінні середовища: ${missing.join(', ')}`)
   }
+  const invalid = ['DISABLE_SIGNUP', 'DISABLE_EMAIL_SIGNUP'].filter(
+    (name) => !FLAG_VALUES.includes(env[name] ?? ''),
+  )
+  if (invalid.length > 0) {
+    throw new Error(`очікується true або false: ${invalid.join(', ')}`)
+  }
   return {
     appUrl: env.APP_URL!,
     databaseUrl: env.DATABASE_URL!,
     secret: env.BETTER_AUTH_SECRET!,
+    signUp:
+      env.DISABLE_SIGNUP === 'true'
+        ? 'closed'
+        : env.DISABLE_EMAIL_SIGNUP === 'true'
+          ? 'oauth-only'
+          : 'open',
   }
 }
 
@@ -63,7 +83,7 @@ export async function tokenClaims(
 }
 
 export function authOptions(
-  env: Pick<AuthEnv, 'appUrl' | 'secret'>,
+  env: Pick<AuthEnv, 'appUrl' | 'secret' | 'signUp'>,
   database: NonNullable<BetterAuthOptions['database']>,
   lookupFamily: FamilyLookup,
 ) {
@@ -76,9 +96,26 @@ export function authOptions(
     telemetry: { enabled: false },
     emailAndPassword: {
       enabled: true,
+      disableSignUp: env.signUp !== 'open',
       minPasswordLength: 10,
       maxPasswordLength: 128,
     },
+    databaseHooks: {
+      user: {
+        create: {
+          before: async () => {
+            if (env.signUp === 'closed') {
+              throw APIError.from('FORBIDDEN', {
+                code: 'SIGN_UP_DISABLED',
+                message: 'Sign up is disabled',
+              })
+            }
+          },
+        },
+      },
+    },
+    session: { expiresIn: SESSION_LIFETIME_SECONDS },
+    rateLimit: { enabled: true },
     advanced: {
       database: { generateId: 'uuid' },
       ipAddress: { ipAddressHeaders: ['x-real-ip'] },
@@ -106,3 +143,9 @@ export function createAuth(options: ReturnType<typeof authOptions>) {
 }
 
 export type Auth = ReturnType<typeof createAuth>
+
+export async function addUser(auth: Auth, email: string): Promise<string> {
+  const password = randomBytes(18).toString('base64url')
+  await auth.api.signUpEmail({ body: { email, password, name: '' } })
+  return password
+}

@@ -75,8 +75,8 @@ You only need `.env` to change something: `cp .env.example .env`. After a change
 |----------|---------|--------------|
 | `APP_URL` | `http://localhost` | The app's address. `https://` with a domain turns on a Let's Encrypt certificate |
 | `HTTP_PORT`, `HTTPS_PORT` | `80`, `443` | Host ports; the port in `APP_URL` must match one of them |
-| `GOTRUE_DISABLE_SIGNUP` | `false` | `true` closes sign-up (see "Security") |
-| `GOTRUE_MAILER_AUTOCONFIRM` | `true` | The stack has no email, so accounts are confirmed immediately |
+| `DISABLE_SIGNUP` | `false` | `true` closes sign-up (see "Security") |
+| `DISABLE_EMAIL_SIGNUP` | `false` | `true` closes email sign-up only: new people sign in through a provider |
 | `GOTRUE_EXTERNAL_<PROVIDER>_*` | off | Sign-in with Google, Discord, GitHub (below) |
 | `STARTER_SET_FILE` | empty | Starter meal set JSON, kept outside the repository |
 | `RELEASE_AT` | empty | Launch moment: until then a signed-out visitor sees a countdown, sign-in is at `/login` |
@@ -152,8 +152,8 @@ and `docker compose up -d auth`. The "Continue with …" button appears on the s
 
 For your own server:
 
-- **Close sign-up** as soon as the whole family has accounts: `GOTRUE_DISABLE_SIGNUP=true` in `.env` and `docker compose up -d auth`. Otherwise anyone who knows the address can sign up. How to check it and how to add a family member later — [`infra/README.md`](infra/README.md).
-- **Rate-limit requests** to `/auth/v1/` if there is a proxy or tunnel in front of the stack (rate limiting rules), to make password guessing harder.
+- **Close sign-up** as soon as the whole family has accounts: `DISABLE_SIGNUP=true` in `.env` and `docker compose up -d auth`. Otherwise anyone who knows the address can sign up. How to check it and how to add a family member later — [`infra/README.md`](infra/README.md).
+- **The sign-in service limits sign-in attempts** per address on its own. If there is a proxy or tunnel in front of the stack, set `TRUSTED_PROXIES` and `CLIENT_IP_HEADER` (`.env.example`), otherwise the limit becomes shared by everyone.
 - Only Caddy is published: don't expose the Postgres port.
 - Update regularly, and keep backup archives encrypted: they contain the stack's keys.
 
