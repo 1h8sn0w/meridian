@@ -70,9 +70,9 @@ pnpm-воркспейс. Команди — скрипти кореневого 
 
 **Стек V2 (local-first).** Джерело істини для інтерфейсу — SQLite на пристрої;
 PowerSync фоном синхронізує його з Postgres; записи йдуть через PostgREST
-(LWW на рівні рядка, без CRDT). Сервер — підмножина self-host Supabase
-(Postgres, GoTrue, PostgREST) за Caddy в одному `compose.yaml`. Сервера
-застосунку немає. Обґрунтування — [ADR 001](https://linear.app/meridian-ua/document/adr-001-arhitektura-meridian-v2-224108dca97d),
+(LWW на рівні рядка, без CRDT). Сервер — Postgres 17, PostgREST, PowerSync
+і сервіс входу `apps/auth` (Better Auth) за Caddy в одному `compose.yaml`.
+Сервера застосунку немає: `auth` — виняток лише для входу й токенів. Обґрунтування — [ADR 001](https://linear.app/meridian-ua/document/adr-001-arhitektura-meridian-v2-224108dca97d),
 таблиці — [ER-схема](https://linear.app/meridian-ua/document/v2-er-shema-bd-mer-44-mer-55-mer-45-9e855efdb7ab).
 V1 (прототип в одному HTML) видалено в MER-68 — шукати в історії git.
 

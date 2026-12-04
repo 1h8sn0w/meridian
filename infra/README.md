@@ -22,16 +22,15 @@ docker compose up
 | | |
 |---|---|
 | `init` | генерує секрети й виходить |
-| `db` | Postgres із образу Supabase — ролі й схема `auth` уже в ньому |
+| `db` | Postgres 17 (офіційний образ); ролі PostgREST заводить на порожньому томі |
 | `migrate` | накочує міграції `packages/db` і виходить |
 | `auth` | Better Auth (`apps/auth`) — реєстрація, вхід і токени |
 | `rest` | PostgREST — запис із клієнта |
 | `powersync` | синхронізація на пристрої |
 | `caddy` | 80/443 і сам застосунок — статичні файли в образі; більше назовні не публікується нічого |
 
-Це підмножина офіційного self-host Supabase — рівно ті три сервіси, якими
-застосунок користується; чому без решти — [`DECISIONS.md`](DECISIONS.md).
-Версії образів новіші, ніж в офіційному compose Supabase: у тих лишаються CVE з
+Рівно ті сервіси, якими застосунок користується; чому так —
+[`DECISIONS.md`](DECISIONS.md). Версії образів — найсвіжіші, без CVE з
 готовим виправленням (MER-171). `init`, `db` і `powersync` стек збирає поверх
 офіційних (`images/`) зі свіжими пакетами Alpine (MER-181). Як оновлювати —
 [`DECISIONS.md`](DECISIONS.md).
@@ -281,9 +280,3 @@ docker compose up migrate
 
 Порт Postgres назовні не публікується свідомо: до бази ходять лише сервіси
 стека. Для разових запитів є `docker compose exec db psql -U postgres`.
-
-## Перенесення з supabase/postgres
-
-Cutover (MER-207): `pg_dump --data-only --disable-triggers` схем `public`, `authn`, `starter`
-(без ролей і `migrations`); `volume rm <проєкт>_db-data`; `up -d db`;
-`up migrate`; `pg_restore --data-only --disable-triggers`; `up -d`.

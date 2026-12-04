@@ -16,7 +16,7 @@
 | `0001_schema.sql` | Сім таблиць, енум `meal_type`, індекси, RLS і політики |
 | `0002_replication.sql` | Тригери `updated_at`, привілеї ролей, роль і публікація для PowerSync |
 | `0003_prefs_shopping.sql` | MER-55: `meal_pref` і `shopping_check` з тригерами, правами й публікацією |
-| `0004_auth.sql` | MER-45: `family_member` і `family_invite`, хук доступу GoTrue (claim `family_id`) і три RPC — створити сім'ю, зробити код, прийняти код |
+| `0004_auth.sql` | MER-45: `family_member` і `family_invite`, хук доступу старого сервісу входу (claim `family_id`; з MER-200 claim кладе `apps/auth`) і три RPC — створити сім'ю, зробити код, прийняти код |
 | `0005_meal_gerd.sql` | MER-75: `meal.gerd` — маркер «ГЕРХ», `boolean NOT NULL DEFAULT false` |
 | `0006_meal_source_issues.sql` | MER-76: `meal.source_issues` — розбіжності в джерелі, `jsonb` масив рядків, `DEFAULT '[]'` |
 | `0007_starter_set.sql` | MER-77: стартовий набір — `starter.starter_set` поза API, `family.starter_seeded_at` і три RPC: `starter_set_status`, `starter_set`, `claim_starter_set` |

@@ -75,7 +75,7 @@ id — `uuid` (`advanced.database.generateId`), бо `family_member.user_id` —
 `role: authenticated` (за ним PostgREST робить `SET ROLE`), `email` і
 `family_id`, якщо користувач у сім'ї. Членство дає
 `public.member_family_id(uuid)` (`SECURITY DEFINER`, EXECUTE лише
-`meridian_auth`) — заміна хука доступу GoTrue. Немає сім'ї — немає claim, а не
+`meridian_auth`), без хука доступу в базі. Немає сім'ї — немає claim, а не
 `null`: так і RLS, і стріми PowerSync бачать «нічого». Після `create_family` /
 `accept_family_invite` клієнт бере новий `/auth/token`.
 
@@ -127,5 +127,5 @@ healthcheck, а `rest` і `powersync` чекають на `auth: service_healthy
 - **Лічильники лімітів — у пам'яті процесу.** Рестарт `auth` їх обнуляє, а
   другий екземпляр сервісу рахував би окремо. Один процес на стек —
   достатньо; апгрейд — `rateLimit.storage: 'database'` з міграцією таблиці.
-- **Гілка `app_metadata` у `current_family_id()`** і хук GoTrue лишаються до
-  cutover (MER-207).
+- **Гілка `app_metadata` у `current_family_id()`** і старий хук
+  `custom_access_token_hook` лишаються до cutover (MER-207).
