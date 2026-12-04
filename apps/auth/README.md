@@ -157,5 +157,3 @@ healthcheck, а `rest` і `powersync` чекають на `auth: service_healthy
 - **Лічильники лімітів — у пам'яті процесу.** Рестарт `auth` їх обнуляє, а
   другий екземпляр сервісу рахував би окремо. Один процес на стек —
   достатньо; апгрейд — `rateLimit.storage: 'database'` з міграцією таблиці.
-- **Гілка `app_metadata` у `current_family_id()`** і старий хук
-  `custom_access_token_hook` лишаються до cutover (MER-207).

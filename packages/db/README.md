@@ -71,12 +71,11 @@ slot)`, `day_index` — довідковий номер дня в тижні. Р
 
 **`family` без колонки `family_id`** — політика звіряє `id`.
 
-**Сім'я клієнта — `public.current_family_id()`**, claim `family_id` верхнього
-рівня JWT, а не `app_metadata` (MER-45: простіше правилам PowerSync); друга
-гілка у функції нічого не коштує й зникає на cutover (MER-207).
+**Сім'я клієнта — `public.current_family_id()`**, лише claim `family_id`
+верхнього рівня JWT (гілку `app_metadata` прибрано в `0018`, MER-207).
 
-**Claim кладе сервіс `auth`** (`public.member_family_id`, MER-200; старий хук
-`public.custom_access_token_hook` з MER-45 прибирається на cutover MER-207) з `family_member` — на кожному `/auth/token`. Немає членства — немає
+**Claim кладе сервіс `auth`** (`public.member_family_id`, MER-200; хук
+GoTrue `custom_access_token_hook` з `0004` видаляє `0018`) з `family_member` — на кожному `/auth/token`. Немає членства — немає
 claim, і клієнт не бачить нічого: це нормальний стан нового акаунта
 (`apps/auth/README.md`).
 

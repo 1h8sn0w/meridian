@@ -9,7 +9,7 @@ Docker Compose стека, Caddy, PowerSync, образ застосунку й 
 | `README.md` | Інструкція для людини: установка, домен, реєстрація, стартовий набір, готовий образ |
 | `../compose.yaml` | Увесь стек: init, db, migrate, auth, rest, powersync, caddy |
 | `../.env.example` | Необов'язковий: усе має типові значення. Секретів тут немає й не буде |
-| `init/generate-secrets.mjs` | Дописує відсутні секрети в спільний том і щоразу переписує `postgrest.conf` |
+| `init/generate-secrets.mjs` | Дописує відсутні секрети в спільний том, прибирає застарілі й щоразу переписує `postgrest.conf` |
 | `db/roles.sql` | Паролі службових ролей Postgres — раз, під час ініціалізації бази |
 | `images/*.Dockerfile` | Похідні образи `init`, `db` (його ж бере `migrate`), `powersync`: свіжі пакети Alpine (нижче, MER-181); `auth` — сервіс входу `apps/auth` (MER-200) |
 | `web.Dockerfile` | Образ `caddy`: Caddy зі статичною збіркою `apps/web`. Контекст збірки — корінь репозиторію ([README](caddy/README.md#образ-застосунку)) |
@@ -207,9 +207,9 @@ PID 1 лишається за `sh` і сигнал зупинки не дохо�
 відсутні дописує в кінець: так наявний том отримує `BETTER_AUTH_SECRET`
 (MER-200) без зміни пароля бази. `postgrest.conf` переписує щоразу — його
 вміст іде з коду, а не з тому. `BETTER_AUTH_SECRET` — 64 hex, шифрує
-приватні ключі підпису в `authn.jwks`. Anon-ключа немає (MER-201); у томі
-до MER-201 рядок лишається й нічого не робить.
-`JWT_SECRET` більше ніхто не читає, зникає на cutover (MER-207). `db-uri` PostgREST —
+приватні ключі підпису в `authn.jwks`. `JWT_SECRET` і `ANON_KEY` стека
+GoTrue (`RETIRED`) він з тому видаляє, решту рядків лишає як є (MER-207;
+тримає `generate-secrets.test.mjs`). `db-uri` PostgREST —
 під `authenticator`, звідки він перемикається на `anon`/`authenticated` за
 claim `role`.
 
@@ -297,6 +297,12 @@ docker compose logs powersync | grep "New checkpoint"
 образ `supabase/postgres` (ролі Supabase, хук доступу GoTrue
 `custom_access_token_hook`). Замінено на `apps/auth` (MER-200) і `postgres:17`
 (MER-202). Том старого образу файлами не переноситься, лише дампом — разово на
-cutover (MER-207): `pg_dump --data-only --disable-triggers` схем `public`,
-`authn`, `starter` (без ролей і `migrations`); `volume rm <проєкт>_db-data`;
-`up -d db`; `up migrate`; `pg_restore --data-only --disable-triggers`; `up -d`.
+cutover (MER-207, відрепетирувано в пісочниці): `pg_dump -Fc --data-only -n
+public` (`starter` накочує `migrate` з файлу, `authn` у старому стеку немає);
+`down`; `volume rm <проєкт>_db-data <проєкт>_db-config`; `up -d db`;
+`up migrate`; `pg_restore --data-only --disable-triggers`. Акаунти GoTrue не
+переносяться: `add-user` заводить їх заново за поштою з `family_member`, а
+`family_member.user_id` і `family_invite.accepted_by` переприв'язуються до
+нових id за тією ж поштою; членство без акаунта — `deleted_at`. Далі `up -d`;
+`init` сам прибирає `JWT_SECRET` і `ANON_KEY` з тому `secrets`, тож відкат —
+з копії тому, а не з нього.

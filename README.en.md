@@ -63,7 +63,7 @@ cd meridian
 docker compose up -d
 ```
 
-The first run takes a few minutes while the app image builds. The stack generates its own secrets (Postgres password, `JWT_SECRET`, `BETTER_AUTH_SECRET`), keeps them in its own volume and applies the database schema itself. In `docker compose ps -a`, `init` and `migrate` show `Exited (0)` — that's expected.
+The first run takes a few minutes while the app image builds. The stack generates its own secrets (Postgres password and `BETTER_AUTH_SECRET`), keeps them in its own volume and applies the database schema itself. In `docker compose ps -a`, `init` and `migrate` show `Exited (0)` — that's expected.
 
 Then open <http://localhost>, sign up, create a family and a profile, add meals (by hand, from a PDF or the starter set) and press "Generate the week" on the Week screen.
 

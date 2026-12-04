@@ -15,7 +15,7 @@
     "format:check": "prettier --check .",
     "db:migrate": "pnpm --filter @meridian/db migrate",
     "starter:check": "node packages/core/src/check-starter-set.ts",
-    "test": "node --test \"tools/*.test.mjs\" && pnpm --recursive --if-present test"
+    "test": "node --test \"tools/*.test.mjs\" \"infra/init/*.test.mjs\" && pnpm --recursive --if-present test"
   },
   "devDependencies": {
     "@tanstack/eslint-config": "^0.5.0",

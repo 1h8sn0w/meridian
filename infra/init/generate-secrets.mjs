@@ -22,9 +22,16 @@ const parseEnv = (text) =>
 
 mkdirSync(DIR, { recursive: true })
 
-const envText = existsSync(ENV_FILE)
+const RETIRED = /^(JWT_SECRET|ANON_KEY)=/
+
+const storedText = existsSync(ENV_FILE)
   ? readFileSync(ENV_FILE, 'utf8')
   : '# Згенеровано автоматично сервісом `init`. Не редагувати руками.\n'
+const storedLines = storedText.split('\n')
+const removed = storedLines
+  .filter((line) => RETIRED.test(line))
+  .map((line) => line.slice(0, line.indexOf('=')))
+const envText = storedLines.filter((line) => !RETIRED.test(line)).join('\n')
 const env = parseEnv(envText)
 const added = []
 
@@ -35,10 +42,9 @@ function ensure(name, generate) {
 }
 
 ensure('POSTGRES_PASSWORD', () => randomBytes(24).toString('hex'))
-ensure('JWT_SECRET', () => randomBytes(32).toString('hex'))
 ensure('BETTER_AUTH_SECRET', () => randomBytes(32).toString('hex'))
 
-if (added.length > 0) {
+if (added.length > 0 || removed.length > 0) {
   writeFileSync(
     ENV_FILE,
     `${envText.endsWith('\n') ? envText : `${envText}\n`}${added
@@ -69,4 +75,5 @@ console.log(
     ? `секрети додано: ${added.join(', ')}`
     : `секрети вже є (${ENV_FILE}) — не чіпаємо`,
 )
+if (removed.length > 0) console.log(`прибрано застарілі: ${removed.join(', ')}`)
 console.log(`${PGRST_FILE} переписано`)
