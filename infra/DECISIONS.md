@@ -297,6 +297,12 @@ docker compose logs powersync | grep "New checkpoint"
 образ `supabase/postgres` (ролі Supabase, хук доступу GoTrue
 `custom_access_token_hook`). Замінено на `apps/auth` (MER-200) і `postgres:17`
 (MER-202). Том старого образу файлами не переноситься, лише дампом — разово на
-cutover (MER-207): `pg_dump --data-only --disable-triggers` схем `public`,
-`authn`, `starter` (без ролей і `migrations`); `volume rm <проєкт>_db-data`;
-`up -d db`; `up migrate`; `pg_restore --data-only --disable-triggers`; `up -d`.
+cutover (MER-207, відрепетирувано в пісочниці): `pg_dump -Fc --data-only -n
+public` (`starter` накочує `migrate` з файлу, `authn` у старому стеку немає);
+`down`; `volume rm <проєкт>_db-data <проєкт>_db-config`; `up -d db`;
+`up migrate`; `pg_restore --data-only --disable-triggers`. Акаунти GoTrue не
+переносяться: `add-user` заводить їх заново за поштою з `family_member`, а
+`family_member.user_id` і `family_invite.accepted_by` переприв'язуються до
+нових id за тією ж поштою; членство без акаунта — `deleted_at`. Далі `up -d`;
+`init` сам прибирає `JWT_SECRET` і `ANON_KEY` з тому `secrets`, тож відкат —
+з копії тому, а не з нього.
