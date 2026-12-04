@@ -266,13 +266,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         ),
 
       signOut: async () => {
-        await authApi.signOut().catch((error: unknown) => {
-          console.warn('[meridian] sign-out request failed:', error)
-        })
         tokens.invalidate()
         forgetIdentity(window.localStorage)
         setIdentity(null)
         setLinkReturn(null)
+        await authApi
+          .signOut()
+          .catch((error: unknown) => {
+            console.warn('[meridian] sign-out request failed:', error)
+          })
+          .finally(() => tokens.invalidate())
       },
 
       createFamily: (name) => familyRpc('create_family', { family_name: name }),

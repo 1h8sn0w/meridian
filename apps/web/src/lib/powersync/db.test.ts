@@ -42,17 +42,21 @@ test('відмова операції, результат якої ніхто н
   assert.equal(unhandled.mock.callCount(), 0)
 })
 
-test('черга тримає лише старт з’єднання: вихід не чекає з’єднання, що ніколи не завершиться', { timeout: 1000 }, async () => {
-  const log: Array<string> = []
-  void enqueueStart(async () => {
-    log.push('connect:start')
-    return { running: new Promise<void>(() => {}) }
-  })
-  await enqueue(async () => {
-    log.push('disconnect')
-  })
-  assert.deepEqual(log, ['connect:start', 'disconnect'])
-})
+test(
+  'черга тримає лише старт з’єднання: вихід не чекає з’єднання, що ніколи не завершиться',
+  { timeout: 1000 },
+  async () => {
+    const log: Array<string> = []
+    void enqueueStart(async () => {
+      log.push('connect:start')
+      return { running: new Promise<void>(() => {}) }
+    })
+    await enqueue(async () => {
+      log.push('disconnect')
+    })
+    assert.deepEqual(log, ['connect:start', 'disconnect'])
+  },
+)
 
 test('відмова з’єднання після старту доходить до того, хто його чекав', async () => {
   const connecting = enqueueStart(async () => ({
