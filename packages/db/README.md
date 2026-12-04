@@ -1,4 +1,4 @@
-# @meridian/db — схема Supabase Postgres
+# @meridian/db — схема Postgres
 
 Міграції серверної БД V2 ([`migrations/`](migrations/README.md), там і що
 робить кожна) — чистий SQL, який накочує `psql`. Джерело істини між
@@ -20,7 +20,7 @@ PowerSync.
 | `shopping_check` | Позначка «куплено» в списку покупок |
 | `shopping_extra` | Свій пункт списку покупок поза планом |
 | `family_settings` | Налаштування сім'ї: часові вікна прийомів (V1 `DEFAULT_WINDOWS`), антиповтор |
-| `family_member` | Акаунт GoTrue у сім'ї (MER-45) |
+| `family_member` | Акаунт (`authn.user`) у сім'ї (MER-45) |
 | `family_invite` | Одноразовий код запрошення (MER-45) |
 
 Відповідність ключам V1 — `tools/README.md`. Службовий набір sync скрізь:
@@ -72,17 +72,15 @@ slot)`, `day_index` — довідковий номер дня в тижні. Р
 **`family` без колонки `family_id`** — політика звіряє `id`.
 
 **Сім'я клієнта — `public.current_family_id()`**, claim `family_id` верхнього
-рівня JWT, а не `app_metadata` (MER-45: як приклад RBAC Supabase, простіше
-PowerSync); друга гілка у функції нічого не коштує.
+рівня JWT, а не `app_metadata` (MER-45: простіше правилам PowerSync); друга
+гілка у функції нічого не коштує й зникає на cutover (MER-207).
 
-**Claim кладе сервіс `auth`** (`public.member_family_id`, MER-200; до нього —
-хук GoTrue `public.custom_access_token_hook`, MER-45, прибирається на cutover
-MER-207) з `family_member` — на кожному `/auth/token`. Немає членства — немає
+**Claim кладе сервіс `auth`** (`public.member_family_id`, MER-200; старий хук
+`public.custom_access_token_hook` з MER-45 прибирається на cutover MER-207) з `family_member` — на кожному `/auth/token`. Немає членства — немає
 claim, і клієнт не бачить нічого: це нормальний стан нового акаунта
 (`apps/auth/README.md`).
 
-**Функція claim — `SECURITY DEFINER`** (`member_family_id`, як і хук GoTrue
-до неї): політика «ця роль бачить усе» на `family_member` ламала б ізоляцію
+**Функція claim — `SECURITY DEFINER`** (`member_family_id`): політика «ця роль бачить усе» на `family_member` ламала б ізоляцію
 сімей. EXECUTE має лише `meridian_auth`.
 
 **Членство змінюють лише функції** (`create_family`, `create_family_invite`,
@@ -97,8 +95,8 @@ claim, і клієнт не бачить нічого: це нормальний
 **Запрошення кодом, а не листом** (без SMTP листа не буде): 12 hex (48 біт) із
 `gen_random_uuid()`, одноразовий, живе тиждень.
 
-**FK на `auth.users` немає:** міграції мають ставати на чистий Postgres, а FK
-без `ON DELETE` блокував би видалення користувача з боку GoTrue.
+**FK з `family_member` на таблицю акаунтів немає:** `0004` старша за схему
+`authn` (MER-200), а міграції мають ставати на чистий Postgres по черзі.
 
 ## Що лишається на пристрої
 

@@ -77,7 +77,7 @@ You only need `.env` to change something: `cp .env.example .env`. After a change
 | `HTTP_PORT`, `HTTPS_PORT` | `80`, `443` | Host ports; the port in `APP_URL` must match one of them |
 | `DISABLE_SIGNUP` | `false` | `true` closes sign-up (see "Security") |
 | `DISABLE_EMAIL_SIGNUP` | `false` | `true` closes email sign-up only: new people sign in through a provider |
-| `GOTRUE_EXTERNAL_<PROVIDER>_*` | off | Sign-in with Google, Discord, GitHub (below) |
+| `<PROVIDER>_CLIENT_ID`, `<PROVIDER>_CLIENT_SECRET` | empty | Sign-in with Google, Discord, GitHub (below) |
 | `STARTER_SET_FILE` | empty | Starter meal set JSON, kept outside the repository |
 | `RELEASE_AT` | empty | Launch moment: until then a signed-out visitor sees a countdown, sign-in is at `/login` |
 | `IMAGE_NAMESPACE`, `IMAGE_TAG`, `WEB_IMAGE` | empty, `staging`, empty | Prebuilt stack images from Docker Hub instead of a local build (`WEB_IMAGE` is an app image from elsewhere); only work with the overlay: `docker compose -f compose.yaml -f infra/compose.prebuilt.yaml up -d` |
@@ -127,17 +127,16 @@ Off by default: the sign-in screen shows only email and password. Each installat
 | Discord | Developer Portal → Applications → New Application → OAuth2 | Redirects |
 | GitHub | Settings → Developer settings → OAuth Apps → New OAuth App | Authorization callback URL |
 
-The callback URL is `APP_URL` + `/auth/v1/callback`, e.g. `https://meridian.example.com/auth/v1/callback`. Google doesn't accept an IP address, so it needs a domain. Then in `.env` (the same for `GOOGLE` and `DISCORD`):
+The callback URL is `APP_URL` + `/auth/callback/<provider>`, e.g. `https://meridian.example.com/auth/callback/github`. Google doesn't accept an IP address, so it needs a domain. Then in `.env` (the same for `GOOGLE` and `DISCORD`):
 
 ```
-GOTRUE_EXTERNAL_GITHUB_ENABLED=true
-GOTRUE_EXTERNAL_GITHUB_CLIENT_ID=<Client ID>
-GOTRUE_EXTERNAL_GITHUB_SECRET=<Client secret>
+GITHUB_CLIENT_ID=<Client ID>
+GITHUB_CLIENT_SECRET=<Client secret>
 ```
 
 and `docker compose up -d auth`. The "Continue with …" button appears on the sign-in screen by itself.
 
-**Linking to an existing account.** Family → Sign-in methods → Link: from then on any linked method opens the same account and the same family. There is deliberately no automatic linking by email, so a first sign-in through a provider without linking creates a **new** account, even with the same email. Sign in the usual way first, then link the provider. Everything can be unlinked except email and the last sign-in method. Conflicts and details are in [`.env.example`](.env.example).
+**Linking to an existing account.** Family → Sign-in methods → Link: from then on any linked method opens the same account and the same family. There is deliberately no automatic linking by email: the auth service rejects a sign-in through an unlinked provider with an existing account's email and shows a hint. Sign in the usual way first, then link the provider. Only the last sign-in method can't be unlinked.
 
 <div align="center">
 
@@ -159,7 +158,7 @@ For your own server:
 
 ## How it works
 
-The UI reads and writes SQLite on the device, so no action waits for the network. PowerSync syncs it with Postgres in the background, and writes go through PostgREST (row-level last-write-wins). The server is a subset of self-hosted Supabase (Postgres, GoTrue, PostgREST) behind Caddy in a single `compose.yaml`; there is no separate app server. The frontend is a static SPA on Vite and TanStack Router. The week generator is plain TypeScript in [`packages/core`](packages/core): a constraint problem solved greedily with randomness and bounded backtracking, no ML.
+The UI reads and writes SQLite on the device, so no action waits for the network. PowerSync syncs it with Postgres in the background, and writes go through PostgREST (row-level last-write-wins). The server is Postgres 17, PostgREST, PowerSync and a Better Auth sign-in service behind Caddy in a single `compose.yaml`; there is no separate app server. The frontend is a static SPA on Vite and TanStack Router. The week generator is plain TypeScript in [`packages/core`](packages/core): a constraint problem solved greedily with randomness and bounded backtracking, no ML.
 
 ## Development
 

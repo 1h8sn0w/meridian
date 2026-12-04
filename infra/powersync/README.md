@@ -63,7 +63,7 @@
 - **`sslmode: disable`** для реплікації й сховища: усередині docker-мережі TLS
   немає. Підключення пряме до `db` — логічна реплікація пулера не терпить.
 - **`client_auth`:** лише `jwks_uri` сервісу `auth` (EdDSA, MER-200) і
-  `audience: ['meridian']`; спільного секрету й `supabase: true` немає. Ключ
+  `audience: ['meridian']`, без спільного секрету. Ключ
   після ротації видно до ~1 хв — [`DECISIONS.md`](../DECISIONS.md#рішення-які-тут-прийняті).
 - **`healthcheck.probes.use_http`** — `GET /probes/liveness` і
   `/probes/startup`; liveness смикає healthcheck контейнера в `compose.yaml`.

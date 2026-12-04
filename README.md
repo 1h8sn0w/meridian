@@ -77,7 +77,7 @@ docker compose up -d
 | `HTTP_PORT`, `HTTPS_PORT` | `80`, `443` | Порти хоста; порт в `APP_URL` має збігатися з одним із них |
 | `DISABLE_SIGNUP` | `false` | `true` закриває реєстрацію (див. «Безпека») |
 | `DISABLE_EMAIL_SIGNUP` | `false` | `true` закриває лише реєстрацію поштою: нові люди заходять через провайдера |
-| `GOTRUE_EXTERNAL_<ПРОВАЙДЕР>_*` | вимкнено | Вхід через Google, Discord, GitHub (нижче) |
+| `<ПРОВАЙДЕР>_CLIENT_ID`, `<ПРОВАЙДЕР>_CLIENT_SECRET` | порожньо | Вхід через Google, Discord, GitHub (нижче) |
 | `STARTER_SET_FILE` | порожньо | JSON стартового набору страв, поза репозиторієм |
 | `RELEASE_AT` | порожньо | Мить запуску: до неї відвідувач без входу бачить відлік, вхід — на `/login` |
 | `IMAGE_NAMESPACE`, `IMAGE_TAG`, `WEB_IMAGE` | порожньо, `staging`, порожньо | Готові образи стека з Docker Hub замість збірки (`WEB_IMAGE` — образ застосунку з іншого місця); працюють лише з накладкою: `docker compose -f compose.yaml -f infra/compose.prebuilt.yaml up -d` |
@@ -127,17 +127,16 @@ docker compose up -d
 | Discord | Developer Portal → Applications → New Application → OAuth2 | Redirects |
 | GitHub | Settings → Developer settings → OAuth Apps → New OAuth App | Authorization callback URL |
 
-Callback URL — `APP_URL` + `/auth/v1/callback`, наприклад `https://meridian.example.com/auth/v1/callback`. Google не приймає адресу з IP, тож для нього потрібен домен. Потім у `.env` (так само `GOOGLE` і `DISCORD`):
+Callback URL — `APP_URL` + `/auth/callback/<провайдер>`, наприклад `https://meridian.example.com/auth/callback/github`. Google не приймає адресу з IP, тож для нього потрібен домен. Потім у `.env` (так само `GOOGLE` і `DISCORD`):
 
 ```
-GOTRUE_EXTERNAL_GITHUB_ENABLED=true
-GOTRUE_EXTERNAL_GITHUB_CLIENT_ID=<Client ID>
-GOTRUE_EXTERNAL_GITHUB_SECRET=<Client secret>
+GITHUB_CLIENT_ID=<Client ID>
+GITHUB_CLIENT_SECRET=<Client secret>
 ```
 
 і `docker compose up -d auth`. Кнопка «Продовжити через …» з'явиться на екрані входу сама.
 
-**Прив'язка до наявного акаунта.** «Сім'я» → «Способи входу» → «Прив'язати»: далі будь-який прив'язаний спосіб відкриває той самий акаунт і ту саму сім'ю. Автоматичної прив'язки за поштою свідомо немає, тому перший вхід через провайдера без прив'язки створює **новий** акаунт, навіть з тією самою поштою. Спершу увійдіть звичним способом і прив'яжіть провайдера. Відв'язати можна все, крім пошти й останнього способу входу. Конфлікти й деталі — у [`.env.example`](.env.example).
+**Прив'язка до наявного акаунта.** «Сім'я» → «Способи входу» → «Прив'язати»: далі будь-який прив'язаний спосіб відкриває той самий акаунт і ту саму сім'ю. Автоматичної прив'язки за поштою свідомо немає: вхід через неприв'язаного провайдера з поштою наявного акаунта сервіс відхиляє з підказкою. Спершу увійдіть звичним способом і прив'яжіть провайдера. Відв'язати не можна лише останній спосіб входу.
 
 <div align="center">
 
@@ -159,7 +158,7 @@ GOTRUE_EXTERNAL_GITHUB_SECRET=<Client secret>
 
 ## Як це влаштовано
 
-Інтерфейс читає й пише SQLite на пристрої, тож жодна дія не чекає на мережу. PowerSync фоном синхронізує її з Postgres, а записи йдуть через PostgREST (last-write-wins на рівні рядка). Сервер — підмножина self-host Supabase (Postgres, GoTrue, PostgREST) за Caddy в одному `compose.yaml`; окремого сервера застосунку немає. Фронтенд — статичний SPA на Vite і TanStack Router. Генератор тижня — чистий TypeScript у [`packages/core`](packages/core): задача з обмеженнями, розв'язана жадібно з випадковістю й обмеженим бектрекінгом, без ML.
+Інтерфейс читає й пише SQLite на пристрої, тож жодна дія не чекає на мережу. PowerSync фоном синхронізує її з Postgres, а записи йдуть через PostgREST (last-write-wins на рівні рядка). Сервер — Postgres 17, PostgREST, PowerSync і сервіс входу на Better Auth за Caddy в одному `compose.yaml`; окремого сервера застосунку немає. Фронтенд — статичний SPA на Vite і TanStack Router. Генератор тижня — чистий TypeScript у [`packages/core`](packages/core): задача з обмеженнями, розв'язана жадібно з випадковістю й обмеженим бектрекінгом, без ML.
 
 ## Розробка
 

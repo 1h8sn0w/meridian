@@ -28,34 +28,32 @@ Docker Compose стека, Caddy, PowerSync, образ застосунку й 
 
 **Конфіги звіряються з першоджерелом, а не з пам'яті.** Для PowerSync це
 `powersync-ja/self-host-demo` і JSON-схема `@powersync/service-schema`; для
-Supabase — каталог `docker/` репозиторію `supabase/supabase` (звідти ж версії
-образів, щоб їх можна було звіряти, і форма `db/roles.sql`); для Caddy —
+PostgREST і ролей `db/roles.sql` — документація PostgREST (Authentication);
+для Better Auth — його документація й типи пакета; для Caddy —
 Dockerfile офіційного образу (`caddyserver/caddy-docker`). Інструкція V2
 подекуди застаріла — виграє документація, а розбіжність фіксується тут
 (розділ «Розбіжності з інструкцією V2»).
 
 ### compose.yaml
 
-- **Версії образів (MER-171)** новіші за офіційний compose Supabase: той пінить
-  образи з CVE, для яких уже є виправлення. Тег стороннього образу живе в
+- **Версії образів (MER-171)** — найсвіжіші, без CVE, для яких уже є
+  виправлення. Тег стороннього образу живе в
   `FROM` його `images/*.Dockerfile`, у `compose.yaml` — лише PostgREST. Новий
   тег — це реліз-нотатки й міграції між версіями (PowerSync мігрує свої
   таблиці на старті), потім стек із наявним томом і з нуля: вхід, `create_family`, запис через
   PostgREST, `rpc/starter_set`, потік sync. Мажор Postgres лишається 17.
-  Том `supabase/postgres` на офіційний образ не переноситься файлами — лише
-  дампом ([README](README.md#перенесення-з-supabasepostgres), MER-202).
+  Том іншого образу Postgres не переноситься файлами — лише дампом
+  (розділ «Замінено» нижче, MER-202).
 - **`$$` в оболонках сервісів** — екранований долар: Compose перетворює його
   на `$`, і змінна доходить до `sh` нерозкритою. Один `$` Compose підставив би
   сам, порожнім рядком.
-- **`db`:** `postgres:17` (MER-202), не `supabase/postgres`. `POSTGRES_PASSWORD`
+- **`db`:** `postgres:17` (MER-202). `POSTGRES_PASSWORD`
   з `app.env` іде в оточення як є. `roles.sql` — у
   `docker-entrypoint-initdb.d/99-roles.sql`, лише на порожньому томі: ролі
   `anon`, `authenticated`, `authenticator` до міграцій. `wal_level=logical`
-  у команді. Тому `db-config` (ключ pgsodium) більше немає. `gosu` з образу
+  у команді. `gosu` з образу
   прибрано (`setpriv`), фінальна стадія — `FROM scratch`: інакше Scout лишає
-  Go stdlib з батьківського шару. Порт назовні не публікується. Наявний том
-  Supabase на цей образ не лягає: перенесення — `pg_dump`/`pg_restore` у
-  [`README.md`](README.md#перенесення-з-supabasepostgres).
+  Go stdlib з батьківського шару. Порт назовні не публікується.
 - **`migrate`** бере той самий образ, що й `db` (у ньому вже є `psql`).
   Стартовий набір монтується з `STARTER_SET_FILE`; не задано — `/dev/null`.
   `create_host_path: false` — хибний шлях зупиняє запуск, а не створює
@@ -135,7 +133,7 @@ workflow запускається лише з тієї гілки, в якій �
 
 ## Похідні образи (MER-181)
 
-Реліз — лише з зеленими сканами, а готові образи Supabase й PowerSync
+Реліз — лише з зеленими сканами, а готові сторонні образи (Postgres, PowerSync)
 тягнуть Critical/High (zlib, openssl, musl в Alpine). Upstream їх не
 перезбирає тижнями, тож `db`, `powersync` і `init` — надбудови в `images/`:
 свіжі пакети, як у runtime-стадії `caddy`, або інша гілка Alpine. PostgREST
@@ -203,25 +201,21 @@ PID 1 лишається за `sh` і сигнал зупинки не дохо�
 відсутні дописує в кінець: так наявний том отримує `BETTER_AUTH_SECRET`
 (MER-200) без зміни пароля бази. `postgrest.conf` переписує щоразу — його
 вміст іде з коду, а не з тому. `BETTER_AUTH_SECRET` — 64 hex, шифрує
-приватні ключі підпису в `authn.jwks`. Anon-ключ прибрано разом із
-`supabase-js` (MER-201); у наявному томі рядок лишається й нічого не робить.
+приватні ключі підпису в `authn.jwks`. Anon-ключа немає (MER-201); у томі
+до MER-201 рядок лишається й нічого не робить.
 `JWT_SECRET` більше ніхто не читає, зникає на cutover (MER-207). `db-uri` PostgREST —
 під `authenticator`, звідки він перемикається на `anon`/`authenticated` за
 claim `role`.
 
-**Постачальник даних — не весь Supabase, а три його сервіси.** Офіційний
-self-host — це ~11 контейнерів; застосунок звертається до трьох (GoTrue,
-PostgREST, Postgres). Studio, Realtime, Storage, edge-функції, аналітика,
-supavisor у коді не згадуються. Разом з ними пішли дві пастки старої
-установки: орендар supavisor у рядках підключення й накладка, яку Compose
-мовчки ігнорує без `COMPOSE_FILE`. Каталог старої установки
-`/supabase-project/` ігнорує `.gitignore`.
+**Стек — рівно те, чим користується застосунок:** Postgres, PostgREST,
+PowerSync, `auth`, Caddy. Адмінки, realtime, файлового сховища, функцій і
+пулера немає; знадобиться — окреме рішення тут.
 
-> Схема не залежить від Supabase: RLS читає GUC `request.jwt.claims` напряму
+> Схема не залежить від постачальника входу: RLS читає GUC `request.jwt.claims` напряму
 > (MER-44/45). Ролі `anon`, `authenticated` і `authenticator` заводить
 > `db/roles.sql` на порожньому томі (MER-202); `meridian_auth` і
 > `powersync_role` — міграції. Пароль `authenticator` — той самий
-> `POSTGRES_PASSWORD`, через `\set`. Ролей `service_role` і `supabase_*` немає.
+> `POSTGRES_PASSWORD`, через `\set`. Інших ролей для клієнта немає.
 
 **Токен — EdDSA з JWKS, без спільного секрету (MER-200).** Ключ підпису
 знає лише `auth`; PostgREST бере публічні ключі з `authn.jwks` через
@@ -253,8 +247,7 @@ RLS і хука. Як саме — `packages/db/README.md` (MER-69).
 `powersync_role` (`LOGIN REPLICATION BYPASSRLS` + `SELECT`) уже заводить
 MER-44, але **без пароля** — секрети в git не потрапляють.
 
-**PowerSync перевіряє токени за JWKS сервісу `auth`** (MER-200; до нього —
-спільним секретом GoTrue, MER-46). Нового ключа після ротації він не бачить
+**PowerSync перевіряє токени за JWKS сервісу `auth`** (MER-200). Нового ключа після ротації він не бачить
 до ~1 хв і відповідає `401 PSYNC_S2101`; клієнт PowerSync повторює сам.
 
 **Сервера застосунку немає — лише файли й конфіг.** Від стека потрібен рівно
@@ -289,3 +282,15 @@ docker compose logs powersync | grep "New checkpoint"
 Імена змінних із контракту (`PS_DATABASE_URI`, `PUBLIC_*`)
 збережено: у конфізі PowerSync вони підставляються через `!env`, а той приймає
 будь-яке ім'я з префіксом `PS_`.
+
+---
+
+## Замінено: стек на Supabase (до MER-200…MER-207)
+
+Історичний запис, не чинне рішення. До V2-cutover вхід давав GoTrue, а `db` —
+образ `supabase/postgres` (ролі Supabase, хук доступу GoTrue
+`custom_access_token_hook`). Замінено на `apps/auth` (MER-200) і `postgres:17`
+(MER-202). Том старого образу файлами не переноситься, лише дампом — разово на
+cutover (MER-207): `pg_dump --data-only --disable-triggers` схем `public`,
+`authn`, `starter` (без ролей і `migrations`); `volume rm <проєкт>_db-data`;
+`up -d db`; `up migrate`; `pg_restore --data-only --disable-triggers`; `up -d`.
