@@ -265,6 +265,17 @@ test('та сама пошта через неприв’язаного пров
   )
 })
 
+test('та сама підтверджена пошта через другого провайдера — account_not_linked: акаунт із Discord не прив’язує GitHub сам', async () => {
+  const { auth, db } = oauthSetup()
+  await signInWith(auth, 'discord')
+  const { location } = await signInWith(auth, 'github')
+  assert.equal(location, `${APP_URL}/?error=account_not_linked`)
+  assert.deepEqual(
+    db.account.map((account) => account.providerId),
+    ['discord'],
+  )
+})
+
 test('прив’язка GitHub з іншою поштою до email-акаунта: list-accounts показує github, і вхід через GitHub відкриває той самий акаунт', async () => {
   const { auth } = oauthSetup()
   const cookie = await signUpEmail(auth)
