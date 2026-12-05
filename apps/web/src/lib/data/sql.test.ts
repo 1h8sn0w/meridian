@@ -2,7 +2,12 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 
-import { LATEST_PLAN_ORDER, inList, placeholders } from './sql.ts'
+import {
+  LATEST_PLAN_ORDER,
+  SLOTS_WITH_PHOTO_FLAG,
+  inList,
+  placeholders,
+} from './sql.ts'
 
 function latestPlan(
   rows: Array<{ id: string; start_date: string; generated_at: string }>,
@@ -77,4 +82,44 @@ test('порожній список під IN дає одне значення, 
   assert.deepEqual(inList([]), [''])
   assert.equal(placeholders(inList([]).length), '?')
   assert.equal(placeholders(3), '?, ?, ?')
+})
+
+function photoFlags(
+  recipes: Array<{
+    meal_id: string
+    photo: string | null
+    deleted_at: string | null
+  }>,
+) {
+  const sqlite = new DatabaseSync(':memory:')
+  sqlite.exec('CREATE TABLE plan_slot (id TEXT, meal_id TEXT)')
+  sqlite.exec(
+    'CREATE TABLE recipe (meal_id TEXT, photo TEXT, deleted_at TEXT)',
+  )
+  const slot = sqlite.prepare('INSERT INTO plan_slot VALUES (?, ?)')
+  for (const id of ['photo', 'none', 'empty', 'deleted', 'norecipe']) {
+    slot.run(id, id)
+  }
+  const recipe = sqlite.prepare('INSERT INTO recipe VALUES (?, ?, ?)')
+  for (const row of recipes) recipe.run(row.meal_id, row.photo, row.deleted_at)
+  const rows = sqlite
+    .prepare(SLOTS_WITH_PHOTO_FLAG + ' ORDER BY id')
+    .all() as Array<{ id: string; has_photo: number }>
+  return Object.fromEntries(rows.map((row) => [row.id, row.has_photo]))
+}
+
+test('слот позначено has_photo лише коли живий рецепт його страви має непорожнє фото', () => {
+  assert.deepEqual(
+    photoFlags([
+      { meal_id: 'photo', photo: 'data:image/jpeg;base64,AA', deleted_at: null },
+      { meal_id: 'none', photo: null, deleted_at: null },
+      { meal_id: 'empty', photo: '', deleted_at: null },
+      {
+        meal_id: 'deleted',
+        photo: 'data:image/jpeg;base64,AA',
+        deleted_at: '2026-12-01T00:00:00Z',
+      },
+    ]),
+    { deleted: 0, empty: 0, none: 0, norecipe: 0, photo: 1 },
+  )
 })
