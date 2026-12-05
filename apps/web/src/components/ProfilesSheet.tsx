@@ -339,7 +339,7 @@ export function ProfilesSheet({
 
       {error ? <Warn>{error}</Warn> : null}
 
-      <div className="mt-3.5 flex gap-2">
+      <div className="mt-3.5 flex flex-wrap gap-2">
         <Button variant="primary" disabled={busy} onClick={() => void save()}>
           {messages.common.save}
         </Button>
@@ -348,13 +348,12 @@ export function ProfilesSheet({
             {messages.common.cancel}
           </Button>
         ) : null}
-        <span className="flex-1" />
         {draft.id ? (
           <button
             type="button"
             disabled={busy}
             onClick={() => void remove()}
-            className="cursor-pointer rounded-full border border-warning bg-transparent px-5 py-3 text-sm font-medium text-warning motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-spring motion-safe:active:scale-97 disabled:cursor-not-allowed disabled:opacity-50"
+            className="ml-auto cursor-pointer rounded-full border border-warning bg-transparent px-5 py-3 text-sm font-medium text-warning motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-spring motion-safe:active:scale-97 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {messages.common.delete}
           </button>
