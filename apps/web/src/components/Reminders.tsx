@@ -21,6 +21,7 @@ import {
   readSettings,
   reminderMessage,
   reminderSchedule,
+  shouldRunDueCycle,
   showReminder,
   writeSettings,
 } from '../lib/reminders'
@@ -48,6 +49,8 @@ function ReminderTicker() {
   const meals = useMeals(profile?.portion)
   const week = useWeek(planOwnerId, meals.data, dateKey(now))
   const plan = week.data
+  const planLoading =
+    profiles.isLoading || meals.isLoading || week.isLoading
   const allWindows = useMealWindows().windows
   const windows = useMemo(
     () => windowsInPlan(allWindows, plan),
@@ -56,21 +59,31 @@ function ReminderTicker() {
 
   useEffect(() => {
     const settings = readSettings()
-    if (!settings.enabled || notificationState() !== 'granted') return
+    if (
+      !shouldRunDueCycle({
+        planLoading,
+        enabled: settings.enabled,
+        permission: notificationState(),
+      })
+    ) {
+      return
+    }
 
     const today = dateKey(now)
-    for (const item of dueReminders(
-      minutesOf(now),
-      settings.leadMinutes,
-      readFired(today),
-      windows,
-    )) {
-      markFired(today, item.type)
-      void showReminder(
-        reminderMessage(item, today, mealLabel(plan, item.type)),
-      )
-    }
-  }, [now, plan, windows])
+    void (async () => {
+      for (const item of dueReminders(
+        minutesOf(now),
+        settings.leadMinutes,
+        readFired(today),
+        windows,
+      )) {
+        const shown = await showReminder(
+          reminderMessage(item, today, mealLabel(plan, item.type)),
+        )
+        if (shown) markFired(today, item.type)
+      }
+    })()
+  }, [now, plan, planLoading, windows])
 
   return null
 }
