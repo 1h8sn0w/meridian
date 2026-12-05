@@ -23,7 +23,7 @@ export function AppGate() {
 
   switch (status) {
     case 'loading':
-      return <AuthShell title="Meridian" subtitle={t.gate.loading} />
+      return <AuthShell title="Meridian" subtitle={t.gate.loading} brand />
     case 'signed-out':
       return (
         <ReleaseGate>

@@ -2,9 +2,41 @@
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
 
+@font-face {
+  font-family: 'Fixel Text';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/FixelText-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fixel Text';
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/FixelText-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fixel Text';
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/FixelText-SemiBold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fixel Text';
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/FixelText-Bold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nyght Serif';
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/NyghtSerif-Medium.woff2') format('woff2');
+}
+
 @theme {
   --font-sans:
-    'Geist Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    'Fixel Text', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-brand: 'Nyght Serif', ui-serif, Georgia, serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, Menlo, Consolas, monospace;
 
   --spacing-safe-bottom: env(safe-area-inset-bottom);

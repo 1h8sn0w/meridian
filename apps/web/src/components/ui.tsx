@@ -31,11 +31,13 @@ export function ScreenHeader({
   subtitle,
   actions,
   compact = false,
+  brand = false,
 }: {
   title: string
   subtitle?: string
   actions?: ReactNode
   compact?: boolean
+  brand?: boolean
 }) {
   return (
     <header className="header-glass sticky top-0 z-10 px-5 pb-3 pt-6">
@@ -44,12 +46,14 @@ export function ScreenHeader({
           {compact ? (
             <p
               aria-hidden
-              className="header-title m-0 min-w-0 flex-1 truncate text-lg font-semibold"
+              className={`header-title m-0 min-w-0 flex-1 truncate text-lg ${brand ? 'font-medium font-brand' : 'font-semibold'}`}
             >
               {title}
             </p>
           ) : (
-            <h1 className="m-0 min-w-0 grow text-3xl font-semibold tracking-tight wrap-break-word">
+            <h1
+              className={`m-0 min-w-0 grow text-3xl tracking-tight wrap-break-word ${brand ? 'font-medium font-brand' : 'font-semibold'}`}
+            >
               {title}
             </h1>
           )}
@@ -91,15 +95,17 @@ export function ContentTitle({
 export function AuthShell({
   title,
   subtitle,
+  brand = false,
   children,
 }: {
   title: string
   subtitle?: string
+  brand?: boolean
   children?: ReactNode
 }) {
   return (
     <>
-      <ScreenHeader title={title} subtitle={subtitle} />
+      <ScreenHeader title={title} subtitle={subtitle} brand={brand} />
       <main className="stagger mx-auto max-w-screen-sm px-4 pb-10 pt-4">
         {children}
       </main>

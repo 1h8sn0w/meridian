@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'meridian-v2-shell-'
-const CACHE_NAME = CACHE_PREFIX + 'v1'
+const CACHE_NAME = CACHE_PREFIX + 'v2'
 
 const SHELL_HTML = '/'
 const ENV_SCRIPT = '/env.js'
@@ -12,6 +12,11 @@ const SHELL = [
   '/icons/icon-512.png',
   '/icons/icon-maskable-512.png',
   '/icons/apple-touch-icon.png',
+  '/fonts/FixelText-Regular.woff2',
+  '/fonts/FixelText-Medium.woff2',
+  '/fonts/FixelText-SemiBold.woff2',
+  '/fonts/FixelText-Bold.woff2',
+  '/fonts/NyghtSerif-Medium.woff2',
 ]
 
 self.addEventListener('install', (event) => {

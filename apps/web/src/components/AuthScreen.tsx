@@ -61,7 +61,7 @@ export function AuthScreen() {
   }
 
   return (
-    <AuthShell title="Meridian" subtitle={t.tagline}>
+    <AuthShell title="Meridian" subtitle={t.tagline} brand>
       <div className="mb-4 mt-2">
         <DayClock minutes={minutes} />
       </div>

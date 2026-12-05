@@ -40,8 +40,9 @@
 - **Заокруглення:** скло (`glass`) — `rounded-3xl`; поля, плитки, рядки в
   картці — `rounded-2xl`; усе натискне — `rounded-full`.
 - Іконки — `@phosphor-icons/react`, не емодзі; декоративна біля підпису —
-  `aria-hidden`. Шрифти — `@fontsource-variable/geist*`, не CDN; числа —
-  `font-mono tabular-nums`.
+  `aria-hidden`. UI — Fixel Text (self-host `public/fonts/`), wordmark —
+  Nyght Serif через `font-brand`; mono — `@fontsource-variable/geist-mono`.
+  Числа — `font-mono tabular-nums`.
 - **Рух — лише осмислений і під `motion-safe:`**: `stagger`, відгук на натиск,
   View Transitions між екранами. Анімуються `transform` і `opacity` (крім дуг
   годинника, `stroke-dashoffset`, і скла шапки за прокруткою), не
