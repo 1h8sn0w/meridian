@@ -22,7 +22,6 @@ export function rpcFailure(error: { message: string }): Failure {
   return key ? { text: t.rpc[key] } : { text: t.generic, detail: error.message }
 }
 
-/** Помилка читання family/member/invite — не плутати з «немає сім’ї». */
 export function familyLoadFailure(error: unknown): Failure {
   const t = messages().errors
   const detail = errorText(error)

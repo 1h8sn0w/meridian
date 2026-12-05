@@ -75,20 +75,14 @@ Auth пускає лише `APP_URL`. Cookie входу ставляться н�
 
 ## Типографіка (MER-222)
 
-UI набрано **Fixel Text** (MacPaw, безкоштовний grotesque з українською
-кирилицею). Wordmark «Meridian» — **Nyght Serif** Medium (Maksym Kobuzan /
-Tunera, OFL). Файли `woff2` лежать у `public/fonts/` і входять у SHELL-кеш
-воркера; CDN у проді немає. Mono лишається Geist Mono Variable.
+UI — **Fixel Text** (MacPaw); wordmark «Meridian» — **Nyght Serif** Medium
+(Maksym Kobuzan / Tunera, OFL). `woff2` у `public/fonts/` і SHELL-кеші
+воркера; без CDN. Mono — Geist Mono Variable.
 
-Вкладок у таб-барі п'ять: рецепт відкривається зі страви, а список покупок — з
-«Тижня». `src/main.tsx` ставить фазу неба до першого кадру (`applySky`), кладе
-синхронізацію всередину входу (вона живе з токена) і вмикає
-`defaultViewTransition`. Стан входу перевіряє кореневий маршрут (`AppGate`).
-`recipe.$mealId.tsx` дає екрану `key` за `mealId`: інакше перехід між рецептами
-лишив би кадр попередньої страви, а відкрита форма зберегла б її в чужий рядок.
-
-Доменної логіки тут немає — генератор, калорії й провенанс живуть у
-[`packages/core`](../../packages/core).
+Вкладок у таб-барі п'ять. `main.tsx`: `applySky` до першого кадру, sync
+всередині входу, `defaultViewTransition`. Стан входу — `AppGate`.
+`recipe.$mealId.tsx` дає `key` за `mealId` (інакше кадр/форма чужої страви).
+Домен — у [`packages/core`](../../packages/core).
 
 ## Локальна база (MER-46, MER-49)
 
@@ -190,12 +184,9 @@ pnpm preview    # роздати dist/ локально (конфіг — із �
 
 ## Без нативної оболонки (MER-150)
 
-Телефони — лише через PWA (рішення власника 2026-11-04, уточнення до ADR 001).
-Оболонку Capacitor з MER-50 так і не зібрали для пристрою й прибрали в
-MER-150; знадобиться — відновлювати з історії git, там і інструкція з
-нюансами. Межа PWA, заради якої оболонку заводили: iOS може витерти
-OPFS/IndexedDB за LRU, і тоді база відкриється порожньою, а дані повернуться
-лише з сервера синхронізації.
+Телефони — лише PWA (рішення 2026-11-04). Capacitor з MER-50 прибрали в
+MER-150; відновлювати — з історії git. Межа PWA: iOS може витерти
+OPFS/IndexedDB (LRU) → порожня база до sync.
 
 ## Перевірки
 
