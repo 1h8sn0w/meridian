@@ -295,6 +295,7 @@ export function WeekScreen({ familyId }: { familyId: string }) {
           ownerPortion={owner?.portion ?? null}
           prefs={prefsRead.data}
           antiRepeatDays={antiRepeatDays}
+          precedingDays={precedingMealIds(preceding, todayKey, windowSize)}
           onClose={() => setSwapping(null)}
         />
       ) : null}
