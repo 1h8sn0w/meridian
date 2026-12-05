@@ -394,25 +394,6 @@ export const en: Messages = {
       'The app keeps retrying by itself; once the server answers, the error goes away.',
     hint: 'The app reads and writes the local database, so it works without a network. Changes go to the server as soon as the network is back.',
   },
-  importV1: {
-    title: 'Move data from V1',
-    meals,
-    recipes: (n) => n + ' ' + plural(n, 'recipe', 'recipes'),
-    profiles: (n) => n + ' ' + plural(n, 'profile', 'profiles'),
-    prefs: (n) => n + ' ' + plural(n, 'taste mark', 'taste marks'),
-    nothing: 'nothing',
-    readFailed: 'Could not read the export file.',
-    writeFailed: 'Could not write the data to the device.',
-    unavailable:
-      'Unavailable: data moves into the local database, and it did not open on this device. The reason is in the “Sync” section.',
-    done: (summary) => 'Moved: ' + summary + '.',
-    another: 'Move another file',
-    preview: 'File {file} — will bring: {summary}.',
-    skipped: (n) => 'Not moved (' + n + ')',
-    applying: 'Moving…',
-    apply: 'Move',
-    hint: 'V1 data lives in the browser storage, so only the browser itself can get it out. Open V1 at the same address you use it on, run the contents of {script} in the console, and pick the saved file here. Importing the same file again duplicates nothing.',
-  },
   errors: {
     auth: {
       INVALID_EMAIL_OR_PASSWORD: 'Wrong email or password.',

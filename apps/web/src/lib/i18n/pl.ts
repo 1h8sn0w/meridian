@@ -404,28 +404,6 @@ export const pl: Messages = {
     retrying: 'Aplikacja sama ponawia próby; gdy serwer odpowie, błąd zniknie.',
     hint: 'Aplikacja czyta i zapisuje lokalną bazę danych, więc działa bez sieci. Zmiany trafiają na serwer, gdy tylko sieć wróci.',
   },
-  importV1: {
-    title: 'Przenieś dane z V1',
-    meals,
-    recipes: (n) => n + ' ' + plural(n, 'przepis', 'przepisy', 'przepisów'),
-    profiles: (n) => n + ' ' + plural(n, 'profil', 'profile', 'profili'),
-    prefs: (n) =>
-      n +
-      ' ' +
-      plural(n, 'oznaczenie smaku', 'oznaczenia smaku', 'oznaczeń smaku'),
-    nothing: 'nic',
-    readFailed: 'Nie udało się odczytać pliku eksportu.',
-    writeFailed: 'Nie udało się zapisać danych na urządzeniu.',
-    unavailable:
-      'Niedostępne: dane trafiają do lokalnej bazy, a ta nie otworzyła się na tym urządzeniu. Przyczyna jest w sekcji „Synchronizacja”.',
-    done: (summary) => 'Przeniesiono: ' + summary + '.',
-    another: 'Przenieś inny plik',
-    preview: 'Plik {file} — przeniesie: {summary}.',
-    skipped: (n) => 'Nie przeniesiono (' + n + ')',
-    applying: 'Przenoszenie…',
-    apply: 'Przenieś',
-    hint: 'Dane V1 leżą w pamięci przeglądarki, więc wydobyć je może tylko sama przeglądarka. Otwórz V1 pod tym samym adresem, co zwykle, uruchom w konsoli zawartość {script} i wybierz tutaj zapisany plik. Ponowny import tego samego pliku niczego nie dubluje.',
-  },
   errors: {
     auth: {
       INVALID_EMAIL_OR_PASSWORD: 'Nieprawidłowy e-mail lub hasło.',

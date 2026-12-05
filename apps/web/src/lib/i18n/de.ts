@@ -419,26 +419,6 @@ export const de: Messages = {
       'Die App versucht es selbst weiter; sobald der Server antwortet, verschwindet der Fehler.',
     hint: 'Die App liest und schreibt die lokale Datenbank und funktioniert daher ohne Netz. Änderungen gehen an den Server, sobald das Netz zurück ist.',
   },
-  importV1: {
-    title: 'Daten aus V1 übernehmen',
-    meals,
-    recipes: (n) => n + ' ' + plural(n, 'Rezept', 'Rezepte'),
-    profiles: (n) => n + ' ' + plural(n, 'Profil', 'Profile'),
-    prefs: (n) =>
-      n + ' ' + plural(n, 'Geschmacksmarkierung', 'Geschmacksmarkierungen'),
-    nothing: 'nichts',
-    readFailed: 'Die Exportdatei konnte nicht gelesen werden.',
-    writeFailed: 'Die Daten konnten nicht auf das Gerät geschrieben werden.',
-    unavailable:
-      'Nicht verfügbar: Die Daten gehen in die lokale Datenbank, und die hat sich auf diesem Gerät nicht geöffnet. Den Grund zeigt der Abschnitt „Synchronisierung“.',
-    done: (summary) => 'Übernommen: ' + summary + '.',
-    another: 'Weitere Datei übernehmen',
-    preview: 'Datei {file} — bringt: {summary}.',
-    skipped: (n) => 'Nicht übernommen (' + n + ')',
-    applying: 'Wird übernommen…',
-    apply: 'Übernehmen',
-    hint: 'Die V1-Daten liegen im Browserspeicher, also kann nur der Browser selbst sie herausholen. Öffne V1 unter derselben Adresse wie sonst, führe den Inhalt von {script} in der Konsole aus und wähle hier die gespeicherte Datei. Ein erneuter Import derselben Datei erzeugt keine Duplikate.',
-  },
   errors: {
     auth: {
       INVALID_EMAIL_OR_PASSWORD: 'Falsche E-Mail oder falsches Passwort.',

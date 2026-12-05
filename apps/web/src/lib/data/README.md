@@ -11,7 +11,6 @@
 | `mutations.ts` | Усі записи в локальну базу |
 | `model.ts` | Модель екранів поверх рядків: `AppProfile`, `WeekView`, `CalendarDayView` |
 | `sql.ts` | Спільні шматки SQL: `LATEST_PLAN_ORDER`, `inList`, `placeholders`, `NO_DATE` |
-| `import-v1.ts` | Запис міграції V1 → V2 (розбір дампа — `migrateV1` у ядрі) |
 | `pdf-import.ts` | Архів джерельного тексту в `pdf_import` |
 
 ## Фіча → де що лежить
@@ -30,14 +29,13 @@
 | Імпорт PDF | `PdfImportPanel` | `useMeals` | `insertMeal`, `saveRecipe`, `archivePlanSource` | `meal`, `recipe`, `pdf_import` | `parse-plan.ts` |
 | Час прийомів | `TodayScreen` → `MealHoursPanel` | `useMealHours` через `lib/meal-windows.tsx` | `saveMealHours` | `family_settings` | — |
 | Антиповтор | `TodayScreen` → `AntiRepeatPanel`; `WeekScreen`, `SwapDialog` | `useAntiRepeatDays` | `saveAntiRepeatDays` | `family_settings` | `generator.ts`, `replace.ts` |
-| Імпорт V1 | `ImportV1Panel` | — | `importV1` | усі синхронні | `migrate-v1.ts` |
 
 Охоплення й період покупок і активний профіль — стан пристрою
 ([`lib`](../README.md#вибір-пристрою)).
 
 ## Правила записів
 
-Для `mutations.ts`, `import-v1.ts` і `pdf-import.ts`:
+Для `mutations.ts` і `pdf-import.ts`:
 
 - **`created_at` / `updated_at` не пишемо ніколи** — їх ставить сервер, тож LWW
   не залежить від годинника телефона.
@@ -95,7 +93,7 @@ Id — `starterMealId(сім'я, ключ)`, тож засів ідемпоте�
 ### saveRecipe
 
 Індекс `recipe_meal_id_key` **не частковий**: ключ тримає і м'яко видалений
-рядок, і рядок з id міграції V1. Тому перед записом — пошук за `meal_id`, а
+рядок. Тому перед записом — пошук за `meal_id`, а
 порожній рецепт **лишається порожнім живим рядком**: м'яко видалений тримав би
 ключ на сервері, і наступна вставка впала б. Нема рядка й даних — не
 створюється. М'яко видалений рецепт буває лише в м'яко видаленої страви.
@@ -124,16 +122,6 @@ IS NULL`) і порожній відбиток — не чіпаються.
 Рядок один (`familySettingsId`), шукається за `family_id`; стандартне —
 `NULL`. Кожна функція пише лише свої колонки (`packages/db`, «Налаштування
 сім'ї»).
-
-### importV1
-
-Одна транзакція: часткове перенесення виглядало б як зіпсована база. Спершу
-страви, потім те, що на них посилається; профілі — `inWriteOrder`
-(власник спільного плану раніше; тести — `import-v1.test.ts`):
-черга вивантаження зберігає порядок, а на сервері діють зовнішні ключі. Id
-виведені з V1, тож повторний імпорт оновлює ті самі рядки й знімає
-`deleted_at`. Рецепт і смак шукаються за стравою, як у `saveRecipe` і
-`setMealPref`: їх могли додати вже у V2. `calories_approx` переїжджає як є.
 
 ### archivePlanSource
 

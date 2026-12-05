@@ -65,7 +65,7 @@ pnpm-воркспейс. Команди — скрипти кореневого 
 | `infra` | Compose-стек, секрети, ролі БД, CI. Людині — `README.md`, агенту — `DECISIONS.md` | [`DECISIONS.md`](infra/DECISIONS.md) |
 | `infra/caddy` | Єдиний вхід (Caddyfile), образ `caddy`, CVE-скани, оновлення Caddy | [`README.md`](infra/caddy/README.md) |
 | `infra/powersync` | Серверні правила синхронізації | [`README.md`](infra/powersync/README.md) |
-| `tools` | `v1-export.js`, `check-comments.mjs`, `check-readme-size.mjs` | [`README.md`](tools/README.md) |
+| `tools` | `check-comments.mjs`, `check-readme-size.mjs` | [`README.md`](tools/README.md) |
 | `.github/workflows` | `ci.yml`, `docker-publish.yml`, `image-scan.yml` | `infra/DECISIONS.md` |
 
 **Стек V2 (local-first).** Джерело істини для інтерфейсу — SQLite на пристрої;

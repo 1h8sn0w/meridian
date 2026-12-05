@@ -6,7 +6,6 @@ import { useMessages } from '../lib/i18n/use-messages'
 import { AppShell } from './AppShell'
 import { Avatar, Button, ErrorText, Hint, LinkButton, Panel, Tag } from './ui'
 import { SyncPanel } from './SyncPanel'
-import { ImportV1Panel } from './ImportV1Panel'
 import { SignInMethodsPanel } from './SignInMethods'
 
 export function FamilyScreen() {
@@ -73,8 +72,6 @@ export function FamilyScreen() {
       </Panel>
 
       <SyncPanel />
-
-      <ImportV1Panel />
 
       <SignInMethodsPanel />
 

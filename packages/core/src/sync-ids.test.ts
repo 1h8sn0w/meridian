@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 
 import {
   MERIDIAN_NAMESPACE,
-  derivedId,
   familySettingsId,
   mealPrefId,
   planSlotId,
@@ -24,7 +23,6 @@ test('простір імен не змінюється: на ньому три�
 })
 
 test('усі виведені id — справжні UUIDv5', () => {
-  assert.match(derivedId(FAMILY, 'meal', 'meal_abc'), UUID_V5)
   assert.match(mealPrefId(MEAL), UUID_V5)
   assert.match(shoppingCheckId(FAMILY, 'q:cheese|g', 'fp-1'), UUID_V5)
   assert.match(planSlotId(PROFILE, '2026-08-24', 'breakfast'), UUID_V5)
@@ -61,14 +59,6 @@ test('id рецепта лишається тим самим назавжди', 
   assert.equal(recipeId(MEAL), '84647995-fc4f-5304-8868-4dcca6b0e47b')
 })
 
-test('переїзд у sync-ids не зрушив id міграції V1 (MER-48)', () => {
-  assert.equal(
-    derivedId(FAMILY, 'meal', 'meal_abc'),
-    '17fe1b95-92eb-567f-a8f0-1afcb59adeb4',
-    'Рядки з цим id уже лежать у базах, куди міграцію вже прогнали.',
-  )
-})
-
 test('два пристрої з того самого природного ключа рахують один id', () => {
   assert.equal(
     mealPrefId(MEAL),
@@ -82,24 +72,6 @@ test('два пристрої з того самого природного кл
 })
 
 test('різні різновиди рядків не діляться одним id', () => {
-  assert.notEqual(
-    derivedId(FAMILY, 'meal', 'x'),
-    derivedId(FAMILY, 'recipe', 'x'),
-  )
-  assert.notEqual(
-    derivedId(FAMILY, 'profile', 'x'),
-    derivedId(FAMILY, 'meal', 'x'),
-  )
-  assert.notEqual(
-    mealPrefId(MEAL),
-    derivedId(FAMILY, 'meal', MEAL),
-    "Різновиди з різних поколінь: у смаку ім'я починається з назви таблиці, у міграції — з id сім'ї, тож збігтися вони не можуть.",
-  )
-  assert.notEqual(
-    recipeId(MEAL),
-    derivedId(FAMILY, 'recipe', MEAL),
-    "Рецепт тієї самої страви: id з міграції V1 (ім'я від id сім'ї) і виведений id V2 (ім'я від назви таблиці) — різні рядки, і пошук за `meal_id` перед записом мусить бачити обидва.",
-  )
   assert.notEqual(
     recipeId(MEAL),
     mealPrefId(MEAL),

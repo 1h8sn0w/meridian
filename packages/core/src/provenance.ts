@@ -46,12 +46,6 @@ export function optionalNumber(
   return n
 }
 
-export function requiredNumber(value: unknown, what: string): number {
-  const n = toNumber(value)
-  if (n === null) throw new Error(what + ' — не число.')
-  return n
-}
-
 export function hasMacros(
   meal: Pick<Meal, 'protein' | 'fat' | 'carbs'>,
 ): boolean {
