@@ -13,7 +13,6 @@ import {
   numberFromField,
   nutritionChanges,
   optionalNumber,
-  requiredNumber,
   toNumber,
 } from './provenance.ts'
 import { meal } from './test-support.ts'
@@ -51,11 +50,6 @@ test('числом вважаються лише число й числовий 
   }
   assert.equal(toNumber(0), 0)
   assert.equal(toNumber('7'), 7)
-})
-
-test('обов’язкове число без числа — помилка з назвою поля', () => {
-  assert.equal(requiredNumber('1800', 'ціль'), 1800)
-  assert.throws(() => requiredNumber('', 'ціль'), /ціль — не число/)
 })
 
 test('optionalNumber: порожнє → null, число → число, від’ємне → помилка', () => {

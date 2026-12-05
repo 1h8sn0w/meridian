@@ -23,8 +23,8 @@ PowerSync.
 | `family_member` | Акаунт (`authn.user`) у сім'ї (MER-45) |
 | `family_invite` | Одноразовий код запрошення (MER-45) |
 
-Відповідність ключам V1 — `tools/README.md`. Службовий набір sync скрізь:
-`id`, `family_id`, `created_at`, `updated_at`, `deleted_at`. RLS — скрізь.
+Службовий набір sync скрізь: `id`, `family_id`, `created_at`, `updated_at`,
+`deleted_at`. RLS — скрізь.
 
 ## Рішення, які тут прийняті
 
@@ -99,7 +99,7 @@ claim, і клієнт не бачить нічого: це нормальний
 
 ## Що лишається на пристрої
 
-Рішення MER-55 по ключах V1 (з ним звіряється MER-48): смаки
+Рішення MER-55 по ключах V1: смаки
 (`meridian.mealPrefs.v1`) і позначки «куплено» (`meridian.shopping.v1` →
 `checked`, `fingerprint`) — на сервер (`meal_pref`, `shopping_check`).
 Охоплення списку (`scope`), налаштування нагадувань (`meridian.app.v1` →

@@ -8,16 +8,6 @@ export function derive(parts: ReadonlyArray<string>): string {
   return uuidv5(parts.join(SEP), MERIDIAN_NAMESPACE)
 }
 
-type IdKind = 'meal' | 'recipe' | 'profile'
-
-export function derivedId(
-  familyId: string,
-  kind: IdKind,
-  v1Id: string,
-): string {
-  return derive([familyId, kind, v1Id])
-}
-
 export function mealPrefId(mealId: string): string {
   return derive(['meal_pref', mealId])
 }
