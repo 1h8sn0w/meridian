@@ -81,6 +81,7 @@ export function RecipeScreen({
   return (
     <AppShell
       title={meal.name}
+      collapsingTitle
       subtitle={
         messages.common.mealType[meal.type] +
         (meal.source ? ' · ' + meal.source : '')

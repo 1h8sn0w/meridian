@@ -30,10 +30,12 @@ const TABS = [
 export function AppShell({
   title,
   subtitle,
+  collapsingTitle = false,
   children,
 }: {
   title: string
   subtitle?: string
+  collapsingTitle?: boolean
   children: ReactNode
 }) {
   useScrollCatchUp()
@@ -46,11 +48,25 @@ export function AppShell({
     <>
       <ScreenHeader
         title={title}
-        subtitle={subtitle}
+        subtitle={collapsingTitle ? undefined : subtitle}
+        compact={collapsingTitle}
         actions={familyId && db ? <ProfileMenu familyId={familyId} /> : null}
       />
 
       <main className="stagger mx-auto max-w-screen-sm px-4 pb-app-content pt-4">
+        {collapsingTitle ? (
+          <div className="mb-4 px-1">
+            <h1
+              title={title}
+              className="m-0 line-clamp-2 text-3xl font-semibold tracking-tight wrap-break-word"
+            >
+              {title}
+            </h1>
+            {subtitle ? (
+              <p className="mb-0 mt-1 text-sm text-muted">{subtitle}</p>
+            ) : null}
+          </div>
+        ) : null}
         {children}
       </main>
 
