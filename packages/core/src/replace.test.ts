@@ -66,6 +66,60 @@ test('MER-28: повтор у сусідньому дні позначаєтьс
   assert.ok(neighbour.reasons.includes('repeatSoon'))
 })
 
+test('MER-226: учорашня страва через precedingDays — repeatSoon', () => {
+  const one = (type: MealType, id: string) =>
+    meal({ id, type, calories: 500, source: 'Тиждень 1' })
+  const meals: Record<MealType, Meal> = {
+    breakfast: one('breakfast', 'b1'),
+    lunch: one('lunch', 'l1'),
+    dinner: one('dinner', 'd1'),
+    snack: one('snack', 's1'),
+  }
+  const yesterdayLunch = one('lunch', 'lunch-yesterday')
+  const otherLunch = one('lunch', 'lunch-ok')
+  const pool = [...Object.values(meals), yesterdayLunch, otherLunch]
+  const week: WeekPlan = {
+    days: [{ meals, calories: { total: 2000, unknown: 0, approx: false } }],
+    params: { targetCalories: 2000, corridor: 100, antiRepeatDays: 3, days: 1 },
+    usedCorridor: 100,
+    sources: ['Тиждень 1'],
+    mixed: false,
+    mixPossible: false,
+    warnings: [],
+  }
+  const precedingDays = [
+    ['lunch-yesterday', 'b-y', 'd-y', 's-y'],
+    ['before-yesterday'],
+  ]
+
+  const without = suggestReplacements(pool, week, 0, 'lunch')
+  assert.ok(without.ok, without.ok ? '' : JSON.stringify(without.error))
+  const open = without.candidates.find((c) => c.meal.id === 'lunch-yesterday')
+  assert.ok(open)
+  assert.equal(open.repeatSoon, false)
+  assert.equal(open.valid, true)
+
+  const withHistory = suggestReplacements(
+    pool,
+    week,
+    0,
+    'lunch',
+    undefined,
+    precedingDays,
+  )
+  assert.ok(
+    withHistory.ok,
+    withHistory.ok ? '' : JSON.stringify(withHistory.error),
+  )
+  const banned = withHistory.candidates.find(
+    (c) => c.meal.id === 'lunch-yesterday',
+  )
+  assert.ok(banned, 'учорашній обід мав бути серед кандидатів')
+  assert.equal(banned.repeatSoon, true)
+  assert.equal(banned.valid, false)
+  assert.ok(banned.reasons.includes('repeatSoon'))
+})
+
 test('валідні кандидати стоять першими', () => {
   const pool = mixedPool()
   const week = plan(pool)

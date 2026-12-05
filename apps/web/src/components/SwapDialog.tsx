@@ -28,6 +28,7 @@ export function SwapDialog({
   ownerPortion,
   prefs,
   antiRepeatDays,
+  precedingDays = [],
   onClose,
 }: {
   view: WeekView
@@ -37,6 +38,7 @@ export function SwapDialog({
   ownerPortion: PortionLetter | null
   prefs: TastePrefs
   antiRepeatDays: number
+  precedingDays?: ReadonlyArray<ReadonlyArray<string>>
   onClose: () => void
 }) {
   const db = usePowerSync()
@@ -82,6 +84,7 @@ export function SwapDialog({
     dayIndex,
     slot,
     prefs,
+    precedingDays,
   )
   if (!result.ok) {
     return (
@@ -106,6 +109,15 @@ export function SwapDialog({
   const apply = async (meal: Meal) => {
     setBusy(true)
     setFailure(null)
+    if (
+      !result.candidates.some(
+        (candidate) => candidate.meal.id === meal.id && candidate.valid,
+      )
+    ) {
+      setFailure(t.noneValid)
+      setBusy(false)
+      return
+    }
     const next = replaceSlot(plan, dayIndex, slot, meal)
     if (!next.ok) {
       setFailure(t.failure(next.error))

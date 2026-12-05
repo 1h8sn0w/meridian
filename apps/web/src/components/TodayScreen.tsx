@@ -1,11 +1,19 @@
 import { useState } from 'react'
-import { dateKey, formatMealCalories, poolShortageFor } from '@meridian/core'
+import {
+  addDays,
+  dateKey,
+  formatMealCalories,
+  poolShortageFor,
+  precedingMealIds,
+  precedingWindow,
+} from '@meridian/core'
 import type { MealType, PortionLetter, TastePrefs } from '@meridian/core'
 import { useActiveProfile } from '../lib/active-profile'
 import {
   prefOf,
   useAntiRepeatDays,
   useMeals,
+  usePrecedingSlots,
   useProfiles,
   useTastePrefs,
   useWeek,
@@ -75,6 +83,12 @@ export function TodayScreen({ familyId }: { familyId: string }) {
   const prefsRead = useTastePrefs()
   const antiRepeatDays = useAntiRepeatDays().data
   const week = useWeek(ownerId, mealsRead.data, todayKey)
+  const windowSize = precedingWindow(antiRepeatDays)
+  const preceding = usePrecedingSlots(
+    ownerId,
+    addDays(todayKey, -windowSize),
+    todayKey,
+  )
   const { problems: windowProblems } = useMealWindows()
 
   const [managing, setManaging] = useState(false)
@@ -147,6 +161,7 @@ export function TodayScreen({ familyId }: { familyId: string }) {
           ownerPortion={owner?.portion ?? null}
           prefs={prefsRead.data}
           antiRepeatDays={antiRepeatDays}
+          precedingDays={precedingMealIds(preceding, todayKey, windowSize)}
           onClose={() => setSwapping(null)}
         />
       ) : null}

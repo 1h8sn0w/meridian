@@ -69,6 +69,7 @@ export function suggestReplacements(
   dayIndex: number,
   slotType: MealType,
   prefs: TastePrefs = NO_PREFS,
+  precedingDays: ReadonlyArray<ReadonlyArray<string>> = [],
 ): Result<Replacements, SlotFailure> {
   const found = findSlot(plan, dayIndex, slotType)
   if (!found.ok) return found
@@ -98,6 +99,10 @@ export function suggestReplacements(
     const other = plan.days[d]
     if (!other) continue
     for (const meal of Object.values(other.meals)) nearIds.add(meal.id)
+  }
+  for (let b = dayIndex - anti + 1; b < 0; b++) {
+    const preceding = precedingDays[-b - 1]
+    if (preceding) for (const id of preceding) nearIds.add(id)
   }
 
   const universe = poolPlans(pool)
