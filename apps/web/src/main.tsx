@@ -10,7 +10,6 @@ import { MealWindowsProvider } from './lib/meal-windows'
 import { minutesOf } from './lib/use-now'
 import { applyLocale } from './lib/i18n/locale'
 import { applyStoredAccent } from './lib/active-profile'
-import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
 import './styles.css'
 

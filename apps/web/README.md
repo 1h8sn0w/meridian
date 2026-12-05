@@ -71,7 +71,14 @@ Auth пускає лише `APP_URL`. Cookie входу ставляться н�
 | `src/lib/data` | Читання (`queries.ts`) і записи (`mutations.ts`) локальної бази ([README](src/lib/data/README.md)) |
 | `src/lib/powersync` | Клієнтська схема, конектор до PostgREST, життєвий цикл React ([README](src/lib/powersync/README.md)) |
 | `src/styles.css` | Єдиний Tailwind у репозиторії (MER-53): токени в `@theme`, без preflight |
-| `public` | Маніфест, іконки та service worker (MER-51) — віддаються як є |
+| `public` | Маніфест, іконки, шрифти (`fonts/`) та service worker (MER-51) — віддаються як є |
+
+## Типографіка (MER-222)
+
+UI набрано **Fixel Text** (MacPaw, безкоштовний grotesque з українською
+кирилицею). Wordmark «Meridian» — **Nyght Serif** Medium (Maksym Kobuzan /
+Tunera, OFL). Файли `woff2` лежать у `public/fonts/` і входять у SHELL-кеш
+воркера; CDN у проді немає. Mono лишається Geist Mono Variable.
 
 Вкладок у таб-барі п'ять: рецепт відкривається зі страви, а список покупок — з
 «Тижня». `src/main.tsx` ставить фазу неба до першого кадру (`applySky`), кладе

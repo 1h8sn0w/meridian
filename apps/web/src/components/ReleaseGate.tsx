@@ -55,7 +55,7 @@ function ReleaseCountdown({
   const date = formatDate(new Date(releaseAt).toISOString())
 
   return (
-    <AuthShell title="Meridian" subtitle={t.auth.tagline}>
+    <AuthShell title="Meridian" subtitle={t.auth.tagline} brand>
       <div className="mb-4 mt-2">
         <DayClock minutes={minutes} />
       </div>
