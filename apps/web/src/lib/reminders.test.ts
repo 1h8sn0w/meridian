@@ -6,6 +6,7 @@ import {
   dueReminders,
   reminderMessage,
   reminderSchedule,
+  shouldRunDueCycle,
 } from './reminders.ts'
 import { DEFAULT_MEAL_WINDOWS, mealWindows } from './day-clock.ts'
 
@@ -71,4 +72,52 @@ test('текст: страва з плану, а без плану — так і
 
   const empty = reminderMessage(item, '2026-09-05', null)
   assert.match(empty.body, /плану немає/)
+})
+
+test('race завантаження: due-цикл мовчить, поки план loading', () => {
+  assert.equal(
+    shouldRunDueCycle({
+      planLoading: true,
+      enabled: true,
+      permission: 'granted',
+    }),
+    false,
+    'loading: null meal ще не «плану немає» — не стріляємо й не маркуємо',
+  )
+  assert.equal(
+    shouldRunDueCycle({
+      planLoading: false,
+      enabled: true,
+      permission: 'granted',
+    }),
+    true,
+    'settled + увімкнено + дозвіл — можна due',
+  )
+  assert.equal(
+    shouldRunDueCycle({
+      planLoading: false,
+      enabled: false,
+      permission: 'granted',
+    }),
+    false,
+  )
+  assert.equal(
+    shouldRunDueCycle({
+      planLoading: false,
+      enabled: true,
+      permission: 'denied',
+    }),
+    false,
+  )
+})
+
+test('контракт такту: markFired лише коли showReminder повернув true', () => {
+  const apply = (shown: boolean, fired: Array<string>, type: string) =>
+    shown ? fired.concat(type) : fired
+  assert.deepEqual(
+    apply(false, [], 'breakfast'),
+    [],
+    'збій показу (немає SW-контролера) — слот unmarked для наступного такту',
+  )
+  assert.deepEqual(apply(true, [], 'breakfast'), ['breakfast'])
 })

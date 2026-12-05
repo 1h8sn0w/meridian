@@ -147,8 +147,10 @@ const OPTIONS = {
   badge: '/icons/icon-192.png',
 }
 
-export async function showReminder(message: ReminderMessage): Promise<void> {
-  if (notificationState() !== 'granted') return
+export async function showReminder(
+  message: ReminderMessage,
+): Promise<boolean> {
+  if (notificationState() !== 'granted') return false
   const options = {
     ...OPTIONS,
     lang: getLocale(),
@@ -160,7 +162,7 @@ export async function showReminder(message: ReminderMessage): Promise<void> {
     try {
       const registration = await navigator.serviceWorker.ready
       await registration.showNotification(message.title, options)
-      return
+      return true
     } catch (error) {
       console.warn(
         'Service worker did not show the notification, showing directly:',
@@ -171,9 +173,23 @@ export async function showReminder(message: ReminderMessage): Promise<void> {
 
   try {
     direct.push(new Notification(message.title, options))
+    return true
   } catch (error) {
     console.warn('Showing the notification failed:', error)
+    return false
   }
+}
+
+export function shouldRunDueCycle(options: {
+  planLoading: boolean
+  enabled: boolean
+  permission: NotificationState
+}): boolean {
+  return (
+    !options.planLoading &&
+    options.enabled &&
+    options.permission === 'granted'
+  )
 }
 
 export async function closeReminders(): Promise<void> {
