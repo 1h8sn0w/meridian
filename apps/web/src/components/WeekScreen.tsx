@@ -144,8 +144,13 @@ export function WeekScreen({ familyId }: { familyId: string }) {
     if (outcome === 'failed') setError(messages.common.shareFailed)
   }
 
+  const loading =
+    profilesRead.isLoading ||
+    mealsRead.isLoading ||
+    week.isLoading ||
+    antiRepeat.isLoading
   const shortage =
-    mealsRead.isLoading || antiRepeat.isLoading || sharedNote
+    loading || sharedNote
       ? []
       : poolShortageFor(mealsRead.data, owner, antiRepeatDays)
   const problems = [
@@ -166,7 +171,7 @@ export function WeekScreen({ familyId }: { familyId: string }) {
     >
       <Problems of={problems} />
 
-      {!profile ? (
+      {loading ? null : !profile ? (
         <Panel title={messages.common.profileFirst}>
           <Hint>{t.profileFirstHint}</Hint>
         </Panel>

@@ -19,13 +19,23 @@ const initial = (profile: AppProfile) =>
   profile.name.trim().charAt(0).toUpperCase() || '?'
 
 export function ProfileMenu({ familyId }: { familyId: string }) {
-  const profiles = useProfiles().data
+  const profilesRead = useProfiles()
+  const profiles = profilesRead.data
   const { profile, setActive } = useActiveProfile(profiles)
   const [open, setOpen] = useState(false)
   const [managing, setManaging] = useState(false)
   const t = useMessages().profileSwitcher
 
-  if (!profile) return null
+  if (!profile) {
+    return profilesRead.isLoading ? (
+      <span
+        aria-hidden
+        className="flex h-9 flex-none rounded-full border border-transparent p-0.5"
+      >
+        <span className="h-8 w-8" />
+      </span>
+    ) : null
+  }
 
   const stack = activeFirst(profiles, profile.id).slice(0, STACK_WIDE)
   const narrowMore = hiddenCount(profiles.length, STACK_NARROW)

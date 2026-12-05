@@ -90,6 +90,8 @@ export function TodayScreen({ familyId }: { familyId: string }) {
     week.problems,
     windowProblems,
   ]
+  const loading =
+    profilesRead.isLoading || mealsRead.isLoading || week.isLoading
 
   return (
     <AppShell title={t.titles.today} subtitle={formatToday(now)}>
@@ -99,9 +101,7 @@ export function TodayScreen({ familyId }: { familyId: string }) {
         <DayClock minutes={minutes} full />
       </div>
 
-      {profilesRead.isLoading ||
-      mealsRead.isLoading ||
-      week.isLoading ? null : profile && week.data ? (
+      {loading ? null : profile && week.data ? (
         <CurrentMeal
           minutes={minutes}
           week={week.data}
@@ -122,9 +122,13 @@ export function TodayScreen({ familyId }: { familyId: string }) {
         />
       )}
 
-      <MealHoursPanel familyId={familyId} />
-      <AntiRepeatPanel familyId={familyId} />
-      <RemindersPanel week={week.data} />
+      {loading ? null : (
+        <>
+          <MealHoursPanel familyId={familyId} />
+          <AntiRepeatPanel familyId={familyId} />
+          <RemindersPanel week={week.data} />
+        </>
+      )}
 
       {managing ? (
         <ProfilesSheet
