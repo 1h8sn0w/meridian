@@ -66,6 +66,28 @@ export function ScreenHeader({
   )
 }
 
+export function ContentTitle({
+  title,
+  subtitle,
+}: {
+  title: string
+  subtitle?: string
+}) {
+  return (
+    <div className="mb-4 px-1">
+      <h1
+        title={title}
+        className="m-0 line-clamp-2 text-3xl font-semibold tracking-tight wrap-break-word"
+      >
+        {title}
+      </h1>
+      {subtitle ? (
+        <p className="mb-0 mt-1 text-sm text-muted">{subtitle}</p>
+      ) : null}
+    </div>
+  )
+}
+
 export function AuthShell({
   title,
   subtitle,

@@ -17,7 +17,7 @@ import { catchUpScroll } from '../lib/scroll-catch-up'
 import { useSyncState } from '../lib/powersync/provider'
 import { useMessages } from '../lib/i18n/use-messages'
 import { ProfileMenu } from './ProfileMenu'
-import { ScreenHeader } from './ui'
+import { ContentTitle, ScreenHeader } from './ui'
 
 const TABS = [
   { to: '/', title: 'today', icon: SunHorizon },
@@ -55,17 +55,7 @@ export function AppShell({
 
       <main className="stagger mx-auto max-w-screen-sm px-4 pb-app-content pt-4">
         {collapsingTitle ? (
-          <div className="mb-4 px-1">
-            <h1
-              title={title}
-              className="m-0 line-clamp-2 text-3xl font-semibold tracking-tight wrap-break-word"
-            >
-              {title}
-            </h1>
-            {subtitle ? (
-              <p className="mb-0 mt-1 text-sm text-muted">{subtitle}</p>
-            ) : null}
-          </div>
+          <ContentTitle title={title} subtitle={subtitle} />
         ) : null}
         {children}
       </main>
