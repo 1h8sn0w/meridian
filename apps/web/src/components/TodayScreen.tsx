@@ -90,6 +90,8 @@ export function TodayScreen({ familyId }: { familyId: string }) {
     week.problems,
     windowProblems,
   ]
+  const loading =
+    profilesRead.isLoading || mealsRead.isLoading || week.isLoading
 
   return (
     <AppShell title={t.titles.today} subtitle={formatToday(now)}>
@@ -99,32 +101,33 @@ export function TodayScreen({ familyId }: { familyId: string }) {
         <DayClock minutes={minutes} full />
       </div>
 
-      {profilesRead.isLoading ||
-      mealsRead.isLoading ||
-      week.isLoading ? null : profile && week.data ? (
-        <CurrentMeal
-          minutes={minutes}
-          week={week.data}
-          profileName={profile.name}
-          portion={profile.portion}
-          goals={profile}
-          ownerCorridorApplies={ownerCorridorApplies}
-          showProfileName={profilesRead.data.length > 1}
-          prefs={prefsRead.data}
-          onSwap={(dayIndex, slot) => setSwapping({ dayIndex, slot })}
-        />
-      ) : (
-        <FirstSteps
-          hasProfile={Boolean(profile)}
-          mealCount={mealsRead.data.length}
-          shortage={poolShortageFor(mealsRead.data, owner, antiRepeatDays)}
-          onCreateProfile={() => setManaging(true)}
-        />
+      {loading ? null : (
+        <>
+          {profile && week.data ? (
+            <CurrentMeal
+              minutes={minutes}
+              week={week.data}
+              profileName={profile.name}
+              portion={profile.portion}
+              goals={profile}
+              ownerCorridorApplies={ownerCorridorApplies}
+              showProfileName={profilesRead.data.length > 1}
+              prefs={prefsRead.data}
+              onSwap={(dayIndex, slot) => setSwapping({ dayIndex, slot })}
+            />
+          ) : (
+            <FirstSteps
+              hasProfile={Boolean(profile)}
+              mealCount={mealsRead.data.length}
+              shortage={poolShortageFor(mealsRead.data, owner, antiRepeatDays)}
+              onCreateProfile={() => setManaging(true)}
+            />
+          )}
+          <MealHoursPanel familyId={familyId} />
+          <AntiRepeatPanel familyId={familyId} />
+          <RemindersPanel week={week.data} />
+        </>
       )}
-
-      <MealHoursPanel familyId={familyId} />
-      <AntiRepeatPanel familyId={familyId} />
-      <RemindersPanel week={week.data} />
 
       {managing ? (
         <ProfilesSheet
