@@ -12,12 +12,12 @@ function burstAt(x: number, y: number) {
   burst.style.top = `${y}px`
   const glow = document.createElement('div')
   glow.className =
-    'absolute -left-4 -top-4 h-8 w-8 rounded-full bg-accent-soft motion-safe:animate-spark-glow'
+    'absolute -left-4 -top-4 h-8 w-8 rounded-full bg-spark-soft motion-safe:animate-spark-glow'
   burst.append(glow)
   for (let ray = 0; ray < RAYS; ray++) {
     const line = document.createElement('div')
     line.className =
-      'absolute -top-px left-0 h-0.5 w-3 origin-left rounded-full bg-accent-fill ring-1 ring-surface-strong motion-safe:animate-spark'
+      'absolute -top-px left-0 h-0.5 w-3 origin-left rounded-full bg-spark ring-1 ring-surface-strong motion-safe:animate-spark'
     line.style.setProperty('--spark-angle', `${(360 / RAYS) * ray}deg`)
     burst.append(line)
   }
