@@ -49,8 +49,7 @@ function ReminderTicker() {
   const meals = useMeals(profile?.portion)
   const week = useWeek(planOwnerId, meals.data, dateKey(now))
   const plan = week.data
-  const planLoading =
-    profiles.isLoading || meals.isLoading || week.isLoading
+  const planLoading = profiles.isLoading || meals.isLoading || week.isLoading
   const allWindows = useMealWindows().windows
   const windows = useMemo(
     () => windowsInPlan(allWindows, plan),
