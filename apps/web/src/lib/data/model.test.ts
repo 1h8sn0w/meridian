@@ -95,6 +95,18 @@ test('ручні заміни рахуються лише в сьогодніш�
   assert.equal(week.days[0]?.byType.breakfast?.swapped, true)
 })
 
+test('has_photo зі слота стає hasPhoto, а без колонки — false', () => {
+  const rows: Array<Row> = [
+    { ...slot('1', '2026-09-01', 0, 'breakfast', 'b'), has_photo: 1 },
+    { ...slot('2', '2026-09-01', 0, 'lunch', 'l'), has_photo: 0 },
+    slot('3', '2026-09-01', 0, 'dinner', 'd'),
+  ]
+  const day = buildWeekView(PLAN, rows, MEALS, '2026-09-01').days[0]
+  assert.equal(day.byType.breakfast?.hasPhoto, true)
+  assert.equal(day.byType.lunch?.hasPhoto, false)
+  assert.equal(day.byType.dinner?.hasPhoto, false)
+})
+
 test('слот, що приїхав без колонки swapped (до міграції), — не ручна заміна', () => {
   const week = buildWeekView(PLAN, ROWS, MEALS, '2026-09-01')
   assert.equal(manualSwapsAhead(week), 0)

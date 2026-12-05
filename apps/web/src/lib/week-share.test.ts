@@ -12,6 +12,7 @@ const slot = (type: MealType, name: string | null) => ({
   mealId: name ?? 'gone',
   meal: name === null ? null : testMeal(name, type, 400),
   swapped: false,
+  hasPhoto: false,
 })
 
 const day = (

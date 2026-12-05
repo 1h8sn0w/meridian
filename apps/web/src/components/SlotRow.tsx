@@ -2,6 +2,7 @@ import { formatMealCalories } from '@meridian/core'
 import type { ReactNode } from 'react'
 import type { SlotView } from '../lib/data/model'
 import { formatMinute } from '../lib/day-clock'
+import { useRecipePhoto } from '../lib/data/queries'
 import { useMessages } from '../lib/i18n/use-messages'
 import { RecipeLink } from './RecipeLink'
 
@@ -19,6 +20,9 @@ export function SlotRow({
   const t = useMessages()
   return (
     <div className="flex items-center gap-3 border-b border-line py-2.5 last:border-b-0 last:pb-0">
+      {slotView.meal && slotView.hasPhoto ? (
+        <SlotPhoto mealId={slotView.mealId} />
+      ) : null}
       <span className="min-w-0 flex-1">
         <span className="block text-xs text-muted">
           {t.common.mealType[slotView.slot]}
@@ -51,5 +55,22 @@ export function SlotRow({
       </span>
       {action}
     </div>
+  )
+}
+
+function SlotPhoto({ mealId }: { mealId: string }) {
+  const photo = useRecipePhoto(mealId)
+  return (
+    <span className="size-10 shrink-0 overflow-hidden rounded-2xl bg-app">
+      {photo ? (
+        <img
+          src={photo}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="size-full object-cover"
+        />
+      ) : null}
+    </span>
   )
 }

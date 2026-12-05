@@ -40,6 +40,7 @@ export type SlotView = {
   mealId: string
   meal: Meal | null
   swapped: boolean
+  hasPhoto: boolean
 }
 
 export type DayView = {
@@ -166,6 +167,7 @@ function foldSlotRows(
       mealId,
       meal,
       swapped: int(row, 'swapped') === 1,
+      hasPhoto: int(row, 'has_photo') === 1,
     }
     const date = text(row, 'date')
     const found = byDate.get(date)

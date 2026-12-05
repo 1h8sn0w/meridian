@@ -31,7 +31,13 @@ import type {
   ShoppingExtra,
   WeekView,
 } from './model'
-import { LATEST_PLAN_ORDER, NO_DATE, inList, placeholders } from './sql'
+import {
+  LATEST_PLAN_ORDER,
+  NO_DATE,
+  SLOTS_WITH_PHOTO_FLAG,
+  inList,
+  placeholders,
+} from './sql'
 import { errorText } from '../messages'
 import { messages } from '../i18n/locale'
 import { mealHoursFromRow } from '../day-clock'
@@ -120,6 +126,16 @@ export function useRecipe(mealId: string): Read<Recipe | null> {
   )
 }
 
+export function useRecipePhoto(mealId: string): string | null {
+  return useRead(
+    'SELECT photo FROM recipe WHERE meal_id = ? AND deleted_at IS NULL' +
+      " AND photo <> '' LIMIT 1",
+    [mealId],
+    (row) => String(row.photo),
+    asFirst,
+  ).data
+}
+
 export function useProfiles(): Read<Array<AppProfile>> {
   return useRead(
     'SELECT * FROM profile WHERE deleted_at IS NULL' +
@@ -179,7 +195,8 @@ export function useWeek(
   const planRow: Row | null = planQuery.data.length ? planQuery.data[0] : null
 
   const slotQuery = useQuery<Row>(
-    'SELECT * FROM plan_slot WHERE profile_id = ? AND date >= ?' +
+    SLOTS_WITH_PHOTO_FLAG +
+      ' WHERE profile_id = ? AND date >= ?' +
       ' AND deleted_at IS NULL ORDER BY day_index, date',
     [planRow ? (ownerId ?? '') : '', planRow ? String(planRow.start_date) : ''],
   )
@@ -239,7 +256,8 @@ export function useCalendarDays(
 ): Read<ReadonlyMap<string, CalendarDayView>> {
   const pool = useMemo(() => mealsById(meals), [meals])
   return useRead(
-    'SELECT * FROM plan_slot WHERE profile_id = ? AND deleted_at IS NULL' +
+    SLOTS_WITH_PHOTO_FLAG +
+      ' WHERE profile_id = ? AND deleted_at IS NULL' +
       ' AND date >= ? AND date <= ? ORDER BY updated_at, id',
     [ownerId ?? '', fromDate, toDate],
     (row) => row,
