@@ -462,6 +462,21 @@
   }
 }
 
+@utility header-title {
+  @supports (animation-timeline: scroll()) {
+    opacity: 0;
+    animation: header-title-in linear both;
+    animation-timeline: scroll();
+    animation-range: 24px 72px;
+  }
+}
+
+@keyframes header-title-in {
+  to {
+    opacity: 1;
+  }
+}
+
 @utility clock-hero {
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {

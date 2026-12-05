@@ -734,9 +734,7 @@ export const pl: Messages = {
     extraClearBought: (n) => 'Usuń kupione własne (' + n + ')',
   },
   recipe: {
-    readingMeals: 'Czytamy pulę dań…',
     gone: 'Tego dania nie ma już w puli — usunięto je tutaj albo na innym urządzeniu.',
-    reading: 'Czytamy przepis…',
     edit: 'Edytuj przepis',
     add: 'Dodaj przepis',
     hint: 'Kroki, czas i zdjęcie można tu dodać i zmienić — dosłownie z planu dietetyka albo własne. Składniki i kalorie edytuje się na ekranie „Dania”.',

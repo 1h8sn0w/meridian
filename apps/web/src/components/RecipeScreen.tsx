@@ -68,12 +68,16 @@ export function RecipeScreen({
 
   if (!meal) {
     return (
-      <AppShell title={messages.titles.recipe}>
-        <Back />
-        <Problems of={problems} />
-        <Panel>
-          <Hint>{mealsRead.isLoading ? t.readingMeals : t.gone}</Hint>
-        </Panel>
+      <AppShell title={messages.titles.recipe} collapsingTitle>
+        {mealsRead.isLoading ? null : (
+          <>
+            <Back />
+            <Problems of={problems} />
+            <Panel>
+              <Hint>{t.gone}</Hint>
+            </Panel>
+          </>
+        )}
       </AppShell>
     )
   }
@@ -81,56 +85,63 @@ export function RecipeScreen({
   return (
     <AppShell
       title={meal.name}
+      collapsingTitle
       subtitle={
         messages.common.mealType[meal.type] +
         (meal.source ? ' · ' + meal.source : '')
       }
     >
-      <Back />
-      <Problems of={problems} />
+      {recipeRead.isLoading ? null : (
+        <>
+          <Back />
+          <Problems of={problems} />
 
-      <Panel>
-        <Photo meal={meal} photo={recipe?.photo ?? null} />
-        <MealMarks meal={meal} block />
-        <Chips meal={meal} recipe={recipe} portion={portionOf(profile)} />
-        <InPlan ownerId={planOwnerId} mealId={meal.id} />
-        <StayAwake />
-        <MealDetails meal={meal} portion={profile?.portion ?? null} hideEmpty />
-        <SourceIssues meal={meal} />
-        <Steps
-          key={recipe?.steps.join('\n')}
-          steps={recipe?.steps ?? []}
-          servings={recipe?.servings ?? null}
-        />
-      </Panel>
+          <Panel>
+            <Photo meal={meal} photo={recipe?.photo ?? null} />
+            <MealMarks meal={meal} block />
+            <Chips meal={meal} recipe={recipe} portion={portionOf(profile)} />
+            <InPlan ownerId={planOwnerId} mealId={meal.id} />
+            <StayAwake />
+            <MealDetails
+              meal={meal}
+              portion={profile?.portion ?? null}
+              hideEmpty
+            />
+            <SourceIssues meal={meal} />
+            <Steps
+              key={recipe?.steps.join('\n')}
+              steps={recipe?.steps ?? []}
+              servings={recipe?.servings ?? null}
+            />
+          </Panel>
 
-      <Panel>
-        {recipeRead.isLoading ? (
-          <Hint>{t.reading}</Hint>
-        ) : editing ? (
-          <RecipeForm
-            mealId={mealId}
-            familyId={familyId}
-            recipe={recipe}
-            onDone={() => setEditing(false)}
-          />
-        ) : (
-          <>
-            <ShareRecipe meal={meal} recipe={recipe} />
-            <div className="mb-3">
-              <Button block onClick={() => setEditing(true)}>
-                {recipe ? (
-                  <PencilSimple aria-hidden size={18} />
-                ) : (
-                  <Plus aria-hidden size={18} weight="bold" />
-                )}
-                {recipe ? t.edit : t.add}
-              </Button>
-            </div>
-            <Hint>{t.hint}</Hint>
-          </>
-        )}
-      </Panel>
+          <Panel>
+            {editing ? (
+              <RecipeForm
+                mealId={mealId}
+                familyId={familyId}
+                recipe={recipe}
+                onDone={() => setEditing(false)}
+              />
+            ) : (
+              <>
+                <ShareRecipe meal={meal} recipe={recipe} />
+                <div className="mb-3">
+                  <Button block onClick={() => setEditing(true)}>
+                    {recipe ? (
+                      <PencilSimple aria-hidden size={18} />
+                    ) : (
+                      <Plus aria-hidden size={18} weight="bold" />
+                    )}
+                    {recipe ? t.edit : t.add}
+                  </Button>
+                </div>
+                <Hint>{t.hint}</Hint>
+              </>
+            )}
+          </Panel>
+        </>
+      )}
     </AppShell>
   )
 }

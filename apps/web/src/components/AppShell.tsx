@@ -17,7 +17,7 @@ import { catchUpScroll } from '../lib/scroll-catch-up'
 import { useSyncState } from '../lib/powersync/provider'
 import { useMessages } from '../lib/i18n/use-messages'
 import { ProfileMenu } from './ProfileMenu'
-import { ScreenHeader } from './ui'
+import { ContentTitle, ScreenHeader } from './ui'
 
 const TABS = [
   { to: '/', title: 'today', icon: SunHorizon },
@@ -30,10 +30,12 @@ const TABS = [
 export function AppShell({
   title,
   subtitle,
+  collapsingTitle = false,
   children,
 }: {
   title: string
   subtitle?: string
+  collapsingTitle?: boolean
   children: ReactNode
 }) {
   useScrollCatchUp()
@@ -46,11 +48,15 @@ export function AppShell({
     <>
       <ScreenHeader
         title={title}
-        subtitle={subtitle}
+        subtitle={collapsingTitle ? undefined : subtitle}
+        compact={collapsingTitle}
         actions={familyId && db ? <ProfileMenu familyId={familyId} /> : null}
       />
 
       <main className="stagger mx-auto max-w-screen-sm px-4 pb-app-content pt-4">
+        {collapsingTitle ? (
+          <ContentTitle title={title} subtitle={subtitle} />
+        ) : null}
         {children}
       </main>
 

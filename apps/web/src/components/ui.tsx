@@ -30,18 +30,29 @@ export function ScreenHeader({
   title,
   subtitle,
   actions,
+  compact = false,
 }: {
   title: string
   subtitle?: string
   actions?: ReactNode
+  compact?: boolean
 }) {
   return (
     <header className="header-glass sticky top-0 z-10 px-5 pb-3 pt-6">
       <div className="mx-auto max-w-screen-sm">
         <div className="flex flex-wrap-reverse items-center gap-x-2 gap-y-2 header-md:gap-x-3">
-          <h1 className="m-0 min-w-0 grow text-3xl font-semibold tracking-tight wrap-break-word">
-            {title}
-          </h1>
+          {compact ? (
+            <p
+              aria-hidden
+              className="header-title m-0 min-w-0 flex-1 truncate text-lg font-semibold"
+            >
+              {title}
+            </p>
+          ) : (
+            <h1 className="m-0 min-w-0 grow text-3xl font-semibold tracking-tight wrap-break-word">
+              {title}
+            </h1>
+          )}
           <div className="ml-auto flex flex-none items-center gap-1 header-md:gap-1.5">
             {actions}
             <LocaleSwitcher />
@@ -52,6 +63,28 @@ export function ScreenHeader({
         ) : null}
       </div>
     </header>
+  )
+}
+
+export function ContentTitle({
+  title,
+  subtitle,
+}: {
+  title: string
+  subtitle?: string
+}) {
+  return (
+    <div className="mb-4 px-1">
+      <h1
+        title={title}
+        className="m-0 line-clamp-2 text-3xl font-semibold tracking-tight wrap-break-word"
+      >
+        {title}
+      </h1>
+      {subtitle ? (
+        <p className="mb-0 mt-1 text-sm text-muted">{subtitle}</p>
+      ) : null}
+    </div>
   )
 }
 
