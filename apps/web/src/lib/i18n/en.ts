@@ -724,7 +724,6 @@ export const en: Messages = {
   },
   recipe: {
     gone: 'The meal is no longer in the pool — it was deleted here or on another device.',
-    reading: 'Reading the recipe…',
     edit: 'Edit recipe',
     add: 'Add recipe',
     hint: 'Steps, time and a photo can be added and changed here — word for word from the dietitian’s plan or your own. Ingredients and calories are edited on the “Meals” screen.',

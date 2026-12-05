@@ -762,7 +762,6 @@ export const de: Messages = {
   },
   recipe: {
     gone: 'Das Gericht ist nicht mehr im Pool — es wurde hier oder auf einem anderen Gerät gelöscht.',
-    reading: 'Rezept wird gelesen…',
     edit: 'Rezept bearbeiten',
     add: 'Rezept hinzufügen',
     hint: 'Schritte, Zeit und ein Foto lassen sich hier hinzufügen und ändern — wörtlich aus dem Plan der Ernährungsberatung oder deine eigenen. Zutaten und Kalorien werden auf dem Bildschirm „Gerichte“ bearbeitet.',
