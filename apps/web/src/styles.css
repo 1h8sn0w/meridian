@@ -128,6 +128,8 @@
 
   --color-sun: var(--sun);
   --color-sky: var(--sky-top);
+  --color-spark: var(--phase-spark);
+  --color-spark-soft: color-mix(in oklab, var(--phase-spark) 20%, transparent);
 
   --color-accent-fill: var(--accent, #4f9dff);
   --color-accent: var(--ui-accent-ink);
@@ -192,6 +194,7 @@
   --phase-top: #bfe3ff;
   --phase-bottom: #f4f6fb;
   --phase-sun: #ffb31a;
+  --phase-spark: #0679b5;
 
   --sky-top: var(--phase-top);
   --sky-bottom: var(--phase-bottom);
@@ -206,26 +209,31 @@
   --phase-top: #ffcfb3;
   --phase-bottom: #f7eef6;
   --phase-sun: #ff7a45;
+  --phase-spark: #b15603;
 }
 :root[data-phase='noon'] {
   --phase-top: #bfe3ff;
   --phase-bottom: #f4f6fb;
   --phase-sun: #ffb31a;
+  --phase-spark: #0679b5;
 }
 :root[data-phase='golden'] {
   --phase-top: #ffe2a0;
   --phase-bottom: #f7f3fa;
   --phase-sun: #f59e0b;
+  --phase-spark: #967306;
 }
 :root[data-phase='dusk'] {
   --phase-top: #ffb3a1;
   --phase-bottom: #ebe4f7;
   --phase-sun: #ef4f5f;
+  --phase-spark: #ac3e26;
 }
 :root[data-phase='night'] {
   --phase-top: #c5caf0;
   --phase-bottom: #eef0fa;
   --phase-sun: #5b63c9;
+  --phase-spark: #5b5cbe;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -250,27 +258,32 @@
     --phase-top: #3b2231;
     --phase-bottom: #121019;
     --phase-sun: #ff9466;
+    --phase-spark: #ee85c6;
   }
   :root,
   :root[data-phase='noon'] {
     --phase-top: #15324d;
     --phase-bottom: #0f1118;
     --phase-sun: #ffc94d;
+    --phase-spark: #69b5fe;
   }
   :root[data-phase='golden'] {
     --phase-top: #3a2d12;
     --phase-bottom: #121016;
     --phase-sun: #ffbf47;
+    --phase-spark: #dca619;
   }
   :root[data-phase='dusk'] {
     --phase-top: #3e1a2d;
     --phase-bottom: #100e1a;
     --phase-sun: #ff6f7d;
+    --phase-spark: #ef80ba;
   }
   :root[data-phase='night'] {
     --phase-top: #161c3d;
     --phase-bottom: #08080f;
     --phase-sun: #c8cdfa;
+    --phase-spark: #8096fb;
   }
 }
 
