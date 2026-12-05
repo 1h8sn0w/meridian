@@ -47,9 +47,7 @@ test('літера аватара (button-ink) на кожному кольор�
 })
 
 test('сплеск кліку (phase-spark) на обох кінцях неба кожної фази ≥ 3:1', () => {
-  const [light, dark] = styles
-    .split('@media (prefers-color-scheme: dark)')
-    .slice(0, 2)
+  const [light, dark] = styles.split('@media (prefers-color-scheme: dark)')
   for (const css of [light, dark]) {
     const blocks = phaseBlocks(css)
     assert.deepEqual(
