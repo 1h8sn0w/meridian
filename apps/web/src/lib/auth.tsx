@@ -43,7 +43,6 @@ type AuthValue = {
   family: Family | null
   members: Array<FamilyMember>
   invite: Invite | null
-  /** PostgREST не відповів — попередній стан збережено; не «немає сім’ї». */
   familyLoadError: Failure | null
   retryFamilyLoad: () => void
   providers: Array<OAuthProvider>
@@ -177,8 +176,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         ])
         if (stale.signal.aborted) return true
 
-        // error + порожні data ≠ «немає сім’ї»: claim у JWT лишається, стан
-        // ready. Попередні значення не чіпаємо — інакше UI покаже порожню сім’ю.
         const firstError =
           familyRows.error ?? memberRows.error ?? inviteRows.error
         if (firstError) {
