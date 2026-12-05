@@ -29,3 +29,30 @@ jobs:
       - run: pnpm format:check
 
       - run: pnpm build
+
+  db:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: psql "$DATABASE_URL" -X -q -v ON_ERROR_STOP=1 -f infra/db/roles.sql
+        env:
+          POSTGRES_PASSWORD: ci
+
+      - run: sh packages/db/migrate.sh
+
+      - run: psql "$DATABASE_URL" -X -q -v ON_ERROR_STOP=1 -f packages/db/privileges.test.sql
