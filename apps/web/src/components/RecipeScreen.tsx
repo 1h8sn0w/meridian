@@ -68,12 +68,16 @@ export function RecipeScreen({
 
   if (!meal) {
     return (
-      <AppShell title={messages.titles.recipe}>
-        <Back />
-        <Problems of={problems} />
-        <Panel>
-          <Hint>{mealsRead.isLoading ? t.readingMeals : t.gone}</Hint>
-        </Panel>
+      <AppShell title={messages.titles.recipe} collapsingTitle>
+        {mealsRead.isLoading ? null : (
+          <>
+            <Back />
+            <Problems of={problems} />
+            <Panel>
+              <Hint>{t.gone}</Hint>
+            </Panel>
+          </>
+        )}
       </AppShell>
     )
   }

@@ -761,7 +761,6 @@ export const de: Messages = {
     extraClearBought: (n) => 'Gekaufte eigene entfernen (' + n + ')',
   },
   recipe: {
-    readingMeals: 'Gerichte-Pool wird gelesen…',
     gone: 'Das Gericht ist nicht mehr im Pool — es wurde hier oder auf einem anderen Gerät gelöscht.',
     reading: 'Rezept wird gelesen…',
     edit: 'Rezept bearbeiten',

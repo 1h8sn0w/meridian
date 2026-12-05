@@ -734,7 +734,6 @@ export const pl: Messages = {
     extraClearBought: (n) => 'Usuń kupione własne (' + n + ')',
   },
   recipe: {
-    readingMeals: 'Czytamy pulę dań…',
     gone: 'Tego dania nie ma już w puli — usunięto je tutaj albo na innym urządzeniu.',
     reading: 'Czytamy przepis…',
     edit: 'Edytuj przepis',

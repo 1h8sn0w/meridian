@@ -723,7 +723,6 @@ export const en: Messages = {
     extraClearBought: (n) => 'Clear bought own items (' + n + ')',
   },
   recipe: {
-    readingMeals: 'Reading the meal pool…',
     gone: 'The meal is no longer in the pool — it was deleted here or on another device.',
     reading: 'Reading the recipe…',
     edit: 'Edit recipe',
