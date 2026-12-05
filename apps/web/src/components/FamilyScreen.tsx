@@ -9,7 +9,16 @@ import { SyncPanel } from './SyncPanel'
 import { SignInMethodsPanel } from './SignInMethods'
 
 export function FamilyScreen() {
-  const { userId, family, members, invite, createInvite, signOut } = useAuth()
+  const {
+    userId,
+    family,
+    members,
+    invite,
+    familyLoadError,
+    retryFamilyLoad,
+    createInvite,
+    signOut,
+  } = useAuth()
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<Failure | null>(null)
   const messages = useMessages()
@@ -29,7 +38,21 @@ export function FamilyScreen() {
       subtitle={t.subtitle}
     >
       <Panel title={t.members}>
-        <ul className="m-0 list-none p-0">
+        {familyLoadError ? (
+          <>
+            <ErrorText failure={familyLoadError} />
+            <div className="mt-3">
+              <Button block variant="primary" onClick={retryFamilyLoad}>
+                {messages.common.retry}
+              </Button>
+            </div>
+          </>
+        ) : null}
+        <ul
+          className={
+            familyLoadError ? 'mb-0 mt-4 list-none p-0' : 'm-0 list-none p-0'
+          }
+        >
           {members.map((member) => (
             <li
               key={member.id}

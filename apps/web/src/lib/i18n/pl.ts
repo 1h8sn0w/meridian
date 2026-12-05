@@ -442,6 +442,8 @@ export const pl: Messages = {
       invite_expired: 'Kod wygasł. Poproś o nowy.',
     },
     generic: 'Nie udało się wykonać czynności.',
+    familyLoad:
+      'Nie udało się wczytać danych rodziny. Sprawdź sieć i spróbuj ponownie.',
     insecure:
       'Przeglądarka nie daje aplikacji lokalnej bazy danych: strona jest otwarta bez HTTPS. Otwórz ją pod adresem https:// — albo przez localhost na samym serwerze.',
     localDb: 'Nie udało się otworzyć lokalnej bazy danych na tym urządzeniu.',

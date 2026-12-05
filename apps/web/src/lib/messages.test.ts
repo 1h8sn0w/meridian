@@ -2,7 +2,12 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
 import { UpdateType } from '@powersync/web'
-import { localDbFailure, rejectionFailure, syncFailure } from './messages.ts'
+import {
+  familyLoadFailure,
+  localDbFailure,
+  rejectionFailure,
+  syncFailure,
+} from './messages.ts'
 
 test('незахищена адреса: що робити, яка адреса, і без повтору', () => {
   const failure = localDbFailure(
@@ -132,6 +137,13 @@ test('відкинута зміна називає, що й чому серве�
     }).text,
     /^Страва: сервер не прийняв зміну — некоректне значення\.$/,
   )
+})
+
+test('помилка читання сім’ї — окремий текст, не «немає сім’ї»', () => {
+  const failure = familyLoadFailure(new TypeError('Failed to fetch'))
+  assert.match(failure.text, /сім’ї|family|rodziny|Familie/i)
+  assert.equal(failure.detail, 'Failed to fetch')
+  assert.doesNotMatch(failure.text, /немає сім’ї|no family/i)
 })
 
 test('невідома таблиця й невідомий код не ховають відмову, а кажуть загально', () => {
