@@ -13,7 +13,7 @@ import type { Rest } from './rest'
 import { tokens } from './token'
 import { forgetIdentity, rememberIdentity, restoreIdentity } from './identity'
 import type { Identity } from './identity'
-import { authFailure, rpcFailure } from './messages'
+import { authFailure, familyLoadFailure, rpcFailure } from './messages'
 import type { Failure, Outcome } from './messages'
 import {
   redirectErrorCode,
@@ -43,6 +43,9 @@ type AuthValue = {
   family: Family | null
   members: Array<FamilyMember>
   invite: Invite | null
+  /** PostgREST не відповів — попередній стан збережено; не «немає сім’ї». */
+  familyLoadError: Failure | null
+  retryFamilyLoad: () => void
   providers: Array<OAuthProvider>
   redirectFailure: Failure | null
   linkReturn: LinkReturn | null
@@ -82,12 +85,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [family, setFamily] = useState<Family | null>(null)
   const [members, setMembers] = useState<Array<FamilyMember>>([])
   const [invite, setInvite] = useState<Invite | null>(null)
+  const [familyLoadError, setFamilyLoadError] = useState<Failure | null>(null)
+  const [familyReload, setFamilyReload] = useState(0)
   const [providers, setProviders] = useState<Array<OAuthProvider>>([])
   const [redirectFailure, setRedirectFailure] = useState<Failure | null>(null)
   const [linkReturn, setLinkReturn] = useState<LinkReturn | null>(null)
   const dismissReturnNotices = useCallback(() => {
     setRedirectFailure(null)
     setLinkReturn(null)
+  }, [])
+  const retryFamilyLoad = useCallback(() => {
+    setFamilyReload((n) => n + 1)
   }, [])
 
   const familyId = identity?.familyId ?? null
@@ -97,6 +105,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setFamily(null)
     setMembers([])
     setInvite(null)
+    setFamilyLoadError(null)
   }
 
   const refreshIdentity = useCallback(async () => {
@@ -138,50 +147,96 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!familyId) return
     const stale = new AbortController()
     const rest = getRest()
+    let attempt = 0
+    let timer: ReturnType<typeof setTimeout> | undefined
 
-    void (async () => {
-      const [familyRows, memberRows, inviteRows] = await Promise.all([
-        rest
-          .from('family')
-          .select('id,name')
-          .is('deleted_at', null)
-          .limit(1)
-          .returns<Array<FamilyRow>>(),
-        rest
-          .from('family_member')
-          .select('id,user_id,email')
-          .is('deleted_at', null)
-          .order('created_at')
-          .returns<Array<MemberRow>>(),
-        rest
-          .from('family_invite')
-          .select('code,expires_at')
-          .is('deleted_at', null)
-          .is('accepted_at', null)
-          .gt('expires_at', new Date().toISOString())
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .returns<Array<InviteRow>>(),
-      ])
+    const load = async (): Promise<boolean> => {
+      try {
+        const [familyRows, memberRows, inviteRows] = await Promise.all([
+          rest
+            .from('family')
+            .select('id,name')
+            .is('deleted_at', null)
+            .limit(1)
+            .returns<Array<FamilyRow>>(),
+          rest
+            .from('family_member')
+            .select('id,user_id,email')
+            .is('deleted_at', null)
+            .order('created_at')
+            .returns<Array<MemberRow>>(),
+          rest
+            .from('family_invite')
+            .select('code,expires_at')
+            .is('deleted_at', null)
+            .is('accepted_at', null)
+            .gt('expires_at', new Date().toISOString())
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .returns<Array<InviteRow>>(),
+        ])
+        if (stale.signal.aborted) return true
+
+        // error + порожні data ≠ «немає сім’ї»: claim у JWT лишається, стан
+        // ready. Попередні значення не чіпаємо — інакше UI покаже порожню сім’ю.
+        const firstError =
+          familyRows.error ?? memberRows.error ?? inviteRows.error
+        if (firstError) {
+          setFamilyLoadError(familyLoadFailure(firstError))
+          return false
+        }
+
+        const row = familyRows.data?.[0]
+        setFamily(row ? { id: row.id, name: row.name } : null)
+        setMembers(
+          (memberRows.data ?? []).map((m) => ({
+            id: m.id,
+            userId: m.user_id,
+            email: m.email || null,
+          })),
+        )
+        const pending = inviteRows.data?.[0]
+        setInvite(
+          pending
+            ? { code: pending.code, expiresAt: pending.expires_at }
+            : null,
+        )
+        setFamilyLoadError(null)
+        return true
+      } catch (error) {
+        if (stale.signal.aborted) return true
+        setFamilyLoadError(familyLoadFailure(error))
+        return false
+      }
+    }
+
+    const schedule = () => {
+      void load().then((ok) => {
+        if (ok || stale.signal.aborted) return
+        attempt += 1
+        const delay = Math.min(1000 * 2 ** (attempt - 1), 8000)
+        timer = setTimeout(() => {
+          if (!stale.signal.aborted) schedule()
+        }, delay)
+      })
+    }
+
+    const onOnline = () => {
       if (stale.signal.aborted) return
+      clearTimeout(timer)
+      attempt = 0
+      schedule()
+    }
 
-      const row = familyRows.data?.[0]
-      setFamily(row ? { id: row.id, name: row.name } : null)
-      setMembers(
-        (memberRows.data ?? []).map((m) => ({
-          id: m.id,
-          userId: m.user_id,
-          email: m.email || null,
-        })),
-      )
-      const pending = inviteRows.data?.[0]
-      setInvite(
-        pending ? { code: pending.code, expiresAt: pending.expires_at } : null,
-      )
-    })()
+    window.addEventListener('online', onOnline)
+    schedule()
 
-    return () => stale.abort()
-  }, [familyId])
+    return () => {
+      stale.abort()
+      clearTimeout(timer)
+      window.removeEventListener('online', onOnline)
+    }
+  }, [familyId, familyReload])
 
   const value = useMemo<AuthValue>(() => {
     const status: Status = !resolved
@@ -237,6 +292,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       family,
       members,
       invite,
+      familyLoadError,
+      retryFamilyLoad,
       providers,
       redirectFailure,
       linkReturn,
@@ -304,6 +361,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     dismissReturnNotices,
     family,
     familyId,
+    familyLoadError,
     identity,
     invite,
     linkReturn,
@@ -312,6 +370,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     redirectFailure,
     refreshIdentity,
     resolved,
+    retryFamilyLoad,
   ])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

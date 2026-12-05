@@ -459,6 +459,8 @@ export const de: Messages = {
       invite_expired: 'Der Code ist abgelaufen. Bitte um einen neuen.',
     },
     generic: 'Die Aktion konnte nicht ausgeführt werden.',
+    familyLoad:
+      'Familiendaten konnten nicht geladen werden. Prüfe die Verbindung und versuche es erneut.',
     insecure:
       'Der Browser gibt der App keine lokale Datenbank: Die Seite ist ohne HTTPS geöffnet. Öffne sie unter einer https://-Adresse — oder über localhost auf dem Server selbst.',
     localDb:

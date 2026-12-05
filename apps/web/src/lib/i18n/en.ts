@@ -430,6 +430,7 @@ export const en: Messages = {
       invite_expired: 'The code has expired. Ask for a new one.',
     },
     generic: 'Could not complete the action.',
+    familyLoad: 'Could not load family data. Check the network and try again.',
     insecure:
       'The browser does not give the app a local database: the page is open without HTTPS. Open it at an https:// address — or via localhost on the server itself.',
     localDb: 'Could not open the local database on this device.',
