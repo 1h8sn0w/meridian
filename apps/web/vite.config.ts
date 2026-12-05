@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { sitemap } from './sitemap.ts'
 
 export default defineConfig(({ mode }) => {
   const stack =
@@ -24,6 +25,7 @@ export default defineConfig(({ mode }) => {
       tanstackRouter({ target: 'react', autoCodeSplitting: true }),
       tailwindcss(),
       viteReact(),
+      sitemap(),
     ],
   }
 })

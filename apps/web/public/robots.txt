@@ -1,0 +1,17 @@
+User-agent: *
+{{if eq (env `SEARCH_INDEXING`) `true` -}}
+Disallow: /auth/
+Disallow: /rest/
+Disallow: /sync/
+Disallow: /login
+Disallow: /week
+Disallow: /calendar
+Disallow: /meals
+Disallow: /recipe/
+Disallow: /shopping
+Disallow: /family
+
+Sitemap: {{env `APP_URL`}}/sitemap.xml
+{{else -}}
+Disallow: /
+{{end -}}
