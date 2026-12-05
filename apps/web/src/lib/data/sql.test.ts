@@ -93,9 +93,7 @@ function photoFlags(
 ) {
   const sqlite = new DatabaseSync(':memory:')
   sqlite.exec('CREATE TABLE plan_slot (id TEXT, meal_id TEXT)')
-  sqlite.exec(
-    'CREATE TABLE recipe (meal_id TEXT, photo TEXT, deleted_at TEXT)',
-  )
+  sqlite.exec('CREATE TABLE recipe (meal_id TEXT, photo TEXT, deleted_at TEXT)')
   const slot = sqlite.prepare('INSERT INTO plan_slot VALUES (?, ?)')
   for (const id of ['photo', 'none', 'empty', 'deleted', 'norecipe']) {
     slot.run(id, id)
@@ -111,7 +109,11 @@ function photoFlags(
 test('слот позначено has_photo лише коли живий рецепт його страви має непорожнє фото', () => {
   assert.deepEqual(
     photoFlags([
-      { meal_id: 'photo', photo: 'data:image/jpeg;base64,AA', deleted_at: null },
+      {
+        meal_id: 'photo',
+        photo: 'data:image/jpeg;base64,AA',
+        deleted_at: null,
+      },
       { meal_id: 'none', photo: null, deleted_at: null },
       { meal_id: 'empty', photo: '', deleted_at: null },
       {
