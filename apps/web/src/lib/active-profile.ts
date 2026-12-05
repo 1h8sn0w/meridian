@@ -42,14 +42,14 @@ export function useActiveProfile(
   const known = profiles.find((p) => p.id === id)
   const fallback = profiles.length ? profiles[0] : null
   const profile: AppProfile | null = known ?? fallback
-  const color = profile === null ? DEFAULT_PROFILE_COLOR : profile.color
+  const color = profile?.color
 
   useEffect(() => {
     if (profile !== null && profile.id !== id) setId(profile.id)
   }, [id, profile, setId])
 
   useEffect(() => {
-    applyAccent(color)
+    if (color !== undefined) applyAccent(color)
   }, [color])
 
   const ownerId = profile ? planOwnerId(profile) : null
