@@ -31,3 +31,4 @@
 | `0016_shopping_extra.sql` | MER-154: `shopping_extra` — свої пункти списку покупок, без відбитка плану |
 | `0017_authn.sql` | MER-200: схема `authn` (таблиці Better Auth з `pnpm --filter @meridian/auth schema`, camelCase як є), роль `meridian_auth` (пароль ставить `migrate.sh`), `public.member_family_id(uuid)` для claim, `postgrest.pre_config()` (JWKS з `authn.jwks`, вікно grace — доба) і тригер `NOTIFY pgrst` на `authn.jwks` |
 | `0018_drop_gotrue_leftovers.sql` | MER-207: без залишків GoTrue — `DROP` хука `custom_access_token_hook` з `0004`, `current_family_id()` читає лише claim `family_id` верхнього рівня (без `app_metadata`) |
+| `0019_family_membership_read_only.sql` | MER-172: `family_member` і `family_invite` для `authenticated` лише на читання (`REVOKE INSERT, UPDATE`) — членство й запрошення змінюють тільки три RPC з `0004` |

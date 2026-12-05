@@ -84,9 +84,10 @@ claim, і клієнт не бачить нічого: це нормальний
 
 **Членство змінюють лише функції** (`create_family`, `create_family_invite`,
 `accept_family_invite`, `SECURITY DEFINER`): у акаунта без сім'ї немає claim.
-Акаунт вони беруть **із токена** (`public.current_user_id()`), не з аргументу. Член сім'ї може правити рядки
-членства своєї сім'ї (усередині сім'ї всі рівні); `WITH CHECK` не дасть
-вписати себе в чужу.
+Акаунт вони беруть **із токена** (`public.current_user_id()`), не з аргументу.
+Прямого запису в `family_member` і `family_invite` клієнт не має, лише `SELECT`
+(`0019`, MER-172): інакше член сім'ї вписав би чужий акаунт, зробив би
+вічний код чи підмінив би чужу пошту.
 
 **Один акаунт — одна сім'я:** у JWT один `family_id`, інакше RLS
 недетермінована.
@@ -158,14 +159,23 @@ Linux обмежено 128 КБ. Зіпсований JSON стек не зуп�
 
 ## Перевірити на чистому Postgres
 
-Міграції не залежать від схеми `auth`. Ролі `anon` і `authenticated` мають
-існувати до них (`infra/db/roles.sql` у стеку; тут — ті самі два `CREATE ROLE`):
+Міграції не залежать від схеми `auth`. Ролі API мають існувати до них
+(`infra/db/roles.sql`, у стеку його виконує образ `db`):
 
 ```bash
-docker run -d --name mer-pg -e POSTGRES_PASSWORD=postgres -p 55432:5432 postgres:17-alpine -c wal_level=logical
-docker exec mer-pg psql -U postgres -c "create role anon nologin noinherit; create role authenticated nologin noinherit;"
-DATABASE_URL=postgresql://postgres:postgres@localhost:55432/postgres pnpm db:migrate
+docker run -d --name mer-pg -e POSTGRES_PASSWORD=postgres -p 55432:5432 postgres:17
+export DATABASE_URL=postgresql://postgres:postgres@localhost:55432/postgres
+POSTGRES_PASSWORD=x psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f infra/db/roles.sql
+pnpm db:migrate
+psql "$DATABASE_URL" -X -q -v ON_ERROR_STOP=1 -f packages/db/privileges.test.sql
 ```
+
+**`privileges.test.sql`** (MER-172) — те саме робить job `db` у `ci.yml`.
+Звіряє права `anon`, `authenticated`, `authenticator`, `powersync_role` і
+`meridian_auth` на кожну таблицю `public` з очікуваним списком і проходить
+сім'ю, код і вступ через RPC під `authenticated`; прямий запис у
+`family_member` і `family_invite` має впасти з `insufficient_privilege`.
+Усе — в `ROLLBACK`.
 
 RLS: `SET ROLE authenticated`, `select set_config('request.jwt.claims',
 '{"family_id":"…"}', false)` — видно рівно рядки своєї сім'ї. Функції MER-45 —
@@ -178,7 +188,8 @@ claims із `sub`, `public.create_family(…)`. Claim у токен кладе �
 
 1. службовий набір sync і `ENABLE ROW LEVEL SECURITY`;
 2. політику по `family_id` — без неї таблиця мовчить;
-3. тригер `touch_updated_at` і GRANT `SELECT, INSERT, UPDATE` (без DELETE);
+3. тригер `touch_updated_at` і GRANT `SELECT, INSERT, UPDATE` (без DELETE),
+   ті самі права — рядками в `privileges.test.sql`;
 4. **таблицю в публікацію `powersync`** (перелічує таблиці явно,
    `infra/DECISIONS.md`) і `GRANT SELECT` для `powersync_role`; поза міграцією —
    стрім у `sync-config.yaml`, таблицю в `AppSchema` і `jsonb`/`boolean`-колонки
