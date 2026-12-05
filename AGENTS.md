@@ -65,7 +65,7 @@ pnpm-воркспейс. Команди — скрипти кореневого 
 | `infra` | Compose-стек, секрети, ролі БД, CI. Людині — `README.md`, агенту — `DECISIONS.md` | [`DECISIONS.md`](infra/DECISIONS.md) |
 | `infra/caddy` | Єдиний вхід (Caddyfile), образ `caddy`, CVE-скани, оновлення Caddy | [`README.md`](infra/caddy/README.md) |
 | `infra/powersync` | Серверні правила синхронізації | [`README.md`](infra/powersync/README.md) |
-| `tools` | `check-comments.mjs`, `check-readme-size.mjs` | [`README.md`](tools/README.md) |
+| `tools` | `check-comments.mjs`, `check-readme-size.mjs`, `check-tailwind.mjs` | [`README.md`](tools/README.md) |
 | `.github/workflows` | `ci.yml`, `docker-publish.yml`, `image-scan.yml` | `infra/DECISIONS.md` |
 
 **Стек V2 (local-first).** Джерело істини для інтерфейсу — SQLite на пристрої;
@@ -162,14 +162,12 @@ demo- і seed-дані, README, коміти, PR, задачі й докумен
 
 ### Стилі
 
-**Tailwind — без arbitrary values.** Не писати `py-[7px]`, `text-[13px]`,
-`rounded-[10px]` і не відтворювати їх «точність» дробовими класами на кшталт
-`py-1.75`. Брати найближчий токен зі стандартної шкали (`py-2`, `text-sm`,
-`rounded-xl`). Arbitrary variants (`[&.active]`, `[&_input]`) дозволені: це
-селектори, а не значення. Значення, яке не можна округлити без втрати
-поведінки (safe area, колір профілю, точний breakpoint), — семантичний
-іменований токен у `@theme` (`apps/web/src/styles.css`). Решта правил
-дизайну — `apps/web/src/components/README.md`.
+**Tailwind — без довільних значень.** Стереже `tools/check-tailwind.mjs`
+(`pnpm lint`): `py-[7px]`, `min-[360px]`, `py-1.75`, `ml-2.25`. Найближчий
+токен шкали (`py-2`, `ml-2.5`, `text-sm`) або іменований токен в `@theme`
+(`apps/web/src/styles.css`), коли округлення змінює поведінку (safe area,
+колір профілю, breakpoint). Селектори (`[&.active]`, `[&_input]`) — не
+значення. Решта дизайну — `apps/web/src/components/README.md`.
 
 ### Репозиторій
 
