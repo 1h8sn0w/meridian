@@ -227,12 +227,15 @@ function WeekGrid({
               <span className="font-mono text-base font-semibold tabular-nums">
                 {Number(key.slice(8, 10))}
               </span>
-              <span className="max-w-full truncate px-0.5 font-mono text-xs tabular-nums opacity-70">
-                {daysRead.isLoading
-                  ? ''
-                  : day
-                    ? kcal.replace(' ' + unit, '')
-                    : '—'}
+              <span className="flex flex-wrap justify-center font-mono text-xs tabular-nums tracking-tight opacity-70">
+                {daysRead.isLoading ? null : !day ? (
+                  '—'
+                ) : kcal ? (
+                  <>
+                    {day.calories.approx ? <span>≈</span> : null}
+                    <span>{day.calories.total}</span>
+                  </>
+                ) : null}
               </span>
             </button>
           )
