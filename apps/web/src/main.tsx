@@ -9,6 +9,7 @@ import { DEFAULT_MEAL_WINDOWS } from './lib/day-clock'
 import { MealWindowsProvider } from './lib/meal-windows'
 import { minutesOf } from './lib/use-now'
 import { applyLocale } from './lib/i18n/locale'
+import { applyStoredAccent } from './lib/active-profile'
 import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
 import './styles.css'
@@ -29,6 +30,7 @@ declare module '@tanstack/react-router' {
 applySky(minutesOf(new Date()), DEFAULT_MEAL_WINDOWS)
 markClassicScrollbar()
 applyLocale()
+applyStoredAccent()
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch((error: unknown) => {
