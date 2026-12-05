@@ -147,9 +147,7 @@ const OPTIONS = {
   badge: '/icons/icon-192.png',
 }
 
-export async function showReminder(
-  message: ReminderMessage,
-): Promise<boolean> {
+export async function showReminder(message: ReminderMessage): Promise<boolean> {
   if (notificationState() !== 'granted') return false
   const options = {
     ...OPTIONS,
@@ -186,9 +184,7 @@ export function shouldRunDueCycle(options: {
   permission: NotificationState
 }): boolean {
   return (
-    !options.planLoading &&
-    options.enabled &&
-    options.permission === 'granted'
+    !options.planLoading && options.enabled && options.permission === 'granted'
   )
 }
 
