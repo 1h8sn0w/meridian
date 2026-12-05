@@ -20,7 +20,7 @@ test('публічний конфіг вантажиться раніше за �
 })
 
 const APP_URL = '{{env `APP_URL` | html}}'
-const INDEXING = '{{if eq (env `SEARCH_INDEXING`) `true`}}'
+const IF_INDEXING = '{{if eq (env `SEARCH_INDEXING`) `true`}}'
 
 const metaContent = (attr: 'name' | 'property', key: string) =>
   new RegExp(`<meta\\s+${attr}="${key}"\\s+content="([^"]*)"`).exec(
@@ -53,18 +53,19 @@ test('у index.html немає інших виразів шаблону, ніж 
   const expressions = html.match(/\{\{[^}]*\}\}/g) ?? []
   assert.deepEqual(
     [...new Set(expressions)].sort(),
-    [APP_URL, INDEXING, '{{else}}', '{{end}}'].sort(),
+    [APP_URL, IF_INDEXING, '{{else}}', '{{end}}'].sort(),
   )
 })
 
 test('без SEARCH_INDEXING=true оболонка закрита від індексації, canonical — абсолютний', () => {
   assert.equal(
     metaContent('name', 'robots'),
-    INDEXING + 'index, follow{{else}}noindex{{end}}',
+    IF_INDEXING + 'index, follow{{else}}noindex{{end}}',
   )
-  assert.match(
-    html.replace(/\s+/g, ' '),
-    new RegExp(`<link rel="canonical" href="${escape(APP_URL)}/" />`),
+  assert.ok(
+    html
+      .replace(/\s+/g, ' ')
+      .includes(`<link rel="canonical" href="${APP_URL}/" />`),
   )
 })
 
@@ -83,10 +84,6 @@ test('JSON-LD WebApplication: валідний JSON із назвою, опис�
   assert.match(html, new RegExp(`<html lang="${LOCALES[0]}">`))
   assert.equal(data.offers.price, '0')
 })
-
-function escape(text: string) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
 
 test('картка прев’ю — PNG 1200×630, менше 300 КБ', () => {
   const png = readFileSync(new URL('../public/og-image.png', import.meta.url))

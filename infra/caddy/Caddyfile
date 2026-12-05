@@ -37,7 +37,7 @@
 	@templated path /env.js /robots.txt /sitemap.xml
 	handle @templated {
 		templates {
-			mime text/javascript text/plain text/xml application/xml
+			mime text/javascript text/plain text/xml
 		}
 		file_server
 	}
