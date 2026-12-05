@@ -34,11 +34,25 @@
 		}
 	}
 
-	handle /env.js {
+	@templated path /env.js /robots.txt /sitemap.xml
+	handle @templated {
 		templates {
-			mime text/javascript
+			mime text/javascript text/plain text/xml application/xml
 		}
 		file_server
+	}
+
+	@unknown {
+		not path / /login /week /calendar /meals /shopping /family /recipe/* /auth/* /rest/* /sync/*
+		not file
+	}
+	handle @unknown {
+		header Cache-Control no-cache
+		rewrite * /index.html
+		templates
+		file_server {
+			status 404
+		}
 	}
 
 	handle {

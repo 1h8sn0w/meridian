@@ -8,6 +8,11 @@
       name="description"
       content="Meridian складає раціон сім’ї на тиждень за планами дієтолога: тримає калорійність, міксує страви з кількох планів і збирає список покупок."
     />
+    <meta
+      name="robots"
+      content="{{if eq (env `SEARCH_INDEXING`) `true`}}index, follow{{else}}noindex{{end}}"
+    />
+    <link rel="canonical" href="{{env `APP_URL` | html}}/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Meridian" />
     <meta
@@ -56,6 +61,20 @@
       href="/icons/icon-192.png"
     />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Meridian",
+        "url": "{{env `APP_URL` | html}}/",
+        "description": "Meridian складає раціон сім’ї на тиждень за планами дієтолога: тримає калорійність, міксує страви з кількох планів і збирає список покупок.",
+        "applicationCategory": "HealthApplication",
+        "operatingSystem": "Web",
+        "browserRequirements": "Requires JavaScript",
+        "inLanguage": ["uk", "en", "pl", "de"],
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "UAH" }
+      }
+    </script>
     <script src="/env.js"></script>
   </head>
   <body class="font-sans text-content">
