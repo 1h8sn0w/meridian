@@ -81,7 +81,7 @@ export function isScanned(file) {
 }
 
 const FIX =
-  'Найближчий токен шкали (py-2, ml-2.5, text-sm) або іменований токен в @theme (apps/web/src/styles.css) — safe area, колір профілю, breakpoint. Селектор на кшталт [&>*] лишається.'
+  'Найближчий токен стандартної шкали (py-2, text-sm, rounded-xl) або іменований токен в @theme (apps/web/src/styles.css) — safe area, колір профілю, breakpoint. Arbitrary variants ([&.active], [&_input]) лишаються.'
 
 if (isMain(import.meta.url)) {
   const found = repoFiles(isScanned).flatMap((file) =>
@@ -89,7 +89,7 @@ if (isMain(import.meta.url)) {
   )
   if (found.length) {
     console.error(
-      `Довільне значення Tailwind (tools/README.md):\n${found.join('\n')}\n${FIX}`,
+      `Arbitrary value (tools/README.md):\n${found.join('\n')}\n${FIX}`,
     )
     process.exitCode = 1
   }

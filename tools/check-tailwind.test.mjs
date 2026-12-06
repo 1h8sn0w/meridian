@@ -5,7 +5,7 @@ import { isScanned, tailwindOffenses } from './check-tailwind.mjs'
 
 const at = (source) => tailwindOffenses('fixture.tsx', source)
 
-test('MER-182: min-[360px], -ml-2.25 і pl-3.75 — довільні значення', () => {
+test('MER-182: min-[360px], -ml-2.25 і pl-3.75 — arbitrary values', () => {
   assert.deepEqual(
     at(
       [
@@ -28,7 +28,7 @@ test('MER-182: min-[360px], -ml-2.25 і pl-3.75 — довільні значе�
   )
 })
 
-test('селектори, шкала .5 і код поза класами проходять', () => {
+test('arbitrary variants, шкала .5 і код поза класами проходять', () => {
   assert.deepEqual(
     at(
       [
@@ -47,7 +47,7 @@ test('селектори, шкала .5 і код поза класами про
   )
 })
 
-test('поточне дерево без довільних значень Tailwind', () => {
+test('поточне дерево без arbitrary values', () => {
   const found = repoFiles(isScanned).flatMap((file) =>
     tailwindOffenses(file, readRepoFile(file)),
   )

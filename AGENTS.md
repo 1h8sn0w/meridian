@@ -162,12 +162,15 @@ demo- і seed-дані, README, коміти, PR, задачі й докумен
 
 ### Стилі
 
-**Tailwind — без довільних значень.** Стереже `tools/check-tailwind.mjs`
-(`pnpm lint`): `py-[7px]`, `min-[360px]`, `py-1.75`, `ml-2.25`. Найближчий
-токен шкали (`py-2`, `ml-2.5`, `text-sm`) або іменований токен в `@theme`
-(`apps/web/src/styles.css`), коли округлення змінює поведінку (safe area,
-колір профілю, breakpoint). Селектори (`[&.active]`, `[&_input]`) — не
-значення. Решта дизайну — `apps/web/src/components/README.md`.
+**Tailwind — без arbitrary values.** Стереже `tools/check-tailwind.mjs`
+(`pnpm lint`). Не писати `py-[7px]`, `text-[13px]`, `rounded-[10px]` і не
+відтворювати їх «точність» дробовими класами на кшталт `py-1.75`. Брати
+найближчий токен зі стандартної шкали (`py-2`, `text-sm`, `rounded-xl`).
+Arbitrary variants (`[&.active]`, `[&_input]`) дозволені: це селектори, а не
+значення. Значення, яке не можна округлити без втрати поведінки (safe area,
+колір профілю, точний breakpoint), — семантичний іменований токен у `@theme`
+(`apps/web/src/styles.css`). Решта правил дизайну —
+`apps/web/src/components/README.md`.
 
 ### Репозиторій
 
