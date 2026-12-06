@@ -20,10 +20,13 @@ const STARTER_SET_VERSION = 2
 
 const FLAT_NUTRITION_VERSION = 1
 
-export type StarterRecipe = Pick<Recipe, 'steps' | 'prepTime' | 'servings'>
+export type StarterRecipe = Pick<Recipe, 'steps' | 'prepTime' | 'servings'> & {
+  photoPath: string | null
+}
 
 export type StarterMeal = Omit<Meal, 'id'> & {
   key: string
+  sourceUrl: string | null
   recipe: StarterRecipe | null
 }
 
@@ -52,9 +55,15 @@ const MEAL_FIELDS: Readonly<Record<number, ReadonlyArray<string>>> = {
   [STARTER_SET_VERSION]: [...COMMON_MEAL_FIELDS, 'nutrition'],
 }
 
-const OPTIONAL_MEAL_FIELDS = ['macrosApprox'] as const
+const OPTIONAL_MEAL_FIELDS = ['macrosApprox', 'sourceUrl'] as const
 
 const RECIPE_FIELDS = ['steps', 'prepTime', 'servings'] as const
+
+const OPTIONAL_RECIPE_FIELDS = ['photoPath'] as const
+
+const PHOTO_PATH = /^(\/[a-z0-9][a-z0-9-]*)+\.(jpg|png|webp)$/
+
+const SOURCE_URL = /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/
 
 const MAX_ERRORS = 30
 
@@ -182,7 +191,24 @@ function checkRecipe(
     errors.push(at + ': recipe — об’єкт {steps, prepTime, servings} або null.')
     return null
   }
-  checkFields(value, RECIPE_FIELDS, at + ', recipe', errors)
+  checkFields(
+    value,
+    RECIPE_FIELDS,
+    at + ', recipe',
+    errors,
+    OPTIONAL_RECIPE_FIELDS,
+  )
+  const photoPath = value.photoPath ?? null
+  if (
+    photoPath !== null &&
+    !(typeof photoPath === 'string' && PHOTO_PATH.test(photoPath))
+  ) {
+    errors.push(
+      at +
+        ': recipe.photoPath — шлях від кореня сайту до .jpg/.png/.webp' +
+        ' (малі латинські літери, цифри, дефіс) або null.',
+    )
+  }
   const servings = checkAmount(
     value.servings,
     at + ': recipe.servings',
@@ -199,6 +225,7 @@ function checkRecipe(
       errors,
     ),
     servings,
+    photoPath: typeof photoPath === 'string' ? photoPath : null,
   }
 }
 
@@ -300,6 +327,13 @@ function checkMeal(
   if (typeof raw.gerd !== 'boolean') {
     errors.push(at + ': gerd — true або false.')
   }
+  const sourceUrl = raw.sourceUrl ?? null
+  if (
+    sourceUrl !== null &&
+    !(typeof sourceUrl === 'string' && SOURCE_URL.test(sourceUrl))
+  ) {
+    errors.push(at + ': sourceUrl — посилання https:// або null.')
+  }
   if (typeof raw.source !== 'string') {
     errors.push(at + ': source — рядок (порожній, якщо плану не вказано).')
   }
@@ -317,6 +351,7 @@ function checkMeal(
 
   return {
     key: String(raw.key ?? '').trim(),
+    sourceUrl: typeof sourceUrl === 'string' ? sourceUrl : null,
     name: String(raw.name ?? '').trim(),
     type: raw.type as MealType,
     ...nutrition[DEFAULT_PORTION],
@@ -386,6 +421,7 @@ export function hasRecipe(
     recipe !== null &&
     (recipe.steps.length > 0 ||
       recipe.prepTime !== null ||
-      recipe.servings !== null)
+      recipe.servings !== null ||
+      recipe.photoPath !== null)
   )
 }

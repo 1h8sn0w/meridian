@@ -1,0 +1,2672 @@
+{
+  "version": 2,
+  "meals": [
+    {
+      "key": "demo-shakshuka",
+      "name": "Шакшука",
+      "type": "breakfast",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 340,
+          "protein": 21,
+          "fat": 20,
+          "carbs": 21
+        },
+        "Ч": {
+          "calories": 340,
+          "protein": 21,
+          "fat": 20,
+          "carbs": 21
+        }
+      },
+      "ingredients": [
+        {
+          "name": "оливкова олія",
+          "amount": 1,
+          "unit": "ст. л."
+        },
+        {
+          "name": "червона цибуля",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "червоний перець чилі",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "часник",
+          "amount": 1,
+          "unit": "шт"
+        },
+        "невеликий пучок коріандру",
+        {
+          "name": "консервовані помідори чері",
+          "amount": 2,
+          "unit": "банки"
+        },
+        {
+          "name": "цукор",
+          "amount": 1,
+          "unit": "ч. л."
+        },
+        {
+          "name": "яйця",
+          "amount": 4,
+          "unit": "шт"
+        }
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 2"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/shakshuka",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Розігрійте олію на сковорідці з кришкою.",
+          "Додайте порізану цибулю, чилі, часник і стебла коріандру та пом’якшіть їх близько 5 хвилин.",
+          "Влийте помідори, всипте цукор і варіть 8–10 хвилин, поки соус загусне.",
+          "Зробіть чотири заглиблення, вбийте яйця, накрийте і готуйте на малому вогні 6–8 хвилин. Посипте листям коріандру."
+        ],
+        "prepTime": 25,
+        "servings": 2,
+        "photoPath": "/demo-photos/shakshuka.jpg"
+      }
+    },
+    {
+      "key": "demo-porridge-berry-figs",
+      "name": "Вівсянка з ягодами та інжиром",
+      "type": "breakfast",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 462,
+          "protein": 13,
+          "fat": 10,
+          "carbs": 62
+        },
+        "Ч": {
+          "calories": 462,
+          "protein": 13,
+          "fat": 10,
+          "carbs": 62
+        }
+      },
+      "ingredients": [
+        {
+          "name": "вівсяні пластівці",
+          "amount": 150,
+          "unit": "г"
+        },
+        {
+          "name": "молоко",
+          "amount": 100,
+          "unit": "мл"
+        },
+        {
+          "name": "вода",
+          "amount": 450,
+          "unit": "мл"
+        },
+        "сіль",
+        {
+          "name": "заморожені ягоди",
+          "amount": 120,
+          "unit": "г"
+        },
+        {
+          "name": "апельсин",
+          "amount": 0.5,
+          "unit": "шт"
+        },
+        {
+          "name": "інжир",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "фісташки",
+          "amount": 1,
+          "unit": "ст. л."
+        }
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 2"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/porridge-quick-berry-compote-figs-pistachios",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Влийте в кастрюлю молоко й воду, всипте пластівці і дрібку солі.",
+          "Варіть близько 5 хвилин, поки каша стане густою.",
+          "Окремо прогрійте ягоди з соком і цедрою апельсина 2–3 хвилини.",
+          "Розкладіть кашу в миски, зверху положіть ягідний соус, скібки інжиру і подрібнені фісташки."
+        ],
+        "prepTime": 10,
+        "servings": 2,
+        "photoPath": "/demo-photos/porridge-berry-figs.jpg"
+      }
+    },
+    {
+      "key": "demo-cottage-cheese-pancakes",
+      "name": "Сирні вівсяні млинці",
+      "type": "breakfast",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 469,
+          "protein": 21,
+          "fat": 18,
+          "carbs": 53
+        },
+        "Ч": {
+          "calories": 469,
+          "protein": 21,
+          "fat": 18,
+          "carbs": 53
+        }
+      },
+      "ingredients": [
+        {
+          "name": "кисломолочний сир",
+          "amount": 100,
+          "unit": "г"
+        },
+        {
+          "name": "вівсяні пластівці",
+          "amount": 150,
+          "unit": "г"
+        },
+        {
+          "name": "яйця",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "молоко",
+          "amount": 50,
+          "unit": "мл"
+        },
+        {
+          "name": "розпушувач",
+          "amount": 0.5,
+          "unit": "ч. л."
+        },
+        {
+          "name": "ванільний екстракт",
+          "amount": 1,
+          "unit": "ч. л."
+        },
+        {
+          "name": "кленовий сироп",
+          "amount": 2,
+          "unit": "ч. л."
+        },
+        {
+          "name": "олія без запаху",
+          "amount": 2,
+          "unit": "ч. л."
+        }
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 2"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/cottage-cheese-pancakes",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Збійте сир, пластівці, яйця, молоко і розпушувач до гладкого тіста. Ваніль і сироп додайте, якщо хочете солодкі млинці.",
+          "Розігрійте трохи олії й викладіть тісто ложками невеликими кружальцями.",
+          "Смажте 2–3 хвилини, поки зверху з’являться бульбашки, переверніть і досмажте ще 1–2 хвилини.",
+          "Готові млинці тримайте в теплі й повторіть із рештою тіста. Подавайте з ягодами або з яйцем і помідорами."
+        ],
+        "prepTime": 20,
+        "servings": 2,
+        "photoPath": "/demo-photos/cottage-cheese-pancakes.jpg"
+      }
+    },
+    {
+      "key": "demo-french-toast",
+      "name": "Французькі грінки",
+      "type": "breakfast",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 401,
+          "protein": 9,
+          "fat": 29,
+          "carbs": 26
+        },
+        "Ч": {
+          "calories": 401,
+          "protein": 9,
+          "fat": 29,
+          "carbs": 26
+        }
+      },
+      "ingredients": [
+        {
+          "name": "яйця великі",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "незбиране молоко",
+          "amount": 80,
+          "unit": "мл"
+        },
+        {
+          "name": "вершки",
+          "amount": 40,
+          "unit": "мл"
+        },
+        {
+          "name": "ванільний екстракт",
+          "amount": 1,
+          "unit": "ч. л."
+        },
+        {
+          "name": "кориця",
+          "amount": 0.5,
+          "unit": "ч. л."
+        },
+        {
+          "name": "товсті скибки бріошу",
+          "amount": 4,
+          "unit": "шт"
+        },
+        {
+          "name": "рослинна олія",
+          "amount": 30,
+          "unit": "мл"
+        },
+        {
+          "name": "вершкове масло",
+          "amount": 2,
+          "unit": "ст. л."
+        },
+        "цукрова пудра",
+        "свіжі ягоди"
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 4"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/french-toast",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Збійте яйця з молоком, вершками, ваніллю та корицею.",
+          "Викладіть бріош в один шар, залийте сумішшю й дайте просочитися 2–3 хвилини, потім переверніть ще на 2 хвилини.",
+          "На середньому вогні розтопіть частину масла з олією й обсмажте по дві скибки близько 3 хвилин з кожного боку.",
+          "Готові грінки тримайте в теплі, поки смажите решту. За бажанням посипте цукровою пудрою і ягодами."
+        ],
+        "prepTime": 20,
+        "servings": 4,
+        "photoPath": "/demo-photos/french-toast.jpg"
+      }
+    },
+    {
+      "key": "demo-scrambled-eggs-salmon",
+      "name": "Яєчня зі шпинатом і лососем",
+      "type": "breakfast",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 409,
+          "protein": 38,
+          "fat": 26,
+          "carbs": 5
+        },
+        "Ч": {
+          "calories": 409,
+          "protein": 38,
+          "fat": 26,
+          "carbs": 5
+        }
+      },
+      "ingredients": [
+        {
+          "name": "гарбузове насіння",
+          "amount": 2,
+          "unit": "ст. л."
+        },
+        {
+          "name": "ріпакова олія",
+          "amount": 2,
+          "unit": "ч. л."
+        },
+        {
+          "name": "шпинат",
+          "amount": 100,
+          "unit": "г"
+        },
+        {
+          "name": "помідор",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "часник",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "куркума",
+          "amount": 0.5,
+          "unit": "ч. л."
+        },
+        {
+          "name": "порошок карі",
+          "amount": 0.5,
+          "unit": "ч. л."
+        },
+        {
+          "name": "яйця",
+          "amount": 4,
+          "unit": "шт"
+        },
+        {
+          "name": "копчений лосось",
+          "amount": 150,
+          "unit": "г"
+        }
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 2"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/superfood-scrambled-eggs",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Підсушіть гарбузове насіння на сухій пательні, поки воно почне потріскувати, і відкладіть.",
+          "На тій самій пательні прогрійте олію зі шпинатом, помідором і часником 1–2 хвилини, доки зелень зів’яне.",
+          "Всипте куркуму й карі, влийте збиті яйця і вмішуйте на середньому вогні, знімаючи з плити, поки маса ще волога.",
+          "Подайте з копченим лососем і посипте підсушеним насінням."
+        ],
+        "prepTime": 10,
+        "servings": 2,
+        "photoPath": "/demo-photos/scrambled-eggs-salmon.jpg"
+      }
+    },
+    {
+      "key": "demo-smoky-beans-toast",
+      "name": "Квасоля на тості",
+      "type": "breakfast",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 380,
+          "protein": 13,
+          "fat": 14,
+          "carbs": 42
+        },
+        "Ч": {
+          "calories": 380,
+          "protein": 13,
+          "fat": 14,
+          "carbs": 42
+        }
+      },
+      "ingredients": [
+        {
+          "name": "оливкова олія",
+          "amount": 0.5,
+          "unit": "ст. л."
+        },
+        "оливкова олія для збризкування",
+        {
+          "name": "цибуля",
+          "amount": 0.5,
+          "unit": "шт"
+        },
+        {
+          "name": "червоний перець",
+          "amount": 0.5,
+          "unit": "шт"
+        },
+        {
+          "name": "часник",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "консервовані різані помідори",
+          "amount": 227,
+          "unit": "г"
+        },
+        {
+          "name": "копчена паприка",
+          "amount": 0.5,
+          "unit": "ч. л."
+        },
+        {
+          "name": "червоний винний оцет",
+          "amount": 2,
+          "unit": "ч. л."
+        },
+        {
+          "name": "консервована біла квасоля",
+          "amount": 210,
+          "unit": "г"
+        },
+        {
+          "name": "цукор",
+          "amount": 0.25,
+          "unit": "ч. л."
+        },
+        {
+          "name": "хліб із насінням",
+          "amount": 1,
+          "unit": "шт"
+        },
+        "петрушка"
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 1"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/smoky-beans-toast",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Прогрійте олію й повільно обсмажте цибулю з перцем 10–15 хвилин.",
+          "Додайте половину часнику, помідори, паприку, оцет, зціджену квасолю й цукор. Тушкуйте 10–15 хвилин, поки соус трохи загусне.",
+          "Підсмажте хліб, натріть рештою часнику і злегка збризніть олією.",
+          "Викладіть квасолю на тост, додайте ще трохи олії й посипте петрушкою."
+        ],
+        "prepTime": 35,
+        "servings": 1,
+        "photoPath": "/demo-photos/smoky-beans-toast.jpg"
+      }
+    },
+    {
+      "key": "demo-bircher-muesli",
+      "name": "Бірхер з яблуком і бананом",
+      "type": "breakfast",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 405,
+          "protein": 13,
+          "fat": 18,
+          "carbs": 44
+        },
+        "Ч": {
+          "calories": 405,
+          "protein": 13,
+          "fat": 18,
+          "carbs": 44
+        }
+      },
+      "ingredients": [
+        {
+          "name": "яблуко",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "вівсяні пластівці великі",
+          "amount": 50,
+          "unit": "г"
+        },
+        {
+          "name": "суміш насіння",
+          "amount": 25,
+          "unit": "г"
+        },
+        {
+          "name": "суміш горіхів",
+          "amount": 25,
+          "unit": "г"
+        },
+        {
+          "name": "мелена кориця",
+          "amount": 0.25,
+          "unit": "ч. л."
+        },
+        {
+          "name": "натуральний йогурт",
+          "amount": 100,
+          "unit": "г"
+        },
+        {
+          "name": "вода",
+          "amount": 100,
+          "unit": "мл"
+        },
+        {
+          "name": "банан",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "родзинки",
+          "amount": 25,
+          "unit": "г"
+        }
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 2"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/bircher-muesli-apple-banana",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Натріть яблуко й змішайте його з пластівцями, насінням, половиною горіхів і корицею.",
+          "Вмішайте йогурт і холодну воду, накрийте й залиште в холоді на кілька годин або на ніч.",
+          "Розкладіть у дві миски і зверху покладіть банан, родзинки та решту горіхів."
+        ],
+        "prepTime": 5,
+        "servings": 2,
+        "photoPath": "/demo-photos/bircher-muesli.jpg"
+      }
+    },
+    {
+      "key": "demo-lasagne",
+      "name": "Лазанья з м’ясним рагу",
+      "type": "lunch",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 794,
+          "protein": 48,
+          "fat": 38,
+          "carbs": 63
+        },
+        "Ч": {
+          "calories": 794,
+          "protein": 48,
+          "fat": 38,
+          "carbs": 63
+        }
+      },
+      "ingredients": [
+        {
+          "name": "оливкова олія",
+          "amount": 3,
+          "unit": "ст. л."
+        },
+        {
+          "name": "селера",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "цибуля",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "морква",
+          "amount": 100,
+          "unit": "г"
+        },
+        {
+          "name": "часник",
+          "amount": 3,
+          "unit": "шт"
+        },
+        {
+          "name": "панчета кубиками",
+          "amount": 140,
+          "unit": "г"
+        },
+        {
+          "name": "яловичий фарш",
+          "amount": 500,
+          "unit": "г"
+        },
+        {
+          "name": "свинячий фарш",
+          "amount": 500,
+          "unit": "г"
+        },
+        {
+          "name": "молоко",
+          "amount": 200,
+          "unit": "мл"
+        },
+        {
+          "name": "консервовані помідори",
+          "amount": 800,
+          "unit": "г"
+        },
+        {
+          "name": "лавровий лист",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "гілочка розмарину",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "гілочки чебрецю",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "сушений орегано",
+          "amount": 2,
+          "unit": "ч. л."
+        },
+        {
+          "name": "кубики яловичого бульйону",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "червоне вино",
+          "amount": 500,
+          "unit": "мл"
+        },
+        {
+          "name": "листи для лазаньї",
+          "amount": 400,
+          "unit": "г"
+        },
+        {
+          "name": "пармезан",
+          "amount": 50,
+          "unit": "г"
+        },
+        {
+          "name": "молоко для бешамелю",
+          "amount": 1500,
+          "unit": "мл"
+        },
+        {
+          "name": "цибуля для бешамелю",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "лавровий лист для бешамелю",
+          "amount": 3,
+          "unit": "шт"
+        },
+        {
+          "name": "гвоздика",
+          "amount": 3,
+          "unit": "шт"
+        },
+        {
+          "name": "вершкове масло",
+          "amount": 100,
+          "unit": "г"
+        },
+        {
+          "name": "пшеничне борошно",
+          "amount": 100,
+          "unit": "г"
+        },
+        "мускатний горіх"
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 8"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/lasagne",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Для бешамелю майже доведіть до кипіння молоко з цибулею, лавром і гвоздикою, вимкніть вогонь і дайте настоятися близько години.",
+          "На олії м’яко розтоміть селеру, цибулю, моркву, часник і панчету, доки овочі стануть м’якими, але не підрум’яняться.",
+          "Додайте обидва фарші, молоко й помідори, розімніть грудочки, вмішайте трави, бульйон і вино. Тушкуйте під кришкою годину, потім ще пів години–годину без кришки.",
+          "Процідіть настояне молоко. На маслі обсмажте борошно дві хвилини й поступово влийте молоко, щоб соус став гладким; приправте мускатом.",
+          "У форму викладайте шарами м’ясний соус, листи пасти, бешамель і пармезан. Запікайте при 180°C близько години, доки верх зарум’яниться."
+        ],
+        "prepTime": 250,
+        "servings": 8,
+        "photoPath": "/demo-photos/lasagne.jpg"
+      }
+    },
+    {
+      "key": "demo-chicken-chorizo-rice",
+      "name": "Курка з чорізо та рисом",
+      "type": "lunch",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 834,
+          "protein": 63,
+          "fat": 21,
+          "carbs": 90
+        },
+        "Ч": {
+          "calories": 834,
+          "protein": 63,
+          "fat": 21,
+          "carbs": 90
+        }
+      },
+      "ingredients": [
+        {
+          "name": "олія",
+          "amount": 1,
+          "unit": "ст. л."
+        },
+        {
+          "name": "шматки курки",
+          "amount": 8,
+          "unit": "шт"
+        },
+        {
+          "name": "цибуля",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "червоний перець",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "часник",
+          "amount": 3,
+          "unit": "шт"
+        },
+        {
+          "name": "чорізо",
+          "amount": 225,
+          "unit": "г"
+        },
+        {
+          "name": "томатна паста",
+          "amount": 1,
+          "unit": "ст. л."
+        },
+        {
+          "name": "листя чебрецю",
+          "amount": 1,
+          "unit": "ст. л."
+        },
+        {
+          "name": "біле вино",
+          "amount": 150,
+          "unit": "мл"
+        },
+        {
+          "name": "курячий бульйон",
+          "amount": 850,
+          "unit": "мл"
+        },
+        {
+          "name": "довгозернистий рис",
+          "amount": 400,
+          "unit": "г"
+        },
+        {
+          "name": "петрушка",
+          "amount": 2,
+          "unit": "ст. л."
+        }
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 4"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/chicken-chorizo-rice-pot",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "На олії обсмажте шматки курки з усіх боків, за потреби порціями, і відкладіть.",
+          "На слабшому вогні близько 10 хвилин розм’якшіть цибулю й перець, додайте часник і чорізо, потім томатну пасту.",
+          "Поверніть курку, всипте чебрець, влийте вино й бульйон, доведіть до кипіння і варіть під кришкою 30 хвилин.",
+          "Вмішайте рис і готуйте під кришкою ще близько 15 хвилин, доки рідина майже вбереться. Дайте постояти 10 хвилин і посипте петрушкою."
+        ],
+        "prepTime": 100,
+        "servings": 4,
+        "photoPath": "/demo-photos/chicken-chorizo-rice.jpg"
+      }
+    },
+    {
+      "key": "demo-beef-stew-dumplings",
+      "name": "Яловиче рагу з темним пивом і кльоцками",
+      "type": "lunch",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 800,
+          "protein": 57,
+          "fat": 41,
+          "carbs": 43
+        },
+        "Ч": {
+          "calories": 800,
+          "protein": 57,
+          "fat": 41,
+          "carbs": 43
+        }
+      },
+      "ingredients": [
+        {
+          "name": "рослинна олія",
+          "amount": 2,
+          "unit": "ст. л."
+        },
+        {
+          "name": "яловича гомілка без кістки",
+          "amount": 1000,
+          "unit": "г"
+        },
+        {
+          "name": "перлова цибуля або шалот",
+          "amount": 200,
+          "unit": "г"
+        },
+        {
+          "name": "морква",
+          "amount": 4,
+          "unit": "шт"
+        },
+        {
+          "name": "селера",
+          "amount": 3,
+          "unit": "шт"
+        },
+        {
+          "name": "пшеничне борошно",
+          "amount": 3,
+          "unit": "ст. л."
+        },
+        {
+          "name": "яловичий або курячий бульйон",
+          "amount": 500,
+          "unit": "мл"
+        },
+        {
+          "name": "темне пиво",
+          "amount": 500,
+          "unit": "мл"
+        },
+        {
+          "name": "гілочка чебрецю",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "бадьян",
+          "amount": 4,
+          "unit": "шт"
+        },
+        "масляна капуста та картопляне пюре, до подачі",
+        {
+          "name": "копчений бекон",
+          "amount": 100,
+          "unit": "г"
+        },
+        {
+          "name": "олія",
+          "amount": 0.5,
+          "unit": "ст. л."
+        },
+        {
+          "name": "листя чебрецю",
+          "amount": 1,
+          "unit": "ч. л."
+        },
+        {
+          "name": "самопіднімальне борошно",
+          "amount": 125,
+          "unit": "г"
+        },
+        {
+          "name": "яловичий жир",
+          "amount": 60,
+          "unit": "г"
+        },
+        {
+          "name": "яєчний жовток",
+          "amount": 1,
+          "unit": "шт"
+        },
+        "петрушка"
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 4"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/beef-guinness-stew-bacon-dumplings",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Обсмажте дрібно посічений бекон до хрусту, вмішайте чебрець, борошно й яловичий жир, додайте жовток, петрушку і трохи холодної води. Замінісіть тісто, поділіть на вісім кульок і охолодіть.",
+          "Розігрійте духовку до 160°C. У тій самій каструлі сильно обсмажте яловичину порціями, потім цибулю, моркву й селеру та всипте борошно.",
+          "Поверніть м’ясо з соком, влийте бульйон і темне пиво, додайте чебрець і бадьян і тушкуйте під кришкою в духовці близько двох годин.",
+          "Викладіть кльоцки зверху, запікайте 20 хвилин під кришкою і ще 10 без неї, щоб вони підрум’янилися. Подавайте з капустою та пюре."
+        ],
+        "prepTime": 210,
+        "servings": 4,
+        "photoPath": "/demo-photos/beef-stew-dumplings.jpg"
+      }
+    },
+    {
+      "key": "demo-sausage-bean-stew",
+      "name": "Сосиски з білою квасолею",
+      "type": "lunch",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 739,
+          "protein": 29,
+          "fat": 52,
+          "carbs": 33
+        },
+        "Ч": {
+          "calories": 739,
+          "protein": 29,
+          "fat": 52,
+          "carbs": 33
+        }
+      },
+      "ingredients": [
+        {
+          "name": "соняшникова олія",
+          "amount": 1,
+          "unit": "ст. л."
+        },
+        {
+          "name": "сосиски-чиполати",
+          "amount": 16,
+          "unit": "шт"
+        },
+        {
+          "name": "цибуля",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "селера",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "часник",
+          "amount": 8,
+          "unit": "шт"
+        },
+        {
+          "name": "гілочка розмарину",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "курячий бульйон",
+          "amount": 600,
+          "unit": "мл"
+        },
+        {
+          "name": "консервована біла квасоля, злита",
+          "amount": 800,
+          "unit": "г"
+        },
+        {
+          "name": "вершкове масло",
+          "amount": 75,
+          "unit": "г"
+        },
+        "петрушка",
+        {
+          "name": "лимон, цедра",
+          "amount": 2,
+          "unit": "шт"
+        },
+        "хрусткий хліб, до подачі"
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 4"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/sausage-butter-bean-stew",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "На олії обсмажте сосиски з усіх боків і відкладіть. У тій самій пательні підрум’яньте цибулю, додайте селеру, часник і розмарин.",
+          "Влийте бульйон, доведіть до кипіння і варіть на малому вогні 20 хвилин.",
+          "Поверніть сосиски, додайте квасолю і проваріть ще 8 хвилин.",
+          "Вмішайте масло, петрушку й цедру лимона. Розлийте в миски й подавайте з хлібом."
+        ],
+        "prepTime": 55,
+        "servings": 4,
+        "photoPath": "/demo-photos/sausage-bean-stew.jpg"
+      }
+    },
+    {
+      "key": "demo-fish-pie",
+      "name": "Рибний пиріг з картопляним пюре",
+      "type": "lunch",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 736,
+          "protein": 55,
+          "fat": 34,
+          "carbs": 49
+        },
+        "Ч": {
+          "calories": 736,
+          "protein": 55,
+          "fat": 34,
+          "carbs": 49
+        }
+      },
+      "ingredients": [
+        {
+          "name": "філе білої риби без шкіри",
+          "amount": 400,
+          "unit": "г"
+        },
+        {
+          "name": "філе копченого пікші без шкіри",
+          "amount": 400,
+          "unit": "г"
+        },
+        {
+          "name": "молоко 2,5%",
+          "amount": 600,
+          "unit": "мл"
+        },
+        {
+          "name": "цибуля",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "гвоздика",
+          "amount": 4,
+          "unit": "шт"
+        },
+        {
+          "name": "лавровий лист",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "яйця",
+          "amount": 4,
+          "unit": "шт"
+        },
+        "петрушка",
+        {
+          "name": "вершкове масло",
+          "amount": 100,
+          "unit": "г"
+        },
+        {
+          "name": "пшеничне борошно",
+          "amount": 50,
+          "unit": "г"
+        },
+        "мускатний горіх",
+        {
+          "name": "борошниста картопля",
+          "amount": 1000,
+          "unit": "г"
+        },
+        {
+          "name": "чедер",
+          "amount": 50,
+          "unit": "г"
+        }
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 4"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/fish-pie-four-steps",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "У частині молока з цибулею, гвоздикою й лавром припустіть обидва види риби близько 8 хвилин, розберіть на великі шматки, а молоко процідіть.",
+          "Зваріть яйця круто, почистіть, розріжте часточками й викладіть на рибу разом із петрушкою.",
+          "На маслі обсмажте борошно, поступово влийте проціджене молоко й уваріть соус. Приправте мускатом і полийте рибу.",
+          "Зваріть картоплю, розімніть із рештою масла й молока, накрийте пиріг, посипте сиром і запікайте при 200°C близько 30 хвилин."
+        ],
+        "prepTime": 75,
+        "servings": 4,
+        "photoPath": "/demo-photos/fish-pie.jpg"
+      }
+    },
+    {
+      "key": "demo-bulgur-beetroot-salad",
+      "name": "Салат із булгуром, капустою та буряком",
+      "type": "lunch",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 732,
+          "protein": 22,
+          "fat": 38,
+          "carbs": 69
+        },
+        "Ч": {
+          "calories": 732,
+          "protein": 22,
+          "fat": 38,
+          "carbs": 69
+        }
+      },
+      "ingredients": [
+        {
+          "name": "булгур",
+          "amount": 150,
+          "unit": "г"
+        },
+        {
+          "name": "брюссельська капуста",
+          "amount": 200,
+          "unit": "г"
+        },
+        {
+          "name": "варений буряк",
+          "amount": 100,
+          "unit": "г"
+        },
+        {
+          "name": "червона цибуля",
+          "amount": 1,
+          "unit": "шт"
+        },
+        "помідори чері",
+        "петрушка",
+        {
+          "name": "маслянка",
+          "amount": 75,
+          "unit": "мл"
+        },
+        {
+          "name": "майонез",
+          "amount": 2,
+          "unit": "ст. л."
+        },
+        {
+          "name": "білий винний оцет",
+          "amount": 1,
+          "unit": "ст. л."
+        },
+        {
+          "name": "блакитний сир",
+          "amount": 60,
+          "unit": "г"
+        }
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 2"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/charred-brussels-beetroot-bulghar-salad",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Булгур залийте водою, доведіть до кипіння і варіть під кришкою близько 5 хвилин, потім злийте.",
+          "На дуже гарячій сковороді-гриль обсмажте половинки брюссельської капусти, доки з’являться темні смужки.",
+          "Змішайте маслянку, майонез, оцет і синій сир із ложкою води — це заправка.",
+          "З’єднайте булгур із капустою, буряком, цибулею, помідорами й петрушкою, розкладіть у миски й полийте заправкою."
+        ],
+        "prepTime": 20,
+        "servings": 2,
+        "photoPath": "/demo-photos/bulgur-beetroot-salad.jpg"
+      }
+    },
+    {
+      "key": "demo-chilli-jacket-potatoes",
+      "name": "Печена картопля з чилі",
+      "type": "lunch",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 691,
+          "protein": 39,
+          "fat": 30,
+          "carbs": 60
+        },
+        "Ч": {
+          "calories": 691,
+          "protein": 39,
+          "fat": 30,
+          "carbs": 60
+        }
+      },
+      "ingredients": [
+        {
+          "name": "велика картопля для запікання",
+          "amount": 4,
+          "unit": "шт"
+        },
+        {
+          "name": "соняшникова олія",
+          "amount": 1,
+          "unit": "ст. л."
+        },
+        {
+          "name": "червона цибуля",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "часник",
+          "amount": 3,
+          "unit": "шт"
+        },
+        "суміш спецій для чилі, пакетик",
+        {
+          "name": "яловичий фарш",
+          "amount": 500,
+          "unit": "г"
+        },
+        {
+          "name": "копчений бекон кубиками",
+          "amount": 100,
+          "unit": "г"
+        },
+        {
+          "name": "томатна паста",
+          "amount": 2,
+          "unit": "ст. л."
+        },
+        {
+          "name": "консервовані помідори",
+          "amount": 400,
+          "unit": "г"
+        },
+        {
+          "name": "чорна квасоля, злита",
+          "amount": 400,
+          "unit": "г"
+        },
+        "сметана, тертий сир і коріандр, до подачі"
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 4"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/baked-chilli-jacket-potatoes",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Наколіть картоплю виделкою і запікайте при 200°C близько години.",
+          "Обсмажте цибулю, додайте часник і суміш для чилі, перекладіть у форму. Окремо підсмажте фарш і бекон і змішайте з цибулею.",
+          "Вмішайте томатну пасту й помідори, запікайте 25–30 хвилин, додайте квасолю і прогрійте ще 5 хвилин.",
+          "Надріжте картоплини хрестом, розкрийте, наповніть чилі й за бажанням додайте сметану, сир і коріандр."
+        ],
+        "prepTime": 70,
+        "servings": 4,
+        "photoPath": "/demo-photos/chilli-jacket-potatoes.jpg"
+      }
+    },
+    {
+      "key": "demo-piri-piri-chicken",
+      "name": "Курка пірі-пірі з картоплею",
+      "type": "dinner",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 571,
+          "protein": 42,
+          "fat": 30,
+          "carbs": 31
+        },
+        "Ч": {
+          "calories": 571,
+          "protein": 42,
+          "fat": 30,
+          "carbs": 31
+        }
+      },
+      "ingredients": [
+        {
+          "name": "курка на кістці (стегна й гомілки)",
+          "amount": 1000,
+          "unit": "г"
+        },
+        {
+          "name": "молода картопля",
+          "amount": 500,
+          "unit": "г"
+        },
+        {
+          "name": "перець (червоний і жовтий)",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "помідори чері",
+          "amount": 200,
+          "unit": "г"
+        },
+        "жменя листя коріандру",
+        "кукурудза на качані з маслом (до подачі)",
+        {
+          "name": "копчена паприка",
+          "amount": 1.5,
+          "unit": "ч. л."
+        },
+        {
+          "name": "світлий тростинний цукор",
+          "amount": 25,
+          "unit": "г"
+        },
+        {
+          "name": "лайм (цедра і сік)",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "пластівці чилі",
+          "amount": 1,
+          "unit": "ч. л."
+        },
+        {
+          "name": "часник",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "оливкова олія",
+          "amount": 4,
+          "unit": "ст. л."
+        },
+        "свіжий орегано (пів пучка або 1 ст. л. сушеного)",
+        {
+          "name": "червоний перець чилі (за бажанням)",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "червоне вино або портвейн (за бажанням)",
+          "amount": 1,
+          "unit": "ст. л."
+        }
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 4"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/one-pan-piri-piri-chicken-dinner",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Розітріть усі складники маринаду в пасту, надріжте шматки курки й обмажте їх. Накрийте й поставте в холод щонайменше на годину.",
+          "Розігрійте духовку до 220°C. Викладіть курку з маринадом і товстими скибками картоплі в деко, стегнами шкірою догори.",
+          "Запікайте 35–40 хвилин, поки курка не підрум’яниться.",
+          "Домішайте до картоплі нарізаний перець, полийте курку соком із дека й переверніть гомілки. Додайте чері й печіть ще 20–25 хвилин, доки м’ясо не буде готовим, а шкірка хрусткою.",
+          "Посипте коріандром і подавайте з дека, з кукурудзою з маслом збоку."
+        ],
+        "prepTime": 90,
+        "servings": 4,
+        "photoPath": "/demo-photos/piri-piri-chicken.jpg"
+      }
+    },
+    {
+      "key": "demo-salmon-asparagus",
+      "name": "Лосось зі спаржею з духовки",
+      "type": "dinner",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 556,
+          "protein": 36,
+          "fat": 29,
+          "carbs": 34
+        },
+        "Ч": {
+          "calories": 556,
+          "protein": 36,
+          "fat": 29,
+          "carbs": 34
+        }
+      },
+      "ingredients": [
+        {
+          "name": "молода картопля",
+          "amount": 400,
+          "unit": "г"
+        },
+        {
+          "name": "оливкова олія",
+          "amount": 2,
+          "unit": "ст. л."
+        },
+        {
+          "name": "стебла спаржі",
+          "amount": 8,
+          "unit": "шт"
+        },
+        {
+          "name": "помідори чері",
+          "amount": 2,
+          "unit": "жмені"
+        },
+        {
+          "name": "бальзамічний оцет",
+          "amount": 1,
+          "unit": "ст. л."
+        },
+        {
+          "name": "філе лосося (близько 140 г кожне)",
+          "amount": 2,
+          "unit": "шт"
+        },
+        "жменя листя базиліку"
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 2"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/one-pan-salmon-roast-asparagus",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Розігрійте духовку до 220°C. Картоплю змішайте з ложкою олії в жароміцній формі й печіть 20 хвилин, поки не почне рум’яніти.",
+          "Додайте спаржу й поверніть у духовку ще на 15 хвилин.",
+          "Всипте чері, полийте оцтом, покладіть зверху філе й збризніть рештою олії.",
+          "Печіть ще 10–15 хвилин, доки лосось не буде готовим. Посипте базиліком і подавайте просто з форми."
+        ],
+        "prepTime": 70,
+        "servings": 2,
+        "photoPath": "/demo-photos/salmon-asparagus.jpg"
+      }
+    },
+    {
+      "key": "demo-cottage-pie",
+      "name": "Картопляна запіканка з яловичиною",
+      "type": "dinner",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 597,
+          "protein": 36,
+          "fat": 34,
+          "carbs": 34.06
+        },
+        "Ч": {
+          "calories": 597,
+          "protein": 36,
+          "fat": 34,
+          "carbs": 34.06
+        }
+      },
+      "ingredients": [
+        {
+          "name": "оливкова олія",
+          "amount": 3,
+          "unit": "ст. л."
+        },
+        {
+          "name": "яловичий фарш",
+          "amount": 1250,
+          "unit": "г"
+        },
+        {
+          "name": "цибуля",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "морква",
+          "amount": 3,
+          "unit": "шт"
+        },
+        {
+          "name": "стебла селери",
+          "amount": 3,
+          "unit": "шт"
+        },
+        {
+          "name": "часник",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "пшеничне борошно",
+          "amount": 3,
+          "unit": "ст. л."
+        },
+        {
+          "name": "томатна паста",
+          "amount": 1,
+          "unit": "ст. л."
+        },
+        "червоне вино (великий келих, за бажанням)",
+        {
+          "name": "яловичий бульйон",
+          "amount": 850,
+          "unit": "мл"
+        },
+        {
+          "name": "вустерський соус",
+          "amount": 4,
+          "unit": "ст. л."
+        },
+        "гілочки чебрецю",
+        {
+          "name": "лавровий лист",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "картопля",
+          "amount": 1800,
+          "unit": "г"
+        },
+        {
+          "name": "молоко",
+          "amount": 225,
+          "unit": "мл"
+        },
+        {
+          "name": "вершкове масло",
+          "amount": 25,
+          "unit": "г"
+        },
+        {
+          "name": "твердий чеддер",
+          "amount": 200,
+          "unit": "г"
+        },
+        "мускатний горіх (тертий)"
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 10"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/cottage-pie",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Обсмажте фарш партіями на ложці олії до рум’яності й відкладіть. На решті олії м’яко тушкуйте цибулю, моркву й селеру близько 20 хвилин.",
+          "Додайте часник, борошно й томатну пасту, прогрійте кілька хвилин і поверніть м’ясо.",
+          "Якщо берете вино, влийте його й трохи випаруйте. Додайте бульйон, вустерський соус, чебрець і лавр. Варіть без кришки близько 45 хвилин, поки підлива не загусне, і приберіть трави.",
+          "Картоплю зваріть у підсоленій воді, обсушіть і розімніть з молоком, маслом і трьома чвертями сиру. Приправте мускатом.",
+          "Розкладіть м’ясо у дві форми, накрийте пюре, посипте рештою сиру й запікайте при 220°C 25–30 хвилин до золотистої скоринки."
+        ],
+        "prepTime": 145,
+        "servings": 10,
+        "photoPath": "/demo-photos/cottage-pie.jpg"
+      }
+    },
+    {
+      "key": "demo-spaghetti-bolognese",
+      "name": "Спагеті болоньєзе",
+      "type": "dinner",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 624,
+          "protein": 35,
+          "fat": 25,
+          "carbs": 58
+        },
+        "Ч": {
+          "calories": 624,
+          "protein": 35,
+          "fat": 25,
+          "carbs": 58
+        }
+      },
+      "ingredients": [
+        {
+          "name": "оливкова олія",
+          "amount": 1,
+          "unit": "ст. л."
+        },
+        {
+          "name": "копчений бекон стріки",
+          "amount": 4,
+          "unit": "шт"
+        },
+        {
+          "name": "цибуля",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "морква",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "стебла селери",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "часник",
+          "amount": 2,
+          "unit": "шт"
+        },
+        "гілочки розмарину (2–3)",
+        {
+          "name": "яловичий фарш",
+          "amount": 500,
+          "unit": "г"
+        },
+        {
+          "name": "банка сливоподібних томатів (400 г)",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "базилік",
+          "amount": 1,
+          "unit": "маленька упаковка"
+        },
+        {
+          "name": "сушений орегано",
+          "amount": 1,
+          "unit": "ч. л."
+        },
+        {
+          "name": "лавровий лист",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "томатна паста",
+          "amount": 2,
+          "unit": "ст. л."
+        },
+        {
+          "name": "яловичий бульйонний кубик",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "червоний перець чилі (за бажанням)",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "червоне вино",
+          "amount": 125,
+          "unit": "мл"
+        },
+        {
+          "name": "помідори чері",
+          "amount": 6,
+          "unit": "шт"
+        },
+        {
+          "name": "пармезан",
+          "amount": 75,
+          "unit": "г"
+        },
+        {
+          "name": "спагеті",
+          "amount": 400,
+          "unit": "г"
+        },
+        "хрусткий хліб (до подачі, за бажанням)"
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 6"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/best-spaghetti-bolognese-recipe",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "На середньому вогні обсмажте дрібно нарізаний бекон на олії близько 10 хвилин.",
+          "Зменшіть вогонь, додайте дрібно нарізані цибулю, моркву, селеру, часник і розмарин і смажте ще близько 10 хвилин.",
+          "Підвищте вогонь, втрутьте фарш і обсмажте 3–4 хвилини. Влийте томати з банок, більшу частину базиліку, орегано, лавр, томатну пасту, бульйон, за бажанням чилі, вино й половинки чері. Розімніть томати.",
+          "Доведіть до кипіння, накрийте й тихо варіть 1 годину 15 хвилин, час від часу помішуючи. Вмішайте тертий пармезан.",
+          "Зваріть спагеті за інструкцією на пакуванні, змішайте з соусом або полийте зверху. Подавайте з рештою базиліку й додатковим пармезаном."
+        ],
+        "prepTime": 135,
+        "servings": 6,
+        "photoPath": "/demo-photos/spaghetti-bolognese.jpg"
+      }
+    },
+    {
+      "key": "demo-pork-parsnip-traybake",
+      "name": "Свинячі відбивні з пастернаком",
+      "type": "dinner",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 574,
+          "protein": 47,
+          "fat": 29,
+          "carbs": 26
+        },
+        "Ч": {
+          "calories": 574,
+          "protein": 47,
+          "fat": 29,
+          "carbs": 26
+        }
+      },
+      "ingredients": [
+        {
+          "name": "пастернак (4 великі)",
+          "amount": 500,
+          "unit": "г"
+        },
+        {
+          "name": "червона цибуля",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "оливкова олія",
+          "amount": 2.5,
+          "unit": "ст. л."
+        },
+        {
+          "name": "гірчиця з цілими зернами",
+          "amount": 1.5,
+          "unit": "ст. л."
+        },
+        {
+          "name": "свинячі відбивні",
+          "amount": 4,
+          "unit": "шт"
+        },
+        {
+          "name": "рідкий мед",
+          "amount": 1.5,
+          "unit": "ст. л."
+        },
+        "жменя листя шавлії"
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 4"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/pork-parsnip-traybake",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Розігрійте духовку до 220°C. Пастернак і часточки цибулі приправте, змішайте з 2 ложками олії та ложкою гірчиці й печіть 20 хвилин.",
+          "Тим часом приправте відбивні, натріть рештою олії й швидко обсмажте з кожного боку по 30–60 секунд, щоб лише підрум’янити.",
+          "Перемішайте овочі, покладіть зверху м’ясо, змастіть рештою гірчиці й печіть ще 15 хвилин.",
+          "Полийте медом, посипте шавлією й поверніть у духовку на 5 хвилин, доки свинина не буде готовою. Подавайте із соком із дека."
+        ],
+        "prepTime": 50,
+        "servings": 4,
+        "photoPath": "/demo-photos/pork-parsnip-traybake.jpg"
+      }
+    },
+    {
+      "key": "demo-lentil-sweet-potato-curry",
+      "name": "Карі з сочевиці та батату",
+      "type": "dinner",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 613,
+          "protein": 27,
+          "fat": 18,
+          "carbs": 91
+        },
+        "Ч": {
+          "calories": 613,
+          "protein": 27,
+          "fat": 18,
+          "carbs": 91
+        }
+      },
+      "ingredients": [
+        {
+          "name": "рослинна або оливкова олія",
+          "amount": 2,
+          "unit": "ст. л."
+        },
+        {
+          "name": "червона цибуля",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "насіння кмину",
+          "amount": 1,
+          "unit": "ч. л."
+        },
+        {
+          "name": "насіння гірчиці",
+          "amount": 1,
+          "unit": "ч. л."
+        },
+        {
+          "name": "карі-порошок середньої гостроти",
+          "amount": 1,
+          "unit": "ст. л."
+        },
+        {
+          "name": "червона або зелена сочевиця",
+          "amount": 100,
+          "unit": "г"
+        },
+        {
+          "name": "батат",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "овочевий бульйон",
+          "amount": 500,
+          "unit": "мл"
+        },
+        {
+          "name": "консервовані рубані помідори",
+          "amount": 400,
+          "unit": "г"
+        },
+        {
+          "name": "нут консервований (зціджений)",
+          "amount": 400,
+          "unit": "г"
+        },
+        "коріандр (чверть маленької упаковки, за бажанням)",
+        "натуральний йогурт (до подачі)",
+        "наан (до подачі)"
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 2"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/lentil-sweet-potato-curry",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Розігрійте олію й кілька хвилин пасеруйте нарізану цибулю, поки не пом’якшає.",
+          "Додайте кмин, гірчицю й карі, прогрійте хвилину, потім втрутьте сочевицю, шматки батату, бульйон і помідори.",
+          "Доведіть до кипіння, накрийте й варіть 20 хвилин, доки сочевиця й батат не стануть м’якими.",
+          "Вмішайте нут і прогрійте. Приправте, за бажанням посипте коріандром і подавайте з йогуртом і нааном."
+        ],
+        "prepTime": 35,
+        "servings": 2,
+        "photoPath": "/demo-photos/lentil-sweet-potato-curry.jpg"
+      }
+    },
+    {
+      "key": "demo-mushroom-spinach-risotto",
+      "name": "Ризото з грибами й шпинатом",
+      "type": "dinner",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 574,
+          "protein": 17,
+          "fat": 22,
+          "carbs": 70
+        },
+        "Ч": {
+          "calories": 574,
+          "protein": 17,
+          "fat": 22,
+          "carbs": 70
+        }
+      },
+      "ingredients": [
+        {
+          "name": "оливкова олія",
+          "amount": 1,
+          "unit": "ст. л."
+        },
+        {
+          "name": "вершкове масло",
+          "amount": 25,
+          "unit": "г"
+        },
+        {
+          "name": "цибуля",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "печериці",
+          "amount": 140,
+          "unit": "г"
+        },
+        {
+          "name": "велика часточка часнику",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "рис арборіо",
+          "amount": 140,
+          "unit": "г"
+        },
+        {
+          "name": "сухе біле вино",
+          "amount": 150,
+          "unit": "мл"
+        },
+        {
+          "name": "в’ялені томати",
+          "amount": 4,
+          "unit": "шт"
+        },
+        {
+          "name": "гарячий овочевий бульйон",
+          "amount": 500,
+          "unit": "мл"
+        },
+        {
+          "name": "петрушка (посічена)",
+          "amount": 2,
+          "unit": "ст. л."
+        },
+        {
+          "name": "пармезан",
+          "amount": 25,
+          "unit": "г"
+        },
+        {
+          "name": "молодий шпинат",
+          "amount": 100,
+          "unit": "г"
+        },
+        "тепла чіабата (до подачі)",
+        "зелений салат (до подачі)"
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 2"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/mushroom-spinach-risotto",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Розігрійте олію з маслом, 5 хвилин пасеруйте цибулю, потім 2–3 хвилини гриби з часником.",
+          "Всипте рис, перемішайте, влийте вино й на помірному вогні варіть близько 3 хвилин, поки воно не вбереться.",
+          "Додайте в’ялені томати й бульйон частинами приблизно по 125 мл, щоразу чекаючи, поки рідина вбереться, а рис стане кремовим.",
+          "Вмішайте петрушку й половину пармезану, зверху покладіть шпинат, накрийте й прогрійте 4–5 хвилин, поки листя не зів’яне.",
+          "Одразу подавайте, посипавши рештою сиру."
+        ],
+        "prepTime": 55,
+        "servings": 2,
+        "photoPath": "/demo-photos/mushroom-spinach-risotto.jpg"
+      }
+    },
+    {
+      "key": "demo-hummus-snack-packs",
+      "name": "Хумус з овочевими паличками",
+      "type": "snack",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 164,
+          "protein": 6,
+          "fat": 6,
+          "carbs": 18
+        },
+        "Ч": {
+          "calories": 164,
+          "protein": 6,
+          "fat": 6,
+          "carbs": 18
+        }
+      },
+      "ingredients": [
+        {
+          "name": "нут консервований, зціджений (рідину з банки зберегти)",
+          "amount": 400,
+          "unit": "г"
+        },
+        {
+          "name": "зубчик часнику",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "мелений кмин",
+          "amount": 0.5,
+          "unit": "ч. л."
+        },
+        {
+          "name": "мелений коріандр",
+          "amount": 1,
+          "unit": "ч. л."
+        },
+        "лимонний сік, 1–2 ст. л.",
+        {
+          "name": "оливкова олія extra virgin",
+          "amount": 1,
+          "unit": "ст. л."
+        },
+        {
+          "name": "морква (дві упаковки по 200 г або 4 звичайні)",
+          "amount": 400,
+          "unit": "г"
+        },
+        {
+          "name": "невеликий огірок",
+          "amount": 2,
+          "unit": "шт"
+        }
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 4"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/hummus-snack-packs",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Зцідіть нут, але рідину з банки залиште.",
+          "Складіть нут і часник у миску, додайте кмин, коріандр, ложку лимонного соку та олію.",
+          "Влийте дві столові ложки рідини від нуту й пробийте занурювальним блендером до гладкого крему; якщо густо, додайте ще рідини чи соку.",
+          "Розкладіть хумус у чотири невеликі контейнери.",
+          "Перед їжею наріжте моркву й огірки паличками і подайте до хумусу."
+        ],
+        "prepTime": 10,
+        "servings": 4,
+        "photoPath": "/demo-photos/hummus-snack-packs.jpg"
+      }
+    },
+    {
+      "key": "demo-energy-balls",
+      "name": "Енергетичні кульки з горіхами",
+      "type": "snack",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 204,
+          "protein": 4,
+          "fat": 17,
+          "carbs": 10
+        },
+        "Ч": {
+          "calories": 204,
+          "protein": 4,
+          "fat": 17,
+          "carbs": 10
+        }
+      },
+      "ingredients": [
+        {
+          "name": "пекан",
+          "amount": 100,
+          "unit": "г"
+        },
+        {
+          "name": "родзинки",
+          "amount": 75,
+          "unit": "г"
+        },
+        {
+          "name": "мелене лляне насіння",
+          "amount": 1,
+          "unit": "ст. л."
+        },
+        {
+          "name": "какао-порошок",
+          "amount": 1,
+          "unit": "ст. л."
+        },
+        {
+          "name": "сироп агави",
+          "amount": 1,
+          "unit": "ст. л."
+        },
+        {
+          "name": "кокосова стружка",
+          "amount": 50,
+          "unit": "г"
+        },
+        {
+          "name": "арахісова паста",
+          "amount": 2,
+          "unit": "ст. л."
+        }
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 8"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/energy-bites",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Пекан подрібніть у кухонному комбайні до крихти.",
+          "Додайте родзинки, арахісову пасту, лляне насіння, какао й сироп агави та коротко пробийте ще раз.",
+          "Зліпіть кульки розміром приблизно з м’яч для гольфу.",
+          "Обваляйте їх у кокосовій стружці.",
+          "Поставте в холодильник на 20 хвилин, щоб затверділи."
+        ],
+        "prepTime": 30,
+        "servings": 8,
+        "photoPath": "/demo-photos/energy-balls.jpg"
+      }
+    },
+    {
+      "key": "demo-baked-apples",
+      "name": "Печені яблука з родзинками",
+      "type": "snack",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 127,
+          "protein": 1,
+          "fat": 4,
+          "carbs": 25
+        },
+        "Ч": {
+          "calories": 127,
+          "protein": 1,
+          "fat": 4,
+          "carbs": 25
+        }
+      },
+      "ingredients": [
+        {
+          "name": "десертне яблуко",
+          "amount": 6,
+          "unit": "шт"
+        },
+        "родзинки (жменя)",
+        {
+          "name": "світлий цукор мусковадо",
+          "amount": 2,
+          "unit": "ст. л."
+        },
+        {
+          "name": "мелена кориця",
+          "amount": 1,
+          "unit": "ч. л."
+        },
+        "вершкове масло (шматок розміром зі сірникову коробку)",
+        {
+          "name": "цукор демерара",
+          "amount": 2,
+          "unit": "ч. л."
+        }
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 6"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/baked-apples",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Увімкніть духовку на 200°C (з конвекцією 180°C).",
+          "Вийміть серцевину з кожного яблука.",
+          "Змішайте родзинки, мусковадо й корицю.",
+          "Поставте яблука у форму й начиніть цією сумішшю.",
+          "Зверху покладіть масло, посипте демерарою і випікайте близько 20 хвилин, доки яблука не стануть м’якими."
+        ],
+        "prepTime": 45,
+        "servings": 6,
+        "photoPath": "/demo-photos/baked-apples.jpg"
+      }
+    },
+    {
+      "key": "demo-banana-yogurt-pots",
+      "name": "Йогуртові скляночки з бананом",
+      "type": "snack",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 230,
+          "protein": 7,
+          "fat": 6,
+          "carbs": 40
+        },
+        "Ч": {
+          "calories": 230,
+          "protein": 7,
+          "fat": 6,
+          "carbs": 40
+        }
+      },
+      "ingredients": [
+        {
+          "name": "густий йогурт",
+          "amount": 1,
+          "unit": "баночка"
+        },
+        "банани, 3–4 шт, кусками",
+        {
+          "name": "м’який темний коричневий цукор",
+          "amount": 4,
+          "unit": "ст. л."
+        },
+        {
+          "name": "волоські горіхи, підсмажені й подрібнені",
+          "amount": 25,
+          "unit": "г"
+        }
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 4"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/banana-yogurt-pots",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "На дно чотирьох невеликих склянок покладіть приблизно по ложці густого йогурту.",
+          "Додайте шар банана, потім знову йогурт.",
+          "Повторюйте шари, доки склянки не заповняться.",
+          "Зверху посипте коричневим цукром і подрібненими горіхами.",
+          "Поставте в холодильник на 20 хвилин, щоб цукор розчинився."
+        ],
+        "prepTime": 25,
+        "servings": 4,
+        "photoPath": "/demo-photos/banana-yogurt-pots.jpg"
+      }
+    },
+    {
+      "key": "demo-banana-blueberry-muffins",
+      "name": "Бананові мафіни з чорницею",
+      "type": "snack",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 179,
+          "protein": 5.2,
+          "fat": 7.1,
+          "carbs": 22.7
+        },
+        "Ч": {
+          "calories": 179,
+          "protein": 5.2,
+          "fat": 7.1,
+          "carbs": 22.7
+        }
+      },
+      "ingredients": [
+        {
+          "name": "велике яйце",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "натуральний нежирний йогурт",
+          "amount": 150,
+          "unit": "мл"
+        },
+        {
+          "name": "ріпакова олія",
+          "amount": 50,
+          "unit": "мл"
+        },
+        {
+          "name": "яблучне пюре",
+          "amount": 100,
+          "unit": "г"
+        },
+        {
+          "name": "стиглий банан, розім’ятий",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "мед",
+          "amount": 4,
+          "unit": "ст. л."
+        },
+        {
+          "name": "ванільний екстракт",
+          "amount": 1,
+          "unit": "ч. л."
+        },
+        {
+          "name": "цільнозернове борошно",
+          "amount": 200,
+          "unit": "г"
+        },
+        {
+          "name": "вівсяні пластівці, плюс трохи для посипки",
+          "amount": 50,
+          "unit": "г"
+        },
+        {
+          "name": "розпушувач",
+          "amount": 1.5,
+          "unit": "ч. л."
+        },
+        {
+          "name": "харчова сода",
+          "amount": 1.5,
+          "unit": "ч. л."
+        },
+        {
+          "name": "мелена кориця",
+          "amount": 1.5,
+          "unit": "ч. л."
+        },
+        {
+          "name": "чорниця",
+          "amount": 100,
+          "unit": "г"
+        },
+        {
+          "name": "мікс насіння (гарбуз, соняшник, льон)",
+          "amount": 2,
+          "unit": "ст. л."
+        }
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 12"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/get-and-go-breakfast-muffins",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Розігрійте духовку до 180°C (з конвекцією 160°C) і розкладіть 12 паперових формочок.",
+          "У глеку змішайте яйця, йогурт, олію, яблучне пюре, банан, мед і ваніль.",
+          "У мисці з’єднайте борошно, вівсянку, розпушувач, соду, корицю й дрібку солі.",
+          "Влийте вологу суміш у суху і коротко перемішайте, не збиваючи тісто, потім вмішайте чорницю.",
+          "Розкладіть по формочках і посипте вівсянкою та насінням.",
+          "Випікайте 25–30 хвилин, доки шпажка з середини не виходитиме чистою, і охолодіть на решітці."
+        ],
+        "prepTime": 45,
+        "servings": 12,
+        "photoPath": "/demo-photos/banana-blueberry-muffins.jpg"
+      }
+    },
+    {
+      "key": "demo-syrniki",
+      "name": "Сирники з манкою",
+      "type": "snack",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 254,
+          "protein": 30,
+          "fat": 6.1,
+          "carbs": 19.5
+        },
+        "Ч": {
+          "calories": 254,
+          "protein": 30,
+          "fat": 6.1,
+          "carbs": 19.5
+        }
+      },
+      "ingredients": [
+        {
+          "name": "нежирний кисломолочний сир",
+          "amount": 250,
+          "unit": "г"
+        },
+        {
+          "name": "яйце",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "манна крупа",
+          "amount": 40,
+          "unit": "г"
+        },
+        {
+          "name": "еритритол або інший підсолоджувач",
+          "amount": 1,
+          "unit": "ст. л."
+        },
+        {
+          "name": "ванільний ароматизатор, за бажанням",
+          "amount": 2,
+          "unit": "краплі"
+        },
+        {
+          "name": "ріпакова олія для смаження",
+          "amount": 1,
+          "unit": "ч. л."
+        },
+        "фрукти, арахісова паста, йогурт або мед (до подачі, за бажанням)"
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 2"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://dietama.pl/project/placki-twarogowe-syrniki/",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Розімніть сир виделкою разом із яйцем, підсолоджувачем, манкою і, за бажанням, ваніллю.",
+          "Змочіть руки холодною водою і сформуйте кульки.",
+          "Розігрійте олію на пательні, розкладіть кульки й притисніть мокрою ложкою в кружальця.",
+          "Смажте на малому вогні по 4–5 хвилин з кожного боку.",
+          "Подавайте теплими. Фрукти, йогурт чи мед — за бажанням; у джерелі калорійність подано без них."
+        ],
+        "prepTime": 10,
+        "servings": 2,
+        "photoPath": "/demo-photos/syrniki.jpg"
+      }
+    },
+    {
+      "key": "demo-feelgood-flapjacks",
+      "name": "Вівсяні батончики з бананом",
+      "type": "snack",
+      "caloriesApprox": false,
+      "macrosApprox": false,
+      "nutrition": {
+        "Ж": {
+          "calories": 249,
+          "protein": 6,
+          "fat": 10,
+          "carbs": 32
+        },
+        "Ч": {
+          "calories": 249,
+          "protein": 6,
+          "fat": 10,
+          "carbs": 32
+        }
+      },
+      "ingredients": [
+        {
+          "name": "вершкове масло, плюс трохи для змащування",
+          "amount": 50,
+          "unit": "г"
+        },
+        {
+          "name": "гладка арахісова паста",
+          "amount": 2,
+          "unit": "ст. л."
+        },
+        {
+          "name": "мед або кленовий сироп",
+          "amount": 3,
+          "unit": "ст. л."
+        },
+        {
+          "name": "стиглий банан, розім’ятий",
+          "amount": 2,
+          "unit": "шт"
+        },
+        {
+          "name": "яблуко, очищене й натерте",
+          "amount": 1,
+          "unit": "шт"
+        },
+        {
+          "name": "вівсяні пластівці",
+          "amount": 250,
+          "unit": "г"
+        },
+        {
+          "name": "курага, нарізана",
+          "amount": 85,
+          "unit": "г"
+        },
+        {
+          "name": "родзинки",
+          "amount": 100,
+          "unit": "г"
+        },
+        {
+          "name": "мікс насіння (гарбуз і соняшник)",
+          "amount": 85,
+          "unit": "г"
+        }
+      ],
+      "portions": [
+        {
+          "component": null,
+          "text": "1 порція з 12"
+        }
+      ],
+      "source": "",
+      "sourceUrl": "https://www.bbcgoodfood.com/recipes/feelgood-flapjacks",
+      "gerd": false,
+      "sourceIssues": [],
+      "recipe": {
+        "steps": [
+          "Розігрійте духовку до 160°C (з конвекцією 140°C). Змастіть і застеліть пергаментом квадратну форму близько 20 см.",
+          "Розтопіть масло, арахісову пасту й мед.",
+          "Вмішайте розім’ятий банан, натерте яблуко і 100 мл гарячої води.",
+          "Окремо змішайте вівсянку, курагу, родзинки й насіння, влийте фруктову суміш і перемішайте.",
+          "Викладіть у форму, розрівняйте і випікайте близько 55 хвилин до золотавого кольору.",
+          "Охолодіть у формі й наріжте на 12 шматків."
+        ],
+        "prepTime": 70,
+        "servings": 12,
+        "photoPath": "/demo-photos/feelgood-flapjacks.jpg"
+      }
+    }
+  ]
+}

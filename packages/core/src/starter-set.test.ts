@@ -210,6 +210,49 @@ test('MER-141: macrosApprox необов’язкове — без нього Б
   )
 })
 
+test('MER-179: photoPath і sourceUrl необов’язкові — без них null, зі значенням перевіряються', () => {
+  const plain = parseStarterSet(example)
+  assert.ok(plain.ok)
+  const [first] = plain.set.meals
+  assert.ok(first?.recipe)
+  assert.equal(first.sourceUrl, null)
+  assert.equal(first.recipe.photoPath, null)
+
+  const recipe = { steps: [], prepTime: null, servings: null }
+  const full = parseStarterSet(
+    withMeal({
+      sourceUrl: 'https://recipes.example.com/oats',
+      recipe: { ...recipe, photoPath: '/demo-photos/oats.jpg' },
+    }),
+  )
+  assert.ok(full.ok, full.ok ? '' : full.error)
+  const [withPhoto] = full.set.meals
+  assert.ok(withPhoto?.recipe)
+  assert.equal(withPhoto.sourceUrl, 'https://recipes.example.com/oats')
+  assert.equal(withPhoto.recipe.photoPath, '/demo-photos/oats.jpg')
+  assert.ok(
+    hasRecipe({ ...recipe, photoPath: '/demo-photos/oats.jpg' }),
+    'фото без кроків — теж рецепт',
+  )
+
+  for (const photoPath of [
+    'demo-photos/oats.jpg',
+    '//evil.example.com/a.jpg',
+    '/demo-photos/../secret.jpg',
+    '/demo-photos/oats.gif',
+    'https://example.com/a.jpg',
+  ]) {
+    assert.match(
+      errorOf(withMeal({ recipe: { ...recipe, photoPath } })),
+      /recipe\.photoPath/,
+      photoPath,
+    )
+  }
+  for (const sourceUrl of ['http://example.com/a', 'javascript:alert(1)', '']) {
+    assert.match(errorOf(withMeal({ sourceUrl })), /sourceUrl/, sourceUrl)
+  }
+})
+
 test('key повторюється — помилка: інакше дві страви злилися б в один рядок', () => {
   const set = structuredClone(example) as { meals: Array<{ key: string }> }
   const [first, second] = set.meals

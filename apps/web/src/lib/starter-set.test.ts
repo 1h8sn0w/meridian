@@ -12,7 +12,11 @@ import {
 import type { StarterMeal } from '@meridian/core'
 import { seedStarterMeals } from './data/mutations.ts'
 import { sqliteDb } from './data/test-fixtures.ts'
-import { autoSeed, missingStarterMeals } from './starter-set.ts'
+import {
+  autoSeed,
+  loadStarterPhotos,
+  missingStarterMeals,
+} from './starter-set.ts'
 import type { Outcome } from './messages.ts'
 import type { SeedSteps, StarterFetch, StarterStatus } from './starter-set.ts'
 
@@ -186,7 +190,7 @@ function localDb() {
       ' gerd INTEGER, source_issues TEXT, deleted_at TEXT);' +
       'CREATE TABLE recipe (id TEXT PRIMARY KEY, family_id TEXT,' +
       ' meal_id TEXT, steps TEXT, prep_time INTEGER, servings INTEGER,' +
-      ' deleted_at TEXT);',
+      ' photo TEXT, deleted_at TEXT);',
   )
 }
 
@@ -255,4 +259,69 @@ test('MER-141: засів переносить «≈» калорій і БЖВ 
     assert.equal(read.macrosApprox, meal.macrosApprox)
   }
   assert.ok(SET.some((meal) => meal.macrosApprox))
+})
+
+test('MER-179: фото набору читається в data-URL; недоступне чи не картинка — без фото, а не збій', async () => {
+  const meal = (key: string, photoPath: string | null): StarterMeal => ({
+    ...SET[0],
+    key,
+    recipe: { steps: [], prepTime: null, servings: null, photoPath },
+  })
+  const asked: Array<string> = []
+  const load = async (path: string) => {
+    asked.push(path)
+    if (path === '/demo/oats.jpg') {
+      return new Response(new Uint8Array([0xff, 0xd8, 0xff]), {
+        headers: { 'content-type': 'image/jpeg' },
+      })
+    }
+    if (path === '/demo/page.jpg') {
+      return new Response('<html>', { headers: { 'content-type': 'text/html' } })
+    }
+    if (path === '/demo/gone.jpg') return new Response('', { status: 404 })
+    throw new Error('мережа')
+  }
+  const error = console.error
+  console.error = () => {}
+  try {
+    const photos = await loadStarterPhotos(
+      [
+        meal('a', '/demo/oats.jpg'),
+        meal('b', '/demo/oats.jpg'),
+        meal('c', '/demo/page.jpg'),
+        meal('d', '/demo/gone.jpg'),
+        meal('e', '/demo/offline.jpg'),
+        meal('f', null),
+      ],
+      load,
+    )
+    assert.deepEqual(
+      [...photos],
+      [['/demo/oats.jpg', 'data:image/jpeg;base64,/9j/']],
+    )
+    assert.equal(asked.length, 4, 'один шлях — один запит')
+  } finally {
+    console.error = error
+  }
+})
+
+test('MER-179: засів кладе фото в рецепт, а без завантаженого фото рецепт без нього', async () => {
+  const { sqlite, db } = localDb()
+  const recipe = { steps: ['Крок.'], prepTime: 5, servings: 1 }
+  const meals: Array<StarterMeal> = [
+    { ...SET[0], key: 'with', recipe: { ...recipe, photoPath: '/demo/a.jpg' } },
+    { ...SET[0], key: 'lost', recipe: { ...recipe, photoPath: '/demo/b.jpg' } },
+  ]
+  await seedStarterMeals(
+    db,
+    FAMILY,
+    meals,
+    new Map([['/demo/a.jpg', 'data:image/jpeg;base64,AA==']]),
+  )
+  const photoOf = (key: string) =>
+    sqlite
+      .prepare('SELECT photo FROM recipe WHERE meal_id = ?')
+      .get(starterMealId(FAMILY, key))?.photo
+  assert.equal(photoOf('with'), 'data:image/jpeg;base64,AA==')
+  assert.equal(photoOf('lost'), null)
 })
