@@ -92,11 +92,25 @@
 ## `check-images.mjs` — знімки доказу не в дереві
 
 Растр (png, jpg, gif, webp, bmp, avif) з `git ls-files` (той самий
-`repoFiles`, разом із ще не доданими файлами) має лежати в одному з трьох
+`repoFiles`, разом із ще не доданими файлами) має лежати в одному з
 місць: іконки `apps/web/public/icons/` (`icon-<px>.png`,
 `icon-maskable-<px>.png`, `apple-touch-icon.png`), картка прев’ю
-`apps/web/public/og-image.png`, продуктові знімки `docs/screens/*.webp`.
-Інший шлях — падіння `pnpm lint` одразу після перевірки розміру README.
-Повідомлення називає виправлення: кадри для PR кладуться в гілку
-`openclaw-assets` або в тіло PR, не в дерево. Нова іконка іншого розміру
-проходить, якщо ім’я в тому ж шаблоні; png у `docs/screens/` — ні.
+`apps/web/public/og-image.png`, фото демо-набору
+`apps/web/public/demo-photos/*.jpg` (малі латинські літери, цифри, дефіс),
+продуктові знімки `docs/screens/*.webp`. Інший шлях — падіння `pnpm lint`
+одразу після перевірки розміру README. Повідомлення називає виправлення:
+кадри для PR кладуться в гілку `openclaw-assets` або в тіло PR, не в дерево.
+Нова іконка іншого розміру проходить, якщо ім’я в тому ж шаблоні; png у
+`docs/screens/` або в `demo-photos/` — ні.
+
+## `check-tailwind.mjs` — без arbitrary values
+
+У `*.tsx`, `*.jsx`, `*.html` і `*.css` (з `git ls-files`, разом із ще не
+доданими) падає на класі з arbitrary value (`py-[7px]`, `text-[13px]`,
+`rounded-[10px]`, `min-[360px]`) і на дробовому кроці відступів поза сіткою
+`.5` (`py-1.75`, `ml-2.25`, `pl-3.75`). `pnpm lint` кличе це одразу після
+перевірки розміру README. Повідомлення називає виправлення: найближчий токен
+стандартної шкали (`py-2`, `text-sm`, `rounded-xl`) або іменований токен в
+`@theme` (`apps/web/src/styles.css`). Arbitrary variants (`[&.active]`,
+`[&_input]`, `[&>*]`) — не значення. Крок `.5` (`px-3.5`, `-ml-2.5`)
+лишається: він є в шкалі.
