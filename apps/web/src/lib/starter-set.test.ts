@@ -276,9 +276,17 @@ test('MER-179: фото набору читається в data-URL; недос�
       })
     }
     if (path === '/demo/page.jpg') {
-      return new Response('<html>', { headers: { 'content-type': 'text/html' } })
+      return new Response('<html>', {
+        headers: { 'content-type': 'text/html' },
+      })
     }
     if (path === '/demo/gone.jpg') return new Response('', { status: 404 })
+    if (path === '/demo/cut.jpg') {
+      const body = new ReadableStream({
+        pull: (stream) => stream.error(new Error('обрив')),
+      })
+      return new Response(body, { headers: { 'content-type': 'image/jpeg' } })
+    }
     throw new Error('мережа')
   }
   const error = console.error
@@ -291,6 +299,7 @@ test('MER-179: фото набору читається в data-URL; недос�
         meal('c', '/demo/page.jpg'),
         meal('d', '/demo/gone.jpg'),
         meal('e', '/demo/offline.jpg'),
+        meal('g', '/demo/cut.jpg'),
         meal('f', null),
       ],
       load,
@@ -299,7 +308,7 @@ test('MER-179: фото набору читається в data-URL; недос�
       [...photos],
       [['/demo/oats.jpg', 'data:image/jpeg;base64,/9j/']],
     )
-    assert.equal(asked.length, 4, 'один шлях — один запит')
+    assert.equal(asked.length, 5, 'один шлях — один запит')
   } finally {
     console.error = error
   }

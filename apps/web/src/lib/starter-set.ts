@@ -81,16 +81,16 @@ export async function loadStarterPhotos(
   meals: ReadonlyArray<StarterMeal>,
   load: (path: string) => Promise<Response> = (path) => fetch(path),
 ): Promise<Map<string, string>> {
-  const paths = new Set(
-    meals.flatMap((meal) => meal.recipe?.photoPath ?? []),
-  )
+  const paths = new Set(meals.flatMap((meal) => meal.recipe?.photoPath ?? []))
   const photos = new Map<string, string>()
   await Promise.all(
     [...paths].map(async (path) => {
-      const url = await load(path).then(photoDataUrl, (cause: unknown) => {
-        console.error(path, cause)
-        return null
-      })
+      const url = await load(path)
+        .then(photoDataUrl)
+        .catch((cause: unknown) => {
+          console.error(path, cause)
+          return null
+        })
       if (url) photos.set(path, url)
     }),
   )
