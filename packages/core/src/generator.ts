@@ -360,7 +360,7 @@ export function generateWeek(
         if (c > corridor) {
           warnings.push({ code: 'corridorWidened', corridor, used: c })
         }
-        if (!mixPossible) {
+        if (!mixPossible && universe.size > 0) {
           warnings.push({
             code: mixPossibleFull ? 'mixBlockedByDislikes' : 'mixImpossible',
           })

@@ -78,7 +78,7 @@ You only need `.env` to change something: `cp .env.example .env`. After a change
 | `DISABLE_SIGNUP` | `false` | `true` closes sign-up (see "Security") |
 | `DISABLE_EMAIL_SIGNUP` | `false` | `true` closes email sign-up only: new people sign in through a provider |
 | `<PROVIDER>_CLIENT_ID`, `<PROVIDER>_CLIENT_SECRET` | empty | Sign-in with Google, Discord, GitHub (below) |
-| `STARTER_SET_FILE` | empty | Starter meal set JSON, kept outside the repository |
+| `STARTER_SET_FILE` | demo set | Starter meal set JSON; defaults to `infra/demo-set.json`, `/dev/null` means no set |
 | `RELEASE_AT` | empty | Launch moment: until then a signed-out visitor sees a countdown, sign-in is at `/login` |
 | `SEARCH_INDEXING` | `false` | `true` opens the public page to search engines; by default the site is closed (`noindex`) |
 | `IMAGE_NAMESPACE`, `IMAGE_TAG`, `WEB_IMAGE` | empty, `staging`, empty | Prebuilt stack images from Docker Hub instead of a local build (`WEB_IMAGE` is an app image from elsewhere); only work with the overlay: `docker compose -f compose.yaml -f infra/compose.prebuilt.yaml up -d` |

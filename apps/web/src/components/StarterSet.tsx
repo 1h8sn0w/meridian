@@ -12,6 +12,7 @@ import {
   autoSeed,
   claimStarterSet,
   fetchStarterMeals,
+  loadStarterPhotos,
   markSeeded,
   missingStarterMeals,
   rememberSeeded,
@@ -39,7 +40,8 @@ function seedSteps(
         'SELECT 1 FROM meal WHERE deleted_at IS NULL LIMIT 1',
       )) !== null,
     fetchMeals: () => fetchStarterMeals(rest),
-    write: (meals) => seedStarterMeals(db, familyId, meals),
+    write: async (meals) =>
+      seedStarterMeals(db, familyId, meals, await loadStarterPhotos(meals)),
     claim: () => claimStarterSet(rest),
   }
 }
@@ -120,7 +122,8 @@ export function StarterOffer({
     setFailure(null)
     setAdded(null)
     try {
-      setAdded(await seedStarterMeals(db, familyId, set.value))
+      const photos = await loadStarterPhotos(missing)
+      setAdded(await seedStarterMeals(db, familyId, set.value, photos))
       await markSeeded({
         cancelled: () => !alive.current,
         claim: () => claimStarterSet(rest),

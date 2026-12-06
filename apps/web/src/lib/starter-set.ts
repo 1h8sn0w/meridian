@@ -66,6 +66,37 @@ export function missingStarterMeals(
   return meals.filter((meal) => !liveIds.has(starterMealId(familyId, meal.key)))
 }
 
+async function photoDataUrl(response: Response): Promise<string | null> {
+  const type = response.headers.get('content-type') ?? ''
+  if (!response.ok || !type.startsWith('image/')) return null
+  const bytes = new Uint8Array(await response.arrayBuffer())
+  let binary = ''
+  for (let at = 0; at < bytes.length; at += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(at, at + 0x8000))
+  }
+  return 'data:' + type.split(';')[0] + ';base64,' + btoa(binary)
+}
+
+export async function loadStarterPhotos(
+  meals: ReadonlyArray<StarterMeal>,
+  load: (path: string) => Promise<Response> = (path) => fetch(path),
+): Promise<Map<string, string>> {
+  const paths = new Set(meals.flatMap((meal) => meal.recipe?.photoPath ?? []))
+  const photos = new Map<string, string>()
+  await Promise.all(
+    [...paths].map(async (path) => {
+      const url = await load(path)
+        .then(photoDataUrl)
+        .catch((cause: unknown) => {
+          console.error(path, cause)
+          return null
+        })
+      if (url) photos.set(path, url)
+    }),
+  )
+  return photos
+}
+
 export type SeedSteps = {
   cancelled: () => boolean
   seededHere: () => boolean

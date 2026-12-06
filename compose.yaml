@@ -62,7 +62,7 @@ services:
       - secrets:/secrets:ro
       - ./packages/db:/db:ro
       - type: bind
-        source: ${STARTER_SET_FILE:-/dev/null}
+        source: ${STARTER_SET_FILE:-./infra/demo-set.json}
         target: /starter/starter-set.json
         read_only: true
         bind:

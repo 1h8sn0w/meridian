@@ -190,6 +190,7 @@ export async function seedStarterMeals(
   db: Db,
   familyId: string,
   meals: ReadonlyArray<StarterMeal>,
+  photos: ReadonlyMap<string, string> = new Map(),
 ): Promise<number> {
   let added = 0
   await db.writeTransaction(async (tx) => {
@@ -239,6 +240,7 @@ export async function seedStarterMeals(
         JSON.stringify(meal.recipe.steps),
         meal.recipe.prepTime,
         meal.recipe.servings,
+        photos.get(meal.recipe.photoPath ?? '') ?? null,
       ]
       const own = await tx.getOptional<{ id: string }>(
         'SELECT id FROM recipe WHERE meal_id = ?',
@@ -247,13 +249,13 @@ export async function seedStarterMeals(
       if (own) {
         await tx.execute(
           'UPDATE recipe SET steps = ?, prep_time = ?, servings = ?,' +
-            ' deleted_at = NULL WHERE id = ?',
+            ' photo = ?, deleted_at = NULL WHERE id = ?',
           [...recipe, own.id],
         )
       } else {
         await tx.execute(
-          'INSERT INTO recipe (steps, prep_time, servings, id, family_id,' +
-            ' meal_id) VALUES (?, ?, ?, ?, ?, ?)',
+          'INSERT INTO recipe (steps, prep_time, servings, photo, id,' +
+            ' family_id, meal_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
           [...recipe, recipeId(id), familyId, id],
         )
       }

@@ -678,3 +678,15 @@ test('нестача пулу профілю без перекусу перек�
     { type: 'snack', have: 0, need: 3 },
   ])
 })
+
+test('MER-179: пул без жодного плану (лише свої страви) — без попередження про мікс', () => {
+  const pool: Array<Meal> = []
+  for (const type of MEAL_TYPES) {
+    for (let i = 0; i < 4; i++) {
+      pool.push(meal({ id: type + '-' + i, type, calories: 500, source: '' }))
+    }
+  }
+  const result = expectOk(generateWeek(pool, { random: seeded(3) }))
+  assert.equal(result.mixPossible, false)
+  assert.deepEqual(result.warnings, [])
+})
