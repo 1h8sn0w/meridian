@@ -76,7 +76,7 @@ docker compose up -d
 | `DISABLE_SIGNUP` | `false` | `true` закриває реєстрацію (див. «Безпека») |
 | `DISABLE_EMAIL_SIGNUP` | `false` | `true` закриває лише реєстрацію поштою: нові люди заходять через провайдера |
 | `<ПРОВАЙДЕР>_CLIENT_ID`, `<ПРОВАЙДЕР>_CLIENT_SECRET` | порожньо | Вхід через Google, Discord, GitHub (нижче) |
-| `STARTER_SET_FILE` | порожньо | JSON стартового набору страв, поза репозиторієм |
+| `STARTER_SET_FILE` | демо-набір | JSON стартового набору страв; типово `infra/demo-set.json`, `/dev/null` — без набору |
 | `RELEASE_AT` | порожньо | Мить запуску: до неї відвідувач без входу бачить відлік, вхід — на `/login` |
 | `SEARCH_INDEXING` | `false` | `true` відкриває публічну сторінку пошуковикам; типово сайт закритий (`noindex`) |
 | `IMAGE_NAMESPACE`, `IMAGE_TAG`, `WEB_IMAGE` | порожньо, `staging`, порожньо | Готові образи стека з Docker Hub замість збірки (`WEB_IMAGE` — образ застосунку з іншого місця); працюють лише з накладкою: `docker compose -f compose.yaml -f infra/compose.prebuilt.yaml up -d` |

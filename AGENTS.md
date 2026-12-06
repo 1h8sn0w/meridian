@@ -65,7 +65,7 @@ pnpm-воркспейс. Команди — скрипти кореневого 
 | `infra` | Compose-стек, секрети, ролі БД, CI. Людині — `README.md`, агенту — `DECISIONS.md` | [`DECISIONS.md`](infra/DECISIONS.md) |
 | `infra/caddy` | Єдиний вхід (Caddyfile), образ `caddy`, CVE-скани, оновлення Caddy | [`README.md`](infra/caddy/README.md) |
 | `infra/powersync` | Серверні правила синхронізації | [`README.md`](infra/powersync/README.md) |
-| `tools` | `check-comments.mjs`, `check-readme-size.mjs`, `check-tailwind.mjs` | [`README.md`](tools/README.md) |
+| `tools` | `check-comments.mjs`, `check-readme-size.mjs`, `check-images.mjs`, `check-tailwind.mjs` | [`README.md`](tools/README.md) |
 | `.github/workflows` | `ci.yml`, `docker-publish.yml`, `image-scan.yml` | `infra/DECISIONS.md` |
 
 **Стек V2 (local-first).** Джерело істини для інтерфейсу — SQLite на пристрої;
@@ -197,3 +197,7 @@ Arbitrary variants (`[&.active]`, `[&_input]`) дозволені: це селе
   `eslint-plugin-react-hooks`, набір `recommended` (MER-132). Prettier —
   `prettier.config.mjs` у корені (значення — зі стартера TanStack Start).
 - Один менеджер пакетів — pnpm (`pnpm-lock.yaml`).
+- **Знімки доказу в git не кладемо.** `pnpm lint` (`tools/check-images.mjs`)
+  пускає лише іконки `apps/web/public/icons/`, картку
+  `apps/web/public/og-image.png` і продуктові `docs/screens/*.webp`.
+  Кадри для PR — гілка `openclaw-assets` або тіло PR.

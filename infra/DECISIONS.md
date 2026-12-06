@@ -55,7 +55,8 @@ Dockerfile офіційного образу (`caddyserver/caddy-docker`). Ін�
   прибрано (`setpriv`), фінальна стадія — `FROM scratch`: інакше Scout лишає
   Go stdlib з батьківського шару. Порт назовні не публікується.
 - **`migrate`** бере той самий образ, що й `db` (у ньому вже є `psql`).
-  Стартовий набір монтується з `STARTER_SET_FILE`; не задано — `/dev/null`.
+  Стартовий набір монтується з `STARTER_SET_FILE`; не задано — демо-набір
+  `infra/demo-set.json` (MER-179), без набору — `/dev/null`.
   `create_host_path: false` — хибний шлях зупиняє запуск, а не створює
   порожній каталог.
 - **`auth`** — Better Auth (`apps/auth`, MER-200): роль `meridian_auth`,

@@ -121,3 +121,51 @@ test('публічний конфіг, що повернувся не скрип
   assert.equal(result.handled, true)
   assert.deepEqual(result.stored, [])
 })
+
+test('activate стирає лише попередній кеш meridian-v2-shell-, чужий кеш origin лишає', async () => {
+  const keys = [
+    'meridian-v2-shell-v1',
+    'meridian-v2-shell-v2',
+    'other-app-shell',
+  ]
+  const deleted: Array<string> = []
+  const listeners = new Map<
+    string,
+    (event: { waitUntil: (work: Promise<unknown>) => void }) => void
+  >()
+  runInNewContext(SOURCE, {
+    self: {
+      location: { origin: ORIGIN },
+      addEventListener: (
+        type: string,
+        listener: (event: {
+          waitUntil: (work: Promise<unknown>) => void
+        }) => void,
+      ) => listeners.set(type, listener),
+      clients: { claim: () => Promise.resolve() },
+    },
+    caches: {
+      keys: () => Promise.resolve(keys),
+      delete: (key: string) => {
+        deleted.push(key)
+        return Promise.resolve(true)
+      },
+      match: () => Promise.resolve(undefined),
+      open: () => Promise.resolve({ put: () => Promise.resolve() }),
+    },
+    URL,
+    console,
+  })
+  const pending: Array<Promise<unknown>> = []
+  listeners.get('activate')?.({
+    waitUntil: (work) => {
+      pending.push(work)
+    },
+  })
+  await Promise.all(pending)
+  assert.deepEqual(
+    deleted,
+    ['meridian-v2-shell-v1'],
+    'чужий кеш того самого origin не наш: його стирав MER-36',
+  )
+})

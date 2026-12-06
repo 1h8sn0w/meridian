@@ -89,6 +89,18 @@
 переказ коду й застарілу історію. Заголовки `### <експорт>` і стелі ponytail
 лишаються.
 
+## `check-images.mjs` — знімки доказу не в дереві
+
+Растр (png, jpg, gif, webp, bmp, avif) з `git ls-files` (той самий
+`repoFiles`, разом із ще не доданими файлами) має лежати в одному з трьох
+місць: іконки `apps/web/public/icons/` (`icon-<px>.png`,
+`icon-maskable-<px>.png`, `apple-touch-icon.png`), картка прев’ю
+`apps/web/public/og-image.png`, продуктові знімки `docs/screens/*.webp`.
+Інший шлях — падіння `pnpm lint` одразу після перевірки розміру README.
+Повідомлення називає виправлення: кадри для PR кладуться в гілку
+`openclaw-assets` або в тіло PR, не в дерево. Нова іконка іншого розміру
+проходить, якщо ім’я в тому ж шаблоні; png у `docs/screens/` — ні.
+
 ## `check-tailwind.mjs` — без arbitrary values
 
 У `*.tsx`, `*.jsx`, `*.html` і `*.css` (з `git ls-files`, разом із ще не

@@ -212,6 +212,8 @@
   однаково. Порядок і зупинки на виході з сім'ї — у `starter-set.test.ts`.
 - «Додати стартовий набір» рахує відсутні серед живих страв
   (`missingStarterMeals`).
+- **`loadStarterPhotos` перед записом:** `photoPath` того ж origin →
+  data-URL без перестиснення. Не `image/*`, 404 чи збій — рецепт без фото.
 
 ## wake-lock.ts
 
