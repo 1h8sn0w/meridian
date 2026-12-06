@@ -92,14 +92,16 @@
 ## `check-images.mjs` — знімки доказу не в дереві
 
 Растр (png, jpg, gif, webp, bmp, avif) з `git ls-files` (той самий
-`repoFiles`, разом із ще не доданими файлами) має лежати в одному з трьох
+`repoFiles`, разом із ще не доданими файлами) має лежати в одному з
 місць: іконки `apps/web/public/icons/` (`icon-<px>.png`,
 `icon-maskable-<px>.png`, `apple-touch-icon.png`), картка прев’ю
-`apps/web/public/og-image.png`, продуктові знімки `docs/screens/*.webp`.
-Інший шлях — падіння `pnpm lint` одразу після перевірки розміру README.
-Повідомлення називає виправлення: кадри для PR кладуться в гілку
-`openclaw-assets` або в тіло PR, не в дерево. Нова іконка іншого розміру
-проходить, якщо ім’я в тому ж шаблоні; png у `docs/screens/` — ні.
+`apps/web/public/og-image.png`, фото демо-набору
+`apps/web/public/demo-photos/*.jpg` (малі латинські літери, цифри, дефіс),
+продуктові знімки `docs/screens/*.webp`. Інший шлях — падіння `pnpm lint`
+одразу після перевірки розміру README. Повідомлення називає виправлення:
+кадри для PR кладуться в гілку `openclaw-assets` або в тіло PR, не в дерево.
+Нова іконка іншого розміру проходить, якщо ім’я в тому ж шаблоні; png у
+`docs/screens/` або в `demo-photos/` — ні.
 
 ## `check-tailwind.mjs` — без arbitrary values
 

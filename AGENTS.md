@@ -199,5 +199,6 @@ Arbitrary variants (`[&.active]`, `[&_input]`) дозволені: це селе
 - Один менеджер пакетів — pnpm (`pnpm-lock.yaml`).
 - **Знімки доказу в git не кладемо.** `pnpm lint` (`tools/check-images.mjs`)
   пускає лише іконки `apps/web/public/icons/`, картку
-  `apps/web/public/og-image.png` і продуктові `docs/screens/*.webp`.
+  `apps/web/public/og-image.png`, фото демо-набору
+  `apps/web/public/demo-photos/*.jpg` і продуктові `docs/screens/*.webp`.
   Кадри для PR — гілка `openclaw-assets` або тіло PR.

@@ -5,6 +5,7 @@ const RASTER = /\.(?:png|jpe?g|gif|webp|bmp|avif)$/i
 const ALLOWED = [
   /^apps\/web\/public\/icons\/(?:apple-touch-icon|icon(?:-maskable)?-\d+)\.png$/,
   /^apps\/web\/public\/og-image\.png$/,
+  /^apps\/web\/public\/demo-photos\/[a-z0-9-]+\.jpg$/,
   /^docs\/screens\/[a-z0-9-]+\.webp$/,
 ]
 
@@ -17,7 +18,7 @@ export function illegalImages(files) {
 }
 
 const FIX =
-  'Продуктові знімки — docs/screens/*.webp, іконки — apps/web/public/icons/, прев’ю посилання — apps/web/public/og-image.png. Кадри для PR — гілка openclaw-assets або тіло PR, не дерево репозиторію.'
+  'Продуктові знімки — docs/screens/*.webp, фото демо-набору — apps/web/public/demo-photos/*.jpg, іконки — apps/web/public/icons/, прев’ю посилання — apps/web/public/og-image.png. Кадри для PR — гілка openclaw-assets або тіло PR, не дерево репозиторію.'
 
 if (isMain(import.meta.url)) {
   const found = illegalImages(repoFiles((file) => RASTER.test(file)))
