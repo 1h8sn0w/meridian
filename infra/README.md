@@ -237,8 +237,8 @@ docker compose -f compose.yaml -f infra/compose.prebuilt.yaml up -d
 
 `<namespace>` — власник образу в реєстрі, тобто обліковий запис із секрету
 `DOCKERHUB_USERNAME`. У репозиторії конкретне ім'я ніде не зашите.
-Накладка бере звідти чотири образи: `meridian` (застосунок), `meridian-db`
-(і для `migrate`), `meridian-powersync`, `meridian-init`.
+Накладка бере звідти п'ять образів: `meridian` (застосунок), `meridian-db`
+(і для `migrate`), `meridian-auth`, `meridian-powersync`, `meridian-init`.
 `WEB_IMAGE` — образ застосунку, якщо він лежить деінде.
 
 Репозиторій при цьому все одно потрібен: конфіги (`caddy/`, `powersync/`,
