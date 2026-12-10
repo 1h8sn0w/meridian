@@ -42,7 +42,7 @@
 
 ## Де спробувати
 
-Хостована версія — **[meridianplan.app](https://meridianplan.app)**: вхід через GitHub або Discord, реєстрації поштою там немає. Або свій сервер однією командою (нижче).
+Хостована версія — **[meridianplan.app](https://meridianplan.app)**: реєстрація через GitHub або Discord, поштою там закрита. Або свій сервер однією командою (нижче).
 
 ## Self-host
 

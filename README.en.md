@@ -44,7 +44,7 @@ Screenshots come from a test account with made-up meals; the UI is shown in Ukra
 
 ## Where to try it
 
-The hosted version is at **[meridianplan.app](https://meridianplan.app)**: sign in with GitHub or Discord; email sign-up is not available there. Or bring up your own server with one command (below).
+The hosted version is at **[meridianplan.app](https://meridianplan.app)**: sign up with GitHub or Discord; email sign-up is closed there. Or bring up your own server with one command (below).
 
 ## Self-host
 

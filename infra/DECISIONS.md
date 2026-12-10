@@ -118,7 +118,7 @@ Dockerfile офіційного образу (`caddyserver/caddy-docker`). Ін�
   може — там немає `images/`. На релізі (MER-109) розклад перемикається на
   `main` і `latest`.
 - `image-scan.yml` раз на тиждень сканує вже опубліковані `staging` і
-  `latest`, JS-залежності гілки (`pnpm audit`) і сторонні образи стека (MER-171):
+  `latest`, JS-залежності гілки запуску (`pnpm audit`) і сторонні образи стека (MER-171):
   job `scan` — п'ять наших опублікованих образів, job `stack-images` бере з
   `docker compose config` образи сервісів без `build` (після MER-200 — лише
   PostgREST), матриця `stack` сканує кожен із реєстру. Шлагбаум лишається

@@ -228,7 +228,7 @@ config` чи історію команд вони не потрапляють �
 
 ```
 IMAGE_NAMESPACE=<namespace>
-IMAGE_TAG=latest
+IMAGE_TAG=staging
 ```
 
 ```bash
