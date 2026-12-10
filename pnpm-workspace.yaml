@@ -1,0 +1,17 @@
+packages:
+  - apps/*
+  - packages/*
+
+allowBuilds:
+  '@journeyapps/wa-sqlite': true
+  esbuild: true
+  lightningcss: true
+  unrs-resolver: true
+
+overrides:
+  better-auth>nanostores: '-'
+  '@better-auth/core>nanostores': '-'
+  cross-spawn@<7.1.0: ^7.1.2
+
+ignoredOptionalDependencies:
+  - '@napi-rs/canvas'

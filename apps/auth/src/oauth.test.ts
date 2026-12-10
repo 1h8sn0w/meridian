@@ -1,0 +1,341 @@
+import assert from 'node:assert/strict'
+import { afterEach, beforeEach, test } from 'node:test'
+import { readAuthEnv } from './auth.ts'
+import type { Auth, SignUpMode } from './auth.ts'
+import {
+  APP_URL,
+  cookiesOf,
+  CREDENTIALS,
+  errorCode,
+  post,
+  request,
+  setup,
+} from './test-setup.ts'
+
+const BOTH = {
+  discord: { clientId: 'discord-id', clientSecret: 'discord-secret' },
+  github: { clientId: 'github-id', clientSecret: 'github-secret' },
+}
+
+interface ProviderUser {
+  id: string
+  email: string | null
+  verified: boolean
+}
+
+const providerUser: Record<'discord' | 'github', ProviderUser> = {
+  discord: { id: '', email: null, verified: false },
+  github: { id: '', email: null, verified: false },
+}
+
+function json(body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    headers: { 'content-type': 'application/json' },
+  })
+}
+
+function fakeProvider(url: string): Response | null {
+  const { discord, github } = providerUser
+  switch (url) {
+    case 'https://discord.com/api/oauth2/token':
+    case 'https://github.com/login/oauth/access_token':
+      return json({ access_token: 'access', token_type: 'Bearer' })
+    case 'https://discord.com/api/users/@me':
+      return json({
+        id: discord.id,
+        username: 'user1',
+        global_name: 'Користувач 1',
+        avatar: null,
+        discriminator: '0',
+        email: discord.email,
+        verified: discord.verified,
+      })
+    case 'https://api.github.com/user':
+      return json({ id: Number(github.id), login: 'user1', email: null })
+    case 'https://api.github.com/user/emails':
+      return json(
+        github.email
+          ? [{ email: github.email, primary: true, verified: github.verified }]
+          : [],
+      )
+    default:
+      return null
+  }
+}
+
+const realFetch = globalThis.fetch
+
+beforeEach(() => {
+  providerUser.discord = {
+    id: '100',
+    email: 'user@example.com',
+    verified: true,
+  }
+  providerUser.github = { id: '200', email: 'user@example.com', verified: true }
+  globalThis.fetch = async (input, init) => {
+    const url = input instanceof Request ? input.url : String(input)
+    return fakeProvider(decodeURIComponent(url)) ?? realFetch(input, init)
+  }
+})
+
+afterEach(() => {
+  globalThis.fetch = realFetch
+})
+
+async function finishAtProvider(
+  auth: Auth,
+  provider: 'discord' | 'github',
+  started: Response,
+  cookie: string,
+): Promise<{ location: string; cookie: string }> {
+  const { url } = (await started.json()) as { url: string }
+  const state = new URL(url).searchParams.get('state')!
+  const callback = await request(
+    auth,
+    `/callback/${provider}?code=code&state=${state}`,
+    { cookie: cookiesOf(started, cookie) },
+  )
+  assert.equal(callback.status, 302)
+  return {
+    location: callback.headers.get('location')!,
+    cookie: cookiesOf(callback, cookiesOf(started, cookie)),
+  }
+}
+
+async function signInWith(auth: Auth, provider: 'discord' | 'github') {
+  const started = await post(auth, '/sign-in/social', {
+    provider,
+    callbackURL: `${APP_URL}/`,
+    errorCallbackURL: `${APP_URL}/`,
+    disableRedirect: true,
+  })
+  return finishAtProvider(auth, provider, started, '')
+}
+
+async function linkWith(
+  auth: Auth,
+  provider: 'discord' | 'github',
+  cookie: string,
+) {
+  const started = await request(auth, '/link-social', {
+    cookie,
+    body: {
+      provider,
+      callbackURL: `${APP_URL}/family`,
+      errorCallbackURL: `${APP_URL}/family`,
+    },
+  })
+  return finishAtProvider(auth, provider, started, cookie)
+}
+
+async function signUpEmail(auth: Auth): Promise<string> {
+  const response = await post(auth, '/sign-up/email', {
+    ...CREDENTIALS,
+    name: '',
+  })
+  assert.equal(response.status, 200)
+  return cookiesOf(response)
+}
+
+async function sessionUserId(auth: Auth, cookie: string) {
+  const response = await request(auth, '/get-session', { cookie })
+  const body = (await response.json()) as { user: { id: string } } | null
+  return body?.user.id ?? null
+}
+
+async function accountsOf(auth: Auth, cookie: string) {
+  const response = await request(auth, '/list-accounts', { cookie })
+  return (await response.json()) as Array<{
+    id: string
+    providerId: string
+    accountId: string
+  }>
+}
+
+function oauthSetup(mode: SignUpMode = 'open') {
+  return setup({ mode, socialProviders: BOTH })
+}
+
+test('GET /auth/providers повертає лише провайдери, для яких задано і client id, і secret', async () => {
+  const env = readAuthEnv({
+    APP_URL,
+    DATABASE_URL: 'postgresql://meridian_auth@db/postgres',
+    BETTER_AUTH_SECRET: 's',
+    GOOGLE_CLIENT_ID: 'google-id',
+    GOOGLE_CLIENT_SECRET: 'google-secret',
+    DISCORD_CLIENT_ID: 'discord-id',
+    DISCORD_CLIENT_SECRET: 'discord-secret',
+    GITHUB_CLIENT_ID: '',
+    GITHUB_CLIENT_SECRET: '',
+  })
+  assert.deepEqual(env.socialProviders, {
+    google: { clientId: 'google-id', clientSecret: 'google-secret' },
+    discord: { clientId: 'discord-id', clientSecret: 'discord-secret' },
+  })
+  const { auth } = setup({ socialProviders: env.socialProviders })
+  const response = await request(auth, '/providers')
+  assert.equal(response.status, 200)
+  assert.deepEqual(await response.json(), ['google', 'discord'])
+
+  const none = await request(setup().auth, '/providers')
+  assert.deepEqual(await none.json(), [])
+})
+
+test('readAuthEnv: провайдер лише з однією змінною з пари зупиняє старт і називає відсутню', () => {
+  assert.throws(
+    () =>
+      readAuthEnv({
+        APP_URL,
+        DATABASE_URL: 'postgresql://meridian_auth@db/postgres',
+        BETTER_AUTH_SECRET: 's',
+        GITHUB_CLIENT_ID: 'github-id',
+        DISCORD_CLIENT_SECRET: 'discord-secret',
+      }),
+    /не задано змінні середовища: DISCORD_CLIENT_ID, GITHUB_CLIENT_SECRET$/,
+  )
+})
+
+test('callback провайдера — APP_URL/auth/callback/<провайдер>', async () => {
+  const { auth } = oauthSetup()
+  const response = await post(auth, '/sign-in/social', {
+    provider: 'github',
+    callbackURL: `${APP_URL}/`,
+    disableRedirect: true,
+  })
+  const { url } = (await response.json()) as { url: string }
+  assert.equal(
+    new URL(url).searchParams.get('redirect_uri'),
+    `${APP_URL}/auth/callback/github`,
+  )
+})
+
+test('новий користувач через Discord отримує акаунт із поштою Discord і одразу входить у застосунок', async () => {
+  const { auth, db } = oauthSetup('oauth-only')
+  providerUser.discord.email = 'new@example.com'
+  const { location, cookie } = await signInWith(auth, 'discord')
+
+  assert.equal(location, `${APP_URL}/`)
+  assert.equal(db.user.length, 1)
+  assert.equal(db.user[0]!.email, 'new@example.com')
+  assert.equal(db.user[0]!.emailVerified, true)
+  assert.equal(await sessionUserId(auth, cookie), db.user[0]!.id)
+  const accounts = await accountsOf(auth, cookie)
+  assert.deepEqual(
+    accounts.map(({ providerId, accountId }) => ({ providerId, accountId })),
+    [{ providerId: 'discord', accountId: '100' }],
+  )
+})
+
+test('Discord без пошти — відмова email_not_found, користувача не створено', async () => {
+  const { auth, db } = oauthSetup()
+  providerUser.discord.email = null
+  const { location } = await signInWith(auth, 'discord')
+  assert.equal(location, `${APP_URL}/?error=email_not_found`)
+  assert.equal(db.user.length, 0)
+})
+
+test('Discord з непідтвердженою поштою — відмова email_not_verified, користувача не створено', async () => {
+  const { auth, db } = oauthSetup()
+  providerUser.discord.verified = false
+  const { location } = await signInWith(auth, 'discord')
+  assert.equal(
+    new URL(location).searchParams.get('error'),
+    'email_not_verified',
+  )
+  assert.equal(db.user.length, 0)
+  assert.equal(db.account.length, 0)
+})
+
+test('DISABLE_SIGNUP: новий користувач через провайдера отримує SIGN_UP_DISABLED', async () => {
+  const { auth, db } = oauthSetup('closed')
+  const { location } = await signInWith(auth, 'github')
+  assert.equal(new URL(location).searchParams.get('error'), 'SIGN_UP_DISABLED')
+  assert.equal(db.user.length, 0)
+})
+
+test('та сама пошта через неприв’язаного провайдера — account_not_linked, без другого акаунта й без тихої прив’язки', async () => {
+  const { auth, db } = oauthSetup()
+  await signUpEmail(auth)
+  const { location } = await signInWith(auth, 'github')
+  assert.equal(location, `${APP_URL}/?error=account_not_linked`)
+  assert.equal(db.user.length, 1)
+  assert.deepEqual(
+    db.account.map((account) => account.providerId),
+    ['credential'],
+  )
+})
+
+test('та сама підтверджена пошта через другого провайдера — account_not_linked: акаунт із Discord не прив’язує GitHub сам', async () => {
+  const { auth, db } = oauthSetup()
+  await signInWith(auth, 'discord')
+  const { location } = await signInWith(auth, 'github')
+  assert.equal(location, `${APP_URL}/?error=account_not_linked`)
+  assert.deepEqual(
+    db.account.map((account) => account.providerId),
+    ['discord'],
+  )
+})
+
+test('прив’язка GitHub з іншою поштою до email-акаунта: list-accounts показує github, і вхід через GitHub відкриває той самий акаунт', async () => {
+  const { auth } = oauthSetup()
+  const cookie = await signUpEmail(auth)
+  const userId = await sessionUserId(auth, cookie)
+  providerUser.github.email = 'other@example.com'
+
+  const linked = await linkWith(auth, 'github', cookie)
+  assert.equal(linked.location, `${APP_URL}/family`)
+  assert.deepEqual(
+    (await accountsOf(auth, cookie)).map((account) => account.providerId),
+    ['credential', 'github'],
+  )
+
+  const { location, cookie: githubCookie } = await signInWith(auth, 'github')
+  assert.equal(location, `${APP_URL}/`)
+  assert.equal(await sessionUserId(auth, githubCookie), userId)
+})
+
+test('акаунт провайдера, прив’язаний до іншого користувача, не переприв’язується', async () => {
+  const { auth } = oauthSetup()
+  providerUser.github.email = 'other@example.com'
+  await signInWith(auth, 'github')
+  const cookie = await signUpEmail(auth)
+  const { location } = await linkWith(auth, 'github', cookie)
+  assert.equal(
+    location,
+    `${APP_URL}/family?error=account_already_linked_to_different_user`,
+  )
+})
+
+test('відв’язка працює, а останній спосіб входу відв’язати не можна', async () => {
+  const { auth } = oauthSetup()
+  const cookie = await signUpEmail(auth)
+  await linkWith(auth, 'github', cookie)
+  const github = (await accountsOf(auth, cookie)).find(
+    (account) => account.providerId === 'github',
+  )!
+
+  const unlinked = await request(auth, '/unlink-account', {
+    cookie,
+    body: { accountId: github.id },
+  })
+  assert.equal(unlinked.status, 200)
+  const [credential] = await accountsOf(auth, cookie)
+  assert.equal(credential!.providerId, 'credential')
+
+  const last = await request(auth, '/unlink-account', {
+    cookie,
+    body: { accountId: credential!.id },
+  })
+  assert.equal(last.status, 400)
+  assert.equal(await errorCode(last), 'FAILED_TO_UNLINK_LAST_ACCOUNT')
+})
+
+test('повернення без state веде в застосунок з ?error=, а не на сторінку помилки Better Auth', async () => {
+  const { auth } = oauthSetup()
+  const response = await request(auth, '/callback/github?code=code')
+  assert.equal(response.status, 302)
+  assert.equal(
+    response.headers.get('location'),
+    `${APP_URL}/?error=state_not_found`,
+  )
+})

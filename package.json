@@ -1,16 +1,26 @@
 {
   "name": "meridian",
   "private": true,
+  "packageManager": "pnpm@11.17.0",
   "engines": {
-    "node": ">=20"
+    "node": ">=22",
+    "pnpm": ">=11"
   },
   "scripts": {
-    "test": "node --test tests/*.test.mjs",
-    "build:css": "tailwindcss -i ./tailwind.input.css -o ./tailwind.css --minify",
-    "watch:css": "tailwindcss -i ./tailwind.input.css -o ./tailwind.css --minify --watch"
+    "dev": "pnpm --filter @meridian/web dev",
+    "build": "pnpm --recursive build",
+    "lint": "node tools/check-comments.mjs && node tools/check-readme-size.mjs && node tools/check-images.mjs && node tools/check-tailwind.mjs && pnpm --recursive lint",
+    "typecheck": "pnpm --recursive typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:migrate": "pnpm --filter @meridian/db migrate",
+    "starter:check": "node packages/core/src/check-starter-set.ts",
+    "test": "node --test \"tools/*.test.mjs\" \"infra/init/*.test.mjs\" && pnpm --recursive --if-present test"
   },
   "devDependencies": {
-    "@tailwindcss/cli": "4.3.3",
-    "tailwindcss": "4.3.3"
+    "@tanstack/eslint-config": "^0.5.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.8.1",
+    "typescript": "^6.0.2"
   }
 }

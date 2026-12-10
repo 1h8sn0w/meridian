@@ -1,0 +1,22 @@
+{
+  "name": "@meridian/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc && tsc -p tsconfig.domain.json",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "lint": "eslint"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "eslint": "^10.16.0",
+    "typescript": "^6.0.2"
+  },
+  "dependencies": {
+    "uuid": "^14.0.1"
+  }
+}

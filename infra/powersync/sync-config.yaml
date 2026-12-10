@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://unpkg.com/@powersync/service-sync-rules@latest/schema/sync_rules.json
+
+config:
+  edition: 3
+
+streams:
+  family_data:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM profile
+        WHERE family_id = auth.parameter('family_id') AND deleted_at IS NULL
+      - SELECT * FROM meal
+        WHERE family_id = auth.parameter('family_id') AND deleted_at IS NULL
+      - SELECT * FROM recipe
+        WHERE family_id = auth.parameter('family_id') AND deleted_at IS NULL
+      - SELECT * FROM meal_pref
+        WHERE family_id = auth.parameter('family_id') AND deleted_at IS NULL
+      - SELECT * FROM week_plan
+        WHERE family_id = auth.parameter('family_id') AND deleted_at IS NULL
+      - SELECT * FROM plan_slot
+        WHERE family_id = auth.parameter('family_id') AND deleted_at IS NULL
+      - SELECT * FROM shopping_check
+        WHERE family_id = auth.parameter('family_id') AND deleted_at IS NULL
+      - SELECT * FROM family_settings
+        WHERE family_id = auth.parameter('family_id') AND deleted_at IS NULL
+      - SELECT * FROM shopping_extra
+        WHERE family_id = auth.parameter('family_id') AND deleted_at IS NULL

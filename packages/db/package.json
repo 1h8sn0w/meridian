@@ -1,0 +1,9 @@
+{
+  "name": "@meridian/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "migrate": "sh migrate.sh"
+  }
+}

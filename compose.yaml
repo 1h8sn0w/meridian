@@ -1,0 +1,217 @@
+name: meridian
+
+services:
+  init:
+    build:
+      context: infra/images
+      dockerfile: init.Dockerfile
+    command: ['node', '/init/generate-secrets.mjs']
+    volumes:
+      - ./infra/init:/init:ro
+      - secrets:/secrets
+    restart: 'no'
+
+  db:
+    build: &db-build
+      context: infra/images
+      dockerfile: db.Dockerfile
+    restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -a; . /secrets/app.env; set +a
+        exec docker-entrypoint.sh "$$@"
+      - sh
+    command:
+      - postgres
+      - -c
+      - wal_level=logical
+      - -c
+      - max_wal_senders=10
+      - -c
+      - max_replication_slots=10
+    environment:
+      POSTGRES_DB: postgres
+    volumes:
+      - secrets:/secrets:ro
+      - ./infra/db/roles.sql:/docker-entrypoint-initdb.d/99-roles.sql:ro
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'postgres', '-h', 'localhost']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  migrate:
+    build: *db-build
+    restart: 'no'
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -a; . /secrets/app.env; set +a
+        export DATABASE_URL="postgresql://postgres:$$POSTGRES_PASSWORD@db:5432/postgres"
+        exec sh /db/migrate.sh
+    environment:
+      STARTER_SET_PATH: /starter/starter-set.json
+    volumes:
+      - secrets:/secrets:ro
+      - ./packages/db:/db:ro
+      - type: bind
+        source: ${STARTER_SET_FILE:-./infra/demo-set.json}
+        target: /starter/starter-set.json
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+
+  auth:
+    build:
+      context: .
+      dockerfile: infra/images/auth.Dockerfile
+    restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -a; . /secrets/app.env; set +a
+        export DATABASE_URL="postgresql://meridian_auth:$$POSTGRES_PASSWORD@db:5432/postgres"
+        exec "$$@"
+      - sh
+    command:
+      - node
+      - src/server.ts
+    environment:
+      APP_URL: ${APP_URL:-http://localhost}
+      DISABLE_SIGNUP: ${DISABLE_SIGNUP:-false}
+      DISABLE_EMAIL_SIGNUP: ${DISABLE_EMAIL_SIGNUP:-false}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:3000/auth/ok').then(r => r.ok ? process.exit(0) : process.exit(1)).catch(() => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 2s
+      retries: 20
+    volumes:
+      - secrets:/secrets:ro
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      migrate:
+        condition: service_completed_successfully
+
+  rest:
+    image: postgrest/postgrest:v14.18
+    restart: unless-stopped
+    command: ['/bin/postgrest', '/secrets/postgrest.conf']
+    volumes:
+      - secrets:/secrets:ro
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      migrate:
+        condition: service_completed_successfully
+      auth:
+        condition: service_healthy
+
+  powersync:
+    build:
+      context: infra/images
+      dockerfile: powersync.Dockerfile
+    restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -a; . /secrets/app.env; set +a
+        export PS_DATABASE_URI="postgresql://postgres:$$POSTGRES_PASSWORD@db:5432/postgres"
+        export PS_STORAGE_URI="$$PS_DATABASE_URI"
+        exec node service/lib/entry.js "$$@"
+      - sh
+    command: ['start', '-r', 'unified']
+    volumes:
+      - ./infra/powersync:/config:ro
+      - secrets:/secrets:ro
+    environment:
+      POWERSYNC_CONFIG_PATH: /config/service.yaml
+      NODE_OPTIONS: --max-old-space-size=1000
+      PS_PORT: 8080
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:8080/probes/liveness').then(r => r.ok ? process.exit(0) : process.exit(1)).catch(() => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 2s
+      retries: 20
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      migrate:
+        condition: service_completed_successfully
+      auth:
+        condition: service_healthy
+
+  caddy:
+    build:
+      context: .
+      dockerfile: infra/web.Dockerfile
+    restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        export APP_HOST="$$(printf %s "$$APP_URL" | sed -E 's#^[a-z]+://##; s#[:/].*$$##')"
+        export SITE_ADDRESS="$${SITE_ADDRESS:-$$APP_URL}"
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    ports:
+      - '${HTTP_PORT:-80}:${HTTP_PORT:-80}'
+      - '${HTTPS_PORT:-443}:${HTTPS_PORT:-443}'
+      - '${HTTPS_PORT:-443}:${HTTPS_PORT:-443}/udp'
+    volumes:
+      - ./infra/caddy:/etc/caddy:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    environment:
+      APP_URL: ${APP_URL:-http://localhost}
+      SITE_ADDRESS: ${SITE_ADDRESS:-}
+      HTTP_PORT: ${HTTP_PORT:-80}
+      HTTPS_PORT: ${HTTPS_PORT:-443}
+      PUBLIC_RELEASE_AT: ${RELEASE_AT:-}
+      SEARCH_INDEXING: ${SEARCH_INDEXING:-false}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      CLIENT_IP_HEADER: ${CLIENT_IP_HEADER:-X-Forwarded-For}
+    depends_on:
+      auth:
+        condition: service_healthy
+      rest:
+        condition: service_started
+      powersync:
+        condition: service_started
+
+volumes:
+  secrets:
+  db-data:
+  caddy-data:
+  caddy-config:

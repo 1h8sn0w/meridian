@@ -1,22 +1,24 @@
-# Agent / editor
 .claude/
 .vscode/
 .idea/
 
-# OS
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# Logs / temp
 *.log
 *.tmp
 tmp/
 node_modules/
 
-# Env
+dist/
+.tanstack/
+
 .env
 .env.local
 
-# Локальний аналіз/рев'ю — не для репо
+
+starter-set*.json
+!/infra/starter-set.example.json
+
 docs/POC_REVIEW.md

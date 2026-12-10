@@ -2,7 +2,7 @@ name: Image Scan
 
 on:
   schedule:
-    - cron: '0 6 * * 1'
+    - cron: '17 6 * * 1'
   workflow_dispatch:
 
 jobs:
@@ -12,14 +12,69 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tag: [staging]
+        image:
+          - meridian
+          - meridian-db
+          - meridian-powersync
+          - meridian-init
+          - meridian-auth
+        tag: [staging, latest]
     steps:
       - uses: docker/scout-action@v1
         with:
           command: cves
-          image: ${{ secrets.DOCKERHUB_USERNAME }}/meridian:${{ matrix.tag }}
+          image: ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.image }}:${{ matrix.tag }}
           only-severities: critical,high
           exit-code: true
+          summary: true
+          dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - uses: docker/scout-action@v1
+        with:
+          command: cves
+          image: ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.image }}:${{ matrix.tag }}
+          only-severities: medium
+          summary: true
+          dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  stack-images:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      images: ${{ steps.list.outputs.images }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: list
+        run: echo "images=$(docker compose -f compose.yaml config --format json | jq -c '[.services[] | select(.build == null) | .image] | unique')" >> "$GITHUB_OUTPUT"
+
+  stack:
+    needs: stack-images
+    runs-on: ubuntu-latest
+    permissions: {}
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(needs.stack-images.outputs.images) }}
+    steps:
+      - uses: docker/scout-action@v1
+        with:
+          command: cves
+          image: registry://${{ matrix.image }}
+          only-severities: critical,high
+          exit-code: true
+          summary: true
+          dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - uses: docker/scout-action@v1
+        with:
+          command: cves
+          image: registry://${{ matrix.image }}
+          only-severities: medium
           summary: true
           dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
           dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
@@ -30,8 +85,6 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: staging
 
       - uses: pnpm/action-setup@v6
 

@@ -1,0 +1,367 @@
+import { useState } from 'react'
+import { useNavigate, useSearch } from '@tanstack/react-router'
+import { usePowerSync } from '@powersync/react'
+import { MEAL_TYPES, formatPortionCalories } from '@meridian/core'
+import type { Meal } from '@meridian/core'
+import { prefOf, useMeals, useTastePrefs } from '../lib/data/queries'
+import { clearMeals, setMealPref } from '../lib/data/mutations'
+import { useMessages } from '../lib/i18n/use-messages'
+import { mealMatches } from '../lib/meals-search'
+import type { MealsFilter, MealsSearch } from '../lib/meals-search'
+import { AppShell } from './AppShell'
+import { MealMarks } from './MealDetails'
+import { MealForm } from './MealForm'
+import { MealSearch, SearchFound, notFoundText } from './MealSearch'
+import { PdfImportPanel } from './PdfImportPanel'
+import { RecipeLink } from './RecipeLink'
+import { StarterOffer } from './StarterSet'
+import {
+  FilePdf,
+  Heart,
+  PencilSimple,
+  Plus,
+  Prohibit,
+  Trash,
+} from '@phosphor-icons/react'
+import type { Icon } from '@phosphor-icons/react'
+import {
+  Button,
+  Chip,
+  Empty,
+  Hint,
+  IconButton,
+  InfoText,
+  Panel,
+  Problems,
+  Warn,
+} from './ui'
+
+export function MealsScreen({ familyId }: { familyId: string }) {
+  const db = usePowerSync()
+  const messages = useMessages()
+  const t = messages.meals
+  const mealsRead = useMeals()
+  const prefsRead = useTastePrefs()
+  const search = useSearch({ from: '/meals' })
+  const filter = search.filter ?? 'all'
+  const gerdOnly = search.gerd ?? false
+  const navigate = useNavigate({ from: '/meals' })
+  const setSearch = (next: MealsSearch) =>
+    void navigate({
+      search: (prev) => ({ ...prev, ...next }),
+      replace: true,
+      resetScroll: false,
+      viewTransition: false,
+    })
+  const [query, setQuery] = useState(search.q ?? '')
+  const [editing, setEditing] = useState<{ meal: Meal | null } | null>(null)
+  const [importing, setImporting] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
+  const [cleared, setCleared] = useState<string | null>(null)
+
+  const meals = mealsRead.data
+  const prefs = prefsRead.data
+
+  const gerdCount = meals.filter((meal) => meal.gerd).length
+
+  const searching = query.trim() !== ''
+
+  const shown = meals.filter((meal) => {
+    if (gerdOnly && !meal.gerd) return false
+    if (searching && !mealMatches(meal, query)) return false
+    if (filter === 'all') return true
+    if (filter === 'favorite') return prefs.favorites.has(meal.id)
+    if (filter === 'disliked') return prefs.disliked.has(meal.id)
+    return meal.type === filter
+  })
+
+  const changeQuery = (next: string) => {
+    setQuery(next)
+    setSearch({ q: next.trim() ? next : undefined })
+  }
+
+  const toggle = async (meal: Meal, value: 'favorite' | 'disliked') => {
+    setFailure(null)
+    try {
+      const current = prefOf(prefs, meal.id)
+      await setMealPref(db, familyId, meal.id, current === value ? null : value)
+    } catch (cause) {
+      setFailure(cause instanceof Error ? cause.message : String(cause))
+    }
+  }
+
+  const clearAll = async () => {
+    if (!window.confirm(t.clearConfirm)) {
+      return
+    }
+    setFailure(null)
+    try {
+      const { removed, kept } = await clearMeals(db)
+      setCleared(t.cleared(removed, kept))
+    } catch (cause) {
+      setFailure(cause instanceof Error ? cause.message : String(cause))
+    }
+  }
+
+  const subtitle = meals.length ? t.inPool(meals.length) : t.emptyPool
+  const title = messages.titles.meals
+
+  if (editing) {
+    return (
+      <AppShell title={title} subtitle={subtitle}>
+        <MealForm
+          meal={editing.meal}
+          familyId={familyId}
+          onDone={() => setEditing(null)}
+        />
+      </AppShell>
+    )
+  }
+
+  if (importing) {
+    return (
+      <AppShell title={title} subtitle={subtitle}>
+        <PdfImportPanel
+          familyId={familyId}
+          onDone={() => setImporting(false)}
+        />
+      </AppShell>
+    )
+  }
+
+  const chips: Array<{
+    id: MealsFilter
+    label: string
+    count: number
+    icon?: Icon
+  }> = [
+    { id: 'all', label: t.all, count: meals.length },
+    ...MEAL_TYPES.map((type) => ({
+      id: type,
+      label: messages.common.mealType[type],
+      count: meals.filter((meal) => meal.type === type).length,
+    })),
+    ...(prefs.favorites.size || filter === 'favorite'
+      ? [
+          {
+            id: 'favorite' as MealsFilter,
+            label: t.favorites,
+            icon: Heart,
+            count: prefs.favorites.size,
+          },
+        ]
+      : []),
+    ...(prefs.disliked.size || filter === 'disliked'
+      ? [
+          {
+            id: 'disliked' as MealsFilter,
+            label: t.disliked,
+            icon: Prohibit,
+            count: prefs.disliked.size,
+          },
+        ]
+      : []),
+  ]
+
+  return (
+    <AppShell title={title} subtitle={subtitle}>
+      <Problems of={[mealsRead.problems, prefsRead.problems]} />
+
+      <Panel>
+        {meals.length ? (
+          <MealSearch value={query} onChange={changeQuery} />
+        ) : null}
+
+        <div className="mb-3 flex flex-wrap gap-1.5">
+          {chips.map((chip) => (
+            <Chip
+              key={chip.id}
+              active={filter === chip.id}
+              onClick={() =>
+                setSearch({ filter: chip.id === 'all' ? undefined : chip.id })
+              }
+            >
+              {chip.icon ? (
+                <chip.icon aria-hidden size={14} weight="fill" />
+              ) : null}
+              {chip.label}
+              {chip.count ? (
+                <span className="font-mono tabular-nums opacity-70">
+                  {chip.count}
+                </span>
+              ) : null}
+            </Chip>
+          ))}
+          {gerdCount || gerdOnly ? (
+            <Chip
+              active={gerdOnly}
+              onClick={() => setSearch({ gerd: gerdOnly ? undefined : true })}
+            >
+              {t.gerdOnly}
+              <span className="font-mono tabular-nums opacity-70">
+                {gerdCount}
+              </span>
+            </Chip>
+          ) : null}
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <Button
+            block
+            variant="primary"
+            onClick={() => setEditing({ meal: null })}
+          >
+            <Plus aria-hidden size={18} weight="bold" />
+            {t.add}
+          </Button>
+
+          <Button block onClick={() => setImporting(true)}>
+            <FilePdf aria-hidden size={18} />
+            {t.importPdf}
+          </Button>
+        </div>
+
+        {failure ? <Warn>{failure}</Warn> : null}
+        {cleared ? <InfoText>{cleared}</InfoText> : null}
+
+        <div className="mt-4">
+          <div role="status">
+            {shown.length ? (
+              searching ? (
+                <SearchFound count={shown.length} />
+              ) : null
+            ) : (
+              <Empty>
+                {searching && meals.length
+                  ? notFoundText(query) +
+                    (filter !== 'all' || gerdOnly ? t.amongChosen : '.')
+                  : gerdOnly && meals.length
+                    ? t.noGerd
+                    : filter === 'all'
+                      ? t.none
+                      : filter === 'favorite'
+                        ? t.noFavorites
+                        : filter === 'disliked'
+                          ? t.noDisliked
+                          : t.noType}
+              </Empty>
+            )}
+          </div>
+
+          {shown.map((meal) => {
+            const taste = prefOf(prefs, meal.id)
+            const calories = formatPortionCalories(
+              meal,
+              messages.common.kcalUnit,
+            )
+            return (
+              <div
+                key={meal.id}
+                className="flex items-center justify-between gap-2 border-b border-line py-3 last:border-b-0 last:pb-0"
+              >
+                <RecipeLink
+                  mealId={meal.id}
+                  className="group min-w-0 flex-auto text-content no-underline"
+                >
+                  <div className="text-sm font-medium leading-snug transition-colors group-hover:text-accent">
+                    {meal.name} <MealMarks meal={meal} />
+                  </div>
+                  <div className="mt-0.5 text-xs text-muted">
+                    {calories ? (
+                      <span className="font-mono font-medium tabular-nums text-accent">
+                        {calories}
+                      </span>
+                    ) : null}
+                    {calories ? ' · ' : ''}
+                    {messages.common.mealType[meal.type]}
+                    {meal.source ? ' · ' + meal.source : ''}
+                  </div>
+                </RecipeLink>
+
+                <TasteButton
+                  icon={Heart}
+                  title={messages.taste.favorite}
+                  on={taste === 'favorite'}
+                  tone="accent"
+                  onClick={() => void toggle(meal, 'favorite')}
+                />
+                <TasteButton
+                  icon={Prohibit}
+                  title={messages.taste.disliked}
+                  on={taste === 'disliked'}
+                  tone="warn"
+                  onClick={() => void toggle(meal, 'disliked')}
+                />
+
+                <IconButton
+                  label={t.edit(meal.name)}
+                  onClick={() => setEditing({ meal })}
+                >
+                  <PencilSimple size={16} />
+                </IconButton>
+              </div>
+            )
+          })}
+        </div>
+
+        {mealsRead.isLoading ? null : (
+          <StarterOffer familyId={familyId} meals={meals} />
+        )}
+
+        {meals.length ? (
+          <div className="mt-4 flex justify-end">
+            <button
+              type="button"
+              onClick={() => void clearAll()}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-warning bg-transparent px-5 py-3 text-sm font-medium text-warning motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-spring motion-safe:active:scale-97"
+            >
+              <Trash aria-hidden size={16} />
+              {t.clearAll}
+            </button>
+          </div>
+        ) : null}
+      </Panel>
+
+      <Panel>
+        <Hint>{t.tasteHint}</Hint>
+      </Panel>
+    </AppShell>
+  )
+}
+
+function TasteButton({
+  icon: Glyph,
+  title,
+  on,
+  tone,
+  onClick,
+}: {
+  icon: Icon
+  title: string
+  on: boolean
+  tone: 'accent' | 'warn'
+  onClick: () => void
+}) {
+  const look = on
+    ? tone === 'accent'
+      ? 'border-transparent bg-accent-soft text-accent'
+      : 'border-transparent bg-warning-soft text-warning'
+    : 'border-line bg-app text-subtle hover:text-muted'
+  return (
+    <button
+      type="button"
+      title={title}
+      aria-pressed={on}
+      aria-label={title}
+      onClick={onClick}
+      className={`inline-flex h-9 w-9 flex-none cursor-pointer items-center justify-center rounded-full border p-0 transition-colors duration-300 motion-safe:transition motion-safe:ease-spring motion-safe:active:scale-90 ${look}`}
+    >
+      <Glyph
+        aria-hidden
+        size={16}
+        weight={on ? 'fill' : 'regular'}
+        className={on ? 'motion-safe:animate-pop' : ''}
+      />
+    </button>
+  )
+}
