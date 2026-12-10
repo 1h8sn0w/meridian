@@ -8,8 +8,7 @@ on:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    permissions: {}
     strategy:
       fail-fast: false
       matrix:
@@ -21,8 +20,6 @@ jobs:
           - meridian-auth
         tag: [staging, latest]
     steps:
-      - uses: actions/checkout@v7
-
       - uses: docker/scout-action@v1
         with:
           command: cves

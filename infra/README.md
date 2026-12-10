@@ -228,7 +228,7 @@ config` чи історію команд вони не потрапляють �
 
 ```
 IMAGE_NAMESPACE=<namespace>
-IMAGE_TAG=staging
+IMAGE_TAG=latest
 ```
 
 ```bash
@@ -250,7 +250,7 @@ docker compose -f compose.yaml -f infra/compose.prebuilt.yaml up -d
 | Тег | Звідки береться |
 |-----|-----------------|
 | `latest` | пуш у гілку за замовчуванням (`main`) і git-тег `vX.Y.Z` |
-| `staging` | пуш у `staging` — поки V2 живе саме там, це найсвіжіший образ; щопонеділка перезбирається зі свіжими пакетами Alpine |
+| `staging` | пуш у `staging`, гілку розробки; щопонеділка перезбирається зі свіжими пакетами Alpine |
 | `sha-<короткий-sha>` | кожен пуш — щоб відкотитись на конкретний коміт |
 | `X.Y.Z` | git-тег `vX.Y.Z` |
 
