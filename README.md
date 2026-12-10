@@ -4,7 +4,7 @@
 
 **Планувальник харчування для сім'ї, що сам збирає тиждень із планів дієтолога.**
 
-[![CI](https://github.com/1h8sn0w/meridian/actions/workflows/ci.yml/badge.svg?branch=staging)](https://github.com/1h8sn0w/meridian/actions/workflows/ci.yml)
+[![CI](https://github.com/1h8sn0w/meridian/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/1h8sn0w/meridian/actions/workflows/ci.yml)
 ![PWA](https://img.shields.io/badge/PWA-local--first-4f9dff)
 ![мови](https://img.shields.io/badge/мови-uk%20·%20en%20·%20pl%20·%20de-f5a524)
 ![ліцензія](https://img.shields.io/badge/ліцензія-MIT-46c98b)
@@ -42,7 +42,7 @@
 
 ## Де спробувати
 
-Зараз Meridian — self-host: свій сервер піднімається однією командою (нижче). Хостована версія буде згодом; вона житиме на **meridianplan.app**.
+Хостована версія — **[meridianplan.app](https://meridianplan.app)**: реєстрація через GitHub або Discord, поштою там закрита. Або свій сервер однією командою (нижче).
 
 ## Self-host
 
@@ -61,7 +61,7 @@ cd meridian
 docker compose up -d
 ```
 
-Перший запуск триває кілька хвилин: збирається образ застосунку. Секрети (пароль Postgres і `BETTER_AUTH_SECRET`) стек генерує сам і тримає у власному томі, схему бази накочує сам. `docker compose ps -a`: `init` і `migrate` у стані `Exited (0)` — так і має бути.
+Перший запуск триває кілька хвилин: збираються образи стека. Секрети (пароль Postgres і `BETTER_AUTH_SECRET`) стек генерує сам і тримає у власному томі, схему бази накочує сам. `docker compose ps -a`: `init` і `migrate` у стані `Exited (0)` — так і має бути.
 
 Далі відкрити <http://localhost>, зареєструватися, створити сім'ю й профіль, додати страви (вручну, з PDF або стартовим набором) і на екрані «Тиждень» натиснути «Згенерувати тиждень».
 
@@ -159,7 +159,7 @@ GITHUB_CLIENT_SECRET=<Client secret>
 
 ## Як це влаштовано
 
-Інтерфейс читає й пише SQLite на пристрої, тож жодна дія не чекає на мережу. PowerSync фоном синхронізує її з Postgres, а записи йдуть через PostgREST (last-write-wins на рівні рядка). Сервер — Postgres 17, PostgREST, PowerSync і сервіс входу на Better Auth за Caddy в одному `compose.yaml`; окремого сервера застосунку немає. Фронтенд — статичний SPA на Vite і TanStack Router. Генератор тижня — чистий TypeScript у [`packages/core`](packages/core): задача з обмеженнями, розв'язана жадібно з випадковістю й обмеженим бектрекінгом, без ML.
+Інтерфейс читає й пише SQLite на пристрої, тож жодна дія не чекає на мережу. PowerSync фоном синхронізує її з Postgres, а записи йдуть через PostgREST (last-write-wins на рівні рядка). Сервер — Postgres 17, PostgREST, PowerSync і сервіс входу на Better Auth за Caddy в одному `compose.yaml`; окремого сервера застосунку немає. Фронтенд — статичний SPA на Vite і TanStack Router. Генератор тижня — чистий TypeScript у [`packages/core`](packages/core): задача з обмеженнями, розв'язана пошуком із випадковістю й обмеженим бектрекінгом, без ML.
 
 ## Розробка
 
@@ -173,7 +173,7 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm format:check && pnpm build
 
 ## Документація
 
-Кожна тека пояснює свої рішення у власному `README.md`: [`infra`](infra/README.md) — self-host і секрети ([`DECISIONS.md`](infra/DECISIONS.md) — рішення стека), [`packages/core`](packages/core/README.md) — генератор і формат стартового набору, [`packages/db`](packages/db/README.md) — таблиці й RLS, [`apps/web`](apps/web/README.md) — застосунок і PWA, [`tools`](tools/README.md) — перевірки репозиторію (коментарі, розмір README). Терміни — у [`GLOSSARY.md`](GLOSSARY.md), карта для AI-агентів — у [`AGENTS.md`](AGENTS.md). Задачі й архітектурні рішення живуть у Linear.
+Кожна тека пояснює свої рішення у власному `README.md`: [`infra`](infra/README.md) — self-host і секрети ([`DECISIONS.md`](infra/DECISIONS.md) — рішення стека), [`packages/core`](packages/core/README.md) — генератор і формат стартового набору, [`packages/db`](packages/db/README.md) — таблиці й RLS, [`apps/web`](apps/web/README.md) — застосунок і PWA, [`tools`](tools/README.md) — перевірки репозиторію (коментарі, розмір README, зображення, Tailwind). Терміни — у [`GLOSSARY.md`](GLOSSARY.md), карта для AI-агентів — у [`AGENTS.md`](AGENTS.md). Задачі й архітектурні рішення живуть у Linear.
 
 ## Ліцензія
 

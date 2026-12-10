@@ -8,8 +8,7 @@ on:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    permissions: {}
     strategy:
       fail-fast: false
       matrix:
@@ -19,12 +18,8 @@ jobs:
           - meridian-powersync
           - meridian-init
           - meridian-auth
-        tag: [staging]
+        tag: [staging, latest]
     steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: staging
-
       - uses: docker/scout-action@v1
         with:
           command: cves
@@ -52,8 +47,6 @@ jobs:
       images: ${{ steps.list.outputs.images }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: staging
 
       - id: list
         run: echo "images=$(docker compose -f compose.yaml config --format json | jq -c '[.services[] | select(.build == null) | .image] | unique')" >> "$GITHUB_OUTPUT"
@@ -92,8 +85,6 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: staging
 
       - uses: pnpm/action-setup@v6
 

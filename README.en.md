@@ -4,7 +4,7 @@
 
 **A family meal planner that assembles your week from your dietitian's plans.**
 
-[![CI](https://github.com/1h8sn0w/meridian/actions/workflows/ci.yml/badge.svg?branch=staging)](https://github.com/1h8sn0w/meridian/actions/workflows/ci.yml)
+[![CI](https://github.com/1h8sn0w/meridian/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/1h8sn0w/meridian/actions/workflows/ci.yml)
 ![PWA](https://img.shields.io/badge/PWA-local--first-4f9dff)
 ![languages](https://img.shields.io/badge/languages-uk%20·%20en%20·%20pl%20·%20de-f5a524)
 ![license](https://img.shields.io/badge/license-MIT-46c98b)
@@ -44,7 +44,7 @@ Screenshots come from a test account with made-up meals; the UI is shown in Ukra
 
 ## Where to try it
 
-For now Meridian is self-hosted: your own server comes up with one command (below). A hosted version will follow; it will live at **meridianplan.app**.
+The hosted version is at **[meridianplan.app](https://meridianplan.app)**: sign up with GitHub or Discord; email sign-up is closed there. Or bring up your own server with one command (below).
 
 ## Self-host
 
@@ -63,7 +63,7 @@ cd meridian
 docker compose up -d
 ```
 
-The first run takes a few minutes while the app image builds. The stack generates its own secrets (Postgres password and `BETTER_AUTH_SECRET`), keeps them in its own volume and applies the database schema itself. In `docker compose ps -a`, `init` and `migrate` show `Exited (0)` — that's expected.
+The first run takes a few minutes while the stack images build. The stack generates its own secrets (Postgres password and `BETTER_AUTH_SECRET`), keeps them in its own volume and applies the database schema itself. In `docker compose ps -a`, `init` and `migrate` show `Exited (0)` — that's expected.
 
 Then open <http://localhost>, sign up, create a family and a profile, add meals (by hand, from a PDF or the starter set) and press "Generate the week" on the Week screen.
 
@@ -161,7 +161,7 @@ For your own server:
 
 ## How it works
 
-The UI reads and writes SQLite on the device, so no action waits for the network. PowerSync syncs it with Postgres in the background, and writes go through PostgREST (row-level last-write-wins). The server is Postgres 17, PostgREST, PowerSync and a Better Auth sign-in service behind Caddy in a single `compose.yaml`; there is no separate app server. The frontend is a static SPA on Vite and TanStack Router. The week generator is plain TypeScript in [`packages/core`](packages/core): a constraint problem solved greedily with randomness and bounded backtracking, no ML.
+The UI reads and writes SQLite on the device, so no action waits for the network. PowerSync syncs it with Postgres in the background, and writes go through PostgREST (row-level last-write-wins). The server is Postgres 17, PostgREST, PowerSync and a Better Auth sign-in service behind Caddy in a single `compose.yaml`; there is no separate app server. The frontend is a static SPA on Vite and TanStack Router. The week generator is plain TypeScript in [`packages/core`](packages/core): a constraint problem solved by randomized search with bounded backtracking, no ML.
 
 ## Development
 
@@ -175,7 +175,7 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm format:check && pnpm build
 
 ## Documentation
 
-Each folder explains its decisions in its own `README.md` (in Ukrainian): [`infra`](infra/README.md) — self-hosting and secrets ([`DECISIONS.md`](infra/DECISIONS.md) — stack decisions), [`packages/core`](packages/core/README.md) — the generator and the starter set format, [`packages/db`](packages/db/README.md) — tables and RLS, [`apps/web`](apps/web/README.md) — the app and PWA, [`tools`](tools/README.md) — repository checks (comments, README size). Terms are in [`GLOSSARY.md`](GLOSSARY.md), the map for AI agents in [`AGENTS.md`](AGENTS.md). Tasks and architecture decisions live in Linear.
+Each folder explains its decisions in its own `README.md` (in Ukrainian): [`infra`](infra/README.md) — self-hosting and secrets ([`DECISIONS.md`](infra/DECISIONS.md) — stack decisions), [`packages/core`](packages/core/README.md) — the generator and the starter set format, [`packages/db`](packages/db/README.md) — tables and RLS, [`apps/web`](apps/web/README.md) — the app and PWA, [`tools`](tools/README.md) — repository checks (comments, README size, images, Tailwind). Terms are in [`GLOSSARY.md`](GLOSSARY.md), the map for AI agents in [`AGENTS.md`](AGENTS.md). Tasks and architecture decisions live in Linear.
 
 ## License
 
