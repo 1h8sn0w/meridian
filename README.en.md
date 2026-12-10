@@ -29,7 +29,7 @@ For families who eat by a dietitian's plan and want variety without counting. Th
 - **Shopping list** for the week, grouped by store section; "bought" marks are shared across the family.
 - **Family.** Shared plan, pool and shopping; each profile has its own calorie target and portion; new members join with an invite code.
 - **Local-first PWA.** Installs from the browser, works offline and syncs the family's devices.
-- **Interface** in Ukrainian, English, Polish and German. **Sign-in** with email and password or with Google, Discord, GitHub (on meridianplan.app: GitHub and Discord).
+- **Interface** in Ukrainian, English, Polish and German. **Sign-in** with email and password or with Google, Discord, GitHub.
 
 <div align="center">
 
