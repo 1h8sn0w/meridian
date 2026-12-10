@@ -92,8 +92,9 @@ Dockerfile офіційного образу (`caddyserver/caddy-docker`). Ін�
   лок-файлу валить збірку. Job `db` (MER-172) — чистий `postgres:17` сервісом:
   `infra/db/roles.sql`, `migrate.sh` і `packages/db/privileges.test.sql`
   (права на таблиці й RPC сім'ї); `psql` — з образу раннера.
-- `docker-publish.yml` на пуш у гілку чи тег `v*` матрицею збирає чотири
-  образи — `meridian` (`web.Dockerfile`, контекст — корінь) і
+- `docker-publish.yml` на пуш у гілку чи тег `v*` матрицею збирає п'ять
+  образів — `meridian` (`web.Dockerfile`, контекст — корінь),
+  `meridian-auth` (`images/auth.Dockerfile`, контекст — корінь) і
   `meridian-{db,powersync,init}` (`images/`, контекст — `images/`),
   сканує кожен і публікує на Docker Hub.
   Namespace береться з секрету `DOCKERHUB_USERNAME`, логін — токеном, а не
@@ -114,9 +115,9 @@ Dockerfile офіційного образу (`caddyserver/caddy-docker`). Ін�
   пушу: інакше розклад, що живе на `main`, назвав би збірку `staging` тегом
   `latest`. Мітки образу (`revision`) тоді беруться з git-checkout
   (`context: git`), а не з події, у якій SHA — `main`. Розклад і кнопку GitHub
-  бере з копії файла на `main` (як `image-scan.yml`, MER-149); до релізу пуш у `main` збирати похідні образи не
-  може — там немає `images/`. На релізі (MER-109) розклад перемикається на
-  `main` і `latest`.
+  бере з копії файла на `main` (як `image-scan.yml`, MER-149); до релізу V2
+  пуш у `main` похідних образів не збирав — там не було `images/`. Розклад
+  ще перемкнути на `main` і `latest` — окрема задача після MER-109.
 - `image-scan.yml` раз на тиждень сканує вже опубліковані `staging` і
   `latest`, JS-залежності гілки запуску (`pnpm audit`) і сторонні образи стека (MER-171):
   job `scan` — п'ять наших опублікованих образів, job `stack-images` бере з
