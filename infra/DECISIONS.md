@@ -52,8 +52,13 @@ Dockerfile офіційного образу (`caddyserver/caddy-docker`). Ін�
   `docker-entrypoint-initdb.d/99-roles.sql`, лише на порожньому томі: ролі
   `anon`, `authenticated`, `authenticator` до міграцій. `wal_level=logical`
   у команді. `gosu` з образу
-  прибрано (`setpriv`), фінальна стадія — `FROM scratch`: інакше Scout лишає
-  Go stdlib з батьківського шару. Порт назовні не публікується.
+  прибрано (`setpriv`), фінальна стадія `flat` — `FROM scratch`: інакше Scout
+  лишає Go stdlib з батьківського шару. `apt-get upgrade` — у стадії
+  `runtime` (MER-231): саме її CI збирає без кешу (`no-cache-filters`),
+  тож свіжі пакети з `trixie-security` приходять із кожною збіркою.
+  Доки стадія звалася `src`, кеш `type=gha` тримав старий `upgrade` аж
+  до нового `postgres:17`, і `glibc` `deb13u6` в образ не потрапляла. Порт
+  назовні не публікується.
 - **`migrate`** бере той самий образ, що й `db` (у ньому вже є `psql`).
   Стартовий набір монтується з `STARTER_SET_FILE`; не задано — демо-набір
   `infra/demo-set.json` (MER-179), без набору — `/dev/null`.
@@ -173,6 +178,16 @@ workflow запускається лише з тієї гілки, в якій �
   `ws@8.22.0`, бо на неї ведуть симлінки pnpm. Немає цієї теки в оригіналі —
   збірка падає: під час бампу PowerSync заміну прибирають, якщо новий тег уже
   несе виправлений `ws`.
+  Підтримку MongoDB з `/app` прибрано (MER-233): `module-mongodb`,
+  `module-mongodb-storage`, `lib-mongodb` і npm-пакет `mongodb` 6.20.0 з
+  Critical CVE-2026-126837 (виправлення лише в 7.8.0+, а це мажорний стрибок
+  із `bson` 7) і High CVE-2026-119179. Модулі джерела й сховища PowerSync
+  вантажить динамічно за `type` у `service.yaml`, а в нас і `replication`,
+  і `storage` — `postgresql`, тож Mongo ніколи не вантажився. Немає хоч
+  одного зі шляхів у стадії `app` в оригіналі — збірка падає, як і з
+  `ws`. Наступний `RUN` імпортує обидва postgres-модулі: якщо новий тег
+  зв'яже їх із Mongo, збірка впаде, а не сервіс на старті. Наслідок:
+  `type: mongodb` у `service.yaml` з нашим образом не працює.
 - **`init` — `node:22-alpine3.23` без npm, npx, corepack і yarn.** Сервіс лише
   запускає `node generate-secrets.mjs` на вбудованих модулях, а всі
   npm-знахідки сканера сиділи у вбудованому npm. Alpine 3.23 — з тієї ж
