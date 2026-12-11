@@ -52,8 +52,13 @@ Dockerfile офіційного образу (`caddyserver/caddy-docker`). Ін�
   `docker-entrypoint-initdb.d/99-roles.sql`, лише на порожньому томі: ролі
   `anon`, `authenticated`, `authenticator` до міграцій. `wal_level=logical`
   у команді. `gosu` з образу
-  прибрано (`setpriv`), фінальна стадія — `FROM scratch`: інакше Scout лишає
-  Go stdlib з батьківського шару. Порт назовні не публікується.
+  прибрано (`setpriv`), фінальна стадія `flat` — `FROM scratch`: інакше Scout
+  лишає Go stdlib з батьківського шару. `apt-get upgrade` — у стадії
+  `runtime` (MER-231): саме її CI збирає без кешу (`no-cache-filters`),
+  тож свіжі пакети з `trixie-security` приходять із кожною збіркою.
+  Доки стадія звалася `src`, кеш `type=gha` тримав старий `upgrade` аж
+  до нового `postgres:17`, і `glibc` `deb13u6` в образ не потрапляла. Порт
+  назовні не публікується.
 - **`migrate`** бере той самий образ, що й `db` (у ньому вже є `psql`).
   Стартовий набір монтується з `STARTER_SET_FILE`; не задано — демо-набір
   `infra/demo-set.json` (MER-179), без набору — `/dev/null`.
