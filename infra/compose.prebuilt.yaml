@@ -2,12 +2,6 @@ services:
   init:
     image: ${IMAGE_NAMESPACE:?задайте IMAGE_NAMESPACE у .env}/meridian-init:${IMAGE_TAG:-staging}
     build: !reset null
-  db:
-    image: ${IMAGE_NAMESPACE:?задайте IMAGE_NAMESPACE у .env}/meridian-db:${IMAGE_TAG:-staging}
-    build: !reset null
-  migrate:
-    image: ${IMAGE_NAMESPACE:?задайте IMAGE_NAMESPACE у .env}/meridian-db:${IMAGE_TAG:-staging}
-    build: !reset null
   auth:
     image: ${IMAGE_NAMESPACE:?задайте IMAGE_NAMESPACE у .env}/meridian-auth:${IMAGE_TAG:-staging}
     build: !reset null

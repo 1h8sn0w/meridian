@@ -16,7 +16,7 @@ Docker Compose стека, Caddy, PowerSync, образ застосунку й 
 | `caddy-build/main.go` | Точка входу Caddy для власної збірки бінарника ([README](caddy/README.md#що-всередині-образу)) |
 | `caddy/Caddyfile` | Єдиний вхід: одне походження, чотири маршрути ([README](caddy/README.md)) |
 | `powersync/` | Конфіг PowerSync Service і правила синхронізації ([README](powersync/README.md)) |
-| `compose.prebuilt.yaml` | Накладка: усі образи стека готовими з Docker Hub замість збірки |
+| `compose.prebuilt.yaml` | Накладка: образи стека, крім бази, готовими з Docker Hub замість збірки |
 | `starter-set.example.json` | Вигаданий приклад стартового набору страв (MER-77) — формат і перевірка, не дані |
 
 ## Стек одним файлом (MER-43)
@@ -203,8 +203,9 @@ workflow запускається лише з тієї гілки, в якій �
 - **Self-host збирає їх сам**, як `caddy`: namespace Docker Hub у
   репозиторії не зашитий (`README.md`, «Готовий образ»), тож `compose.yaml`
   не може назвати опублікований образ. Готові — накладкою
-  `compose.prebuilt.yaml` (`IMAGE_NAMESPACE`, `IMAGE_TAG`). `migrate`
-  збирається з того самого `build`, що й `db` (якір `&db-build`).
+  `compose.prebuilt.yaml` (`IMAGE_NAMESPACE`, `IMAGE_TAG`), крім `db`:
+  `meridian-db` не проходить шлагбаум (MER-234), тож накладка його не бере.
+  `migrate` збирається з того самого `build`, що й `db` (якір `&db-build`).
 
 ## Caddy й образ застосунку
 
