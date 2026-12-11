@@ -19,7 +19,12 @@ FROM upstream AS app
 ARG WS_DIR
 USER root
 RUN test -d "$WS_DIR" && rm -rf "$WS_DIR"
+RUN cd /app && for p in node_modules/.pnpm/node_modules/mongodb \
+      node_modules/.pnpm/mongodb@6.20.0_@mongodb-js+zstd@2.0.1_snappy@7.3.3 \
+      libs/lib-mongodb modules/module-mongodb modules/module-mongodb-storage; do \
+      test -L "$p" || test -d "$p" || exit 1; rm -rf "$p"; done
 COPY --from=ws /ws $WS_DIR
+RUN cd /app/service && node --input-type=module -e 'const { DYNAMIC_MODULES: m } = await import("./lib/util/modules.js"); await m.connection.postgresql(); await m.storage.postgresql()'
 
 FROM node:${NODE_VERSION}-alpine3.23 AS node
 
