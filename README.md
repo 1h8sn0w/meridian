@@ -35,7 +35,7 @@
 
 <img src="docs/screens/week.webp" width="200" alt="Екран «Тиждень»: дні плану з калорійністю кожного прийому й дня">
 <img src="docs/screens/meals.webp" width="200" alt="Екран «Страви»: пул страв із фільтрами за типом, пошуком та імпортом із PDF">
-<img src="docs/screens/recipe.webp" width="200" alt="Екран рецепта: калорійність, час, БЖВ, інгредієнти й кроки">
+<img src="docs/screens/recipe.webp" width="200" alt="Екран рецепта: фото, калорійність, час, порції, дні в плані, БЖВ та інгредієнти">
 <img src="docs/screens/shopping.webp" width="200" alt="Список покупок на тиждень, згрупований за відділами">
 
 </div>
@@ -79,7 +79,7 @@ docker compose up -d
 | `STARTER_SET_FILE` | демо-набір | JSON стартового набору страв; типово `infra/demo-set.json`, `/dev/null` — без набору |
 | `RELEASE_AT` | порожньо | Мить запуску: до неї відвідувач без входу бачить відлік, вхід — на `/login` |
 | `SEARCH_INDEXING` | `false` | `true` відкриває публічну сторінку пошуковикам; типово сайт закритий (`noindex`) |
-| `IMAGE_NAMESPACE`, `IMAGE_TAG`, `WEB_IMAGE` | порожньо, `staging`, порожньо | Готові образи стека з Docker Hub замість збірки (`WEB_IMAGE` — образ застосунку з іншого місця); працюють лише з накладкою: `docker compose -f compose.yaml -f infra/compose.prebuilt.yaml up -d` |
+| `IMAGE_NAMESPACE`, `IMAGE_TAG`, `WEB_IMAGE` | порожньо, `staging`, порожньо | Готові образи стека з Docker Hub замість збірки, крім бази: її образ збирається локально (`WEB_IMAGE` — образ застосунку з іншого місця); працюють лише з накладкою: `docker compose -f compose.yaml -f infra/compose.prebuilt.yaml up -d` |
 
 Домашній сервер без домену (`https://<IP>:<порт>` і локальний центр сертифікації), стартовий набір і готовий образ описано в [`infra/README.md`](infra/README.md).
 
@@ -92,7 +92,7 @@ git pull
 docker compose up -d --build
 ```
 
-`--build` перезбирає образи стека з нових вихідників: без нього Compose лишить старі. Нові міграції бази `migrate` накотить сам. З готовими образами замість `--build` спершу підтягніть нові: `docker compose -f compose.yaml -f infra/compose.prebuilt.yaml pull`, далі `up -d` з тими самими `-f`.
+`--build` перезбирає образи стека з нових вихідників: без нього Compose лишить старі. Нові міграції бази `migrate` накотить сам. З готовими образами спершу підтягніть нові: `docker compose -f compose.yaml -f infra/compose.prebuilt.yaml pull`, далі `up -d --build` з тими самими `-f`: `--build` тут перезбирає лише образ бази.
 
 ### Бекап і відновлення
 
@@ -141,14 +141,12 @@ GITHUB_CLIENT_SECRET=<Client secret>
 
 <div align="center">
 
-<img src="docs/screens/login.webp" width="240" alt="Екран входу: пошта й пароль, нижче кнопки входу через Google, Discord і GitHub">
-<img src="docs/screens/family.webp" width="240" alt="Розділ «Способи входу» на екрані сім'ї: пошта й кнопки прив'язки провайдерів">
+<img src="docs/screens/login.webp" width="240" alt="Екран входу: пошта й пароль, нижче кнопки входу через Discord і GitHub">
+<img src="docs/screens/family.webp" width="240" alt="Екран сім'ї: учасники, код запрошення й стан синхронізації">
 
 </div>
 
 ## Безпека
-
-**Знайшли вразливість** — не відкривайте публічне issue. Повідомте приватно через GitHub: вкладка **Security** → **Report a vulnerability**.
 
 Для власного сервера:
 
@@ -173,7 +171,7 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm format:check && pnpm build
 
 ## Документація
 
-Кожна тека пояснює свої рішення у власному `README.md`: [`infra`](infra/README.md) — self-host і секрети ([`DECISIONS.md`](infra/DECISIONS.md) — рішення стека), [`packages/core`](packages/core/README.md) — генератор і формат стартового набору, [`packages/db`](packages/db/README.md) — таблиці й RLS, [`apps/web`](apps/web/README.md) — застосунок і PWA, [`tools`](tools/README.md) — перевірки репозиторію (коментарі, розмір README, зображення, Tailwind). Терміни — у [`GLOSSARY.md`](GLOSSARY.md), карта для AI-агентів — у [`AGENTS.md`](AGENTS.md). Задачі й архітектурні рішення живуть у Linear.
+Кожна тека пояснює свої рішення у власному `README.md`: [`infra`](infra/README.md) — self-host і секрети ([`DECISIONS.md`](infra/DECISIONS.md) — рішення стека), [`packages/core`](packages/core/README.md) — генератор і формат стартового набору, [`packages/db`](packages/db/README.md) — таблиці й RLS, [`apps/web`](apps/web/README.md) — застосунок і PWA, [`tools`](tools/README.md) — перевірки репозиторію (коментарі, розмір README, зображення, Tailwind). Терміни — у [`GLOSSARY.md`](GLOSSARY.md).
 
 ## Ліцензія
 
