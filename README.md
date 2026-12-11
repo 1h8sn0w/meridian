@@ -35,7 +35,7 @@
 
 <img src="docs/screens/week.webp" width="200" alt="Екран «Тиждень»: дні плану з калорійністю кожного прийому й дня">
 <img src="docs/screens/meals.webp" width="200" alt="Екран «Страви»: пул страв із фільтрами за типом, пошуком та імпортом із PDF">
-<img src="docs/screens/recipe.webp" width="200" alt="Екран рецепта: калорійність, час, БЖВ, інгредієнти й кроки">
+<img src="docs/screens/recipe.webp" width="200" alt="Екран рецепта: фото, калорійність, час, порції, дні в плані, БЖВ та інгредієнти">
 <img src="docs/screens/shopping.webp" width="200" alt="Список покупок на тиждень, згрупований за відділами">
 
 </div>
@@ -141,8 +141,8 @@ GITHUB_CLIENT_SECRET=<Client secret>
 
 <div align="center">
 
-<img src="docs/screens/login.webp" width="240" alt="Екран входу: пошта й пароль, нижче кнопки входу через Google, Discord і GitHub">
-<img src="docs/screens/family.webp" width="240" alt="Розділ «Способи входу» на екрані сім'ї: пошта й кнопки прив'язки провайдерів">
+<img src="docs/screens/login.webp" width="240" alt="Екран входу: пошта й пароль, нижче кнопки входу через Discord і GitHub">
+<img src="docs/screens/family.webp" width="240" alt="Екран сім'ї: учасники, код запрошення й стан синхронізації">
 
 </div>
 

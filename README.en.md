@@ -35,7 +35,7 @@ For families who eat by a dietitian's plan and want variety without counting. Th
 
 <img src="docs/screens/week.webp" width="200" alt="Week screen: plan days with calories per meal and per day">
 <img src="docs/screens/meals.webp" width="200" alt="Meals screen: the meal pool with type filters, search and PDF import">
-<img src="docs/screens/recipe.webp" width="200" alt="Recipe screen: calories, time, macros, ingredients and steps">
+<img src="docs/screens/recipe.webp" width="200" alt="Recipe screen: photo, calories, time, servings, days in the plan, macros and ingredients">
 <img src="docs/screens/shopping.webp" width="200" alt="The week's shopping list, grouped by store section">
 
 </div>
@@ -141,8 +141,8 @@ If only one value of a pair is set, `auth` doesn't start and names the missing o
 
 <div align="center">
 
-<img src="docs/screens/login.webp" width="240" alt="Sign-in screen: email and password, with Google, Discord and GitHub sign-in buttons below">
-<img src="docs/screens/family.webp" width="240" alt="Sign-in methods on the family screen: email and buttons to link providers">
+<img src="docs/screens/login.webp" width="240" alt="Sign-in screen: email and password, with Discord and GitHub sign-in buttons below">
+<img src="docs/screens/family.webp" width="240" alt="Family screen: members, invite code and sync status">
 
 </div>
 
