@@ -79,7 +79,7 @@ docker compose up -d
 | `STARTER_SET_FILE` | демо-набір | JSON стартового набору страв; типово `infra/demo-set.json`, `/dev/null` — без набору |
 | `RELEASE_AT` | порожньо | Мить запуску: до неї відвідувач без входу бачить відлік, вхід — на `/login` |
 | `SEARCH_INDEXING` | `false` | `true` відкриває публічну сторінку пошуковикам; типово сайт закритий (`noindex`) |
-| `IMAGE_NAMESPACE`, `IMAGE_TAG`, `WEB_IMAGE` | порожньо, `staging`, порожньо | Готові образи стека з Docker Hub замість збірки (`WEB_IMAGE` — образ застосунку з іншого місця); працюють лише з накладкою: `docker compose -f compose.yaml -f infra/compose.prebuilt.yaml up -d` |
+| `IMAGE_NAMESPACE`, `IMAGE_TAG`, `WEB_IMAGE` | порожньо, `staging`, порожньо | Готові образи стека з Docker Hub замість збірки, крім бази: її образ збирається локально (`WEB_IMAGE` — образ застосунку з іншого місця); працюють лише з накладкою: `docker compose -f compose.yaml -f infra/compose.prebuilt.yaml up -d` |
 
 Домашній сервер без домену (`https://<IP>:<порт>` і локальний центр сертифікації), стартовий набір і готовий образ описано в [`infra/README.md`](infra/README.md).
 
@@ -92,7 +92,7 @@ git pull
 docker compose up -d --build
 ```
 
-`--build` перезбирає образи стека з нових вихідників: без нього Compose лишить старі. Нові міграції бази `migrate` накотить сам. З готовими образами замість `--build` спершу підтягніть нові: `docker compose -f compose.yaml -f infra/compose.prebuilt.yaml pull`, далі `up -d` з тими самими `-f`.
+`--build` перезбирає образи стека з нових вихідників: без нього Compose лишить старі. Нові міграції бази `migrate` накотить сам. З готовими образами спершу підтягніть нові: `docker compose -f compose.yaml -f infra/compose.prebuilt.yaml pull`, далі `up -d --build` з тими самими `-f`: `--build` тут перезбирає лише образ бази.
 
 ### Бекап і відновлення
 
@@ -148,8 +148,6 @@ GITHUB_CLIENT_SECRET=<Client secret>
 
 ## Безпека
 
-**Знайшли вразливість** — не відкривайте публічне issue. Повідомте приватно через GitHub: вкладка **Security** → **Report a vulnerability**.
-
 Для власного сервера:
 
 - **Закрийте реєстрацію**, щойно заведете акаунти всієї сім'ї: `DISABLE_SIGNUP=true` у `.env` і `docker compose up -d auth`. Інакше зареєструватися може будь-хто, хто знає адресу. Як перевірити й як потім додати нового члена сім'ї — в [`infra/README.md`](infra/README.md).
@@ -173,7 +171,7 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm format:check && pnpm build
 
 ## Документація
 
-Кожна тека пояснює свої рішення у власному `README.md`: [`infra`](infra/README.md) — self-host і секрети ([`DECISIONS.md`](infra/DECISIONS.md) — рішення стека), [`packages/core`](packages/core/README.md) — генератор і формат стартового набору, [`packages/db`](packages/db/README.md) — таблиці й RLS, [`apps/web`](apps/web/README.md) — застосунок і PWA, [`tools`](tools/README.md) — перевірки репозиторію (коментарі, розмір README, зображення, Tailwind). Терміни — у [`GLOSSARY.md`](GLOSSARY.md), карта для AI-агентів — у [`AGENTS.md`](AGENTS.md). Задачі й архітектурні рішення живуть у Linear.
+Кожна тека пояснює свої рішення у власному `README.md`: [`infra`](infra/README.md) — self-host і секрети ([`DECISIONS.md`](infra/DECISIONS.md) — рішення стека), [`packages/core`](packages/core/README.md) — генератор і формат стартового набору, [`packages/db`](packages/db/README.md) — таблиці й RLS, [`apps/web`](apps/web/README.md) — застосунок і PWA, [`tools`](tools/README.md) — перевірки репозиторію (коментарі, розмір README, зображення, Tailwind). Терміни — у [`GLOSSARY.md`](GLOSSARY.md).
 
 ## Ліцензія
 

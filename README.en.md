@@ -38,8 +38,6 @@ For families who eat by a dietitian's plan and want variety without counting. Th
 <img src="docs/screens/recipe.webp" width="200" alt="Recipe screen: calories, time, macros, ingredients and steps">
 <img src="docs/screens/shopping.webp" width="200" alt="The week's shopping list, grouped by store section">
 
-Screenshots come from a test account with made-up meals; the UI is shown in Ukrainian.
-
 </div>
 
 ## Where to try it
@@ -81,9 +79,9 @@ You only need `.env` to change something: `cp .env.example .env`. After a change
 | `STARTER_SET_FILE` | demo set | Starter meal set JSON; defaults to `infra/demo-set.json`, `/dev/null` means no set |
 | `RELEASE_AT` | empty | Launch moment: until then a signed-out visitor sees a countdown, sign-in is at `/login` |
 | `SEARCH_INDEXING` | `false` | `true` opens the public page to search engines; by default the site is closed (`noindex`) |
-| `IMAGE_NAMESPACE`, `IMAGE_TAG`, `WEB_IMAGE` | empty, `staging`, empty | Prebuilt stack images from Docker Hub instead of a local build (`WEB_IMAGE` is an app image from elsewhere); only work with the overlay: `docker compose -f compose.yaml -f infra/compose.prebuilt.yaml up -d` |
+| `IMAGE_NAMESPACE`, `IMAGE_TAG`, `WEB_IMAGE` | empty, `staging`, empty | Prebuilt stack images from Docker Hub instead of a local build, except the database: its image is built locally (`WEB_IMAGE` is an app image from elsewhere); only work with the overlay: `docker compose -f compose.yaml -f infra/compose.prebuilt.yaml up -d` |
 
-A home server without a domain (`https://<IP>:<port>` and the local certificate authority), the starter set and the prebuilt image are covered in [`infra/README.md`](infra/README.md) (in Ukrainian).
+A home server without a domain (`https://<IP>:<port>` and the local certificate authority), the starter set and the prebuilt image are covered in [`infra/README.md`](infra/README.md).
 
 ### Updating
 
@@ -94,7 +92,7 @@ git pull
 docker compose up -d --build
 ```
 
-`--build` rebuilds the stack images from the new sources: without it Compose keeps the old ones. `migrate` applies new database migrations on its own. With prebuilt images, pull the new ones instead of `--build`: `docker compose -f compose.yaml -f infra/compose.prebuilt.yaml pull`, then `up -d` with the same `-f` flags.
+`--build` rebuilds the stack images from the new sources: without it Compose keeps the old ones. `migrate` applies new database migrations on its own. With prebuilt images, pull the new ones first: `docker compose -f compose.yaml -f infra/compose.prebuilt.yaml pull`, then `up -d --build` with the same `-f` flags: here `--build` rebuilds only the database image.
 
 ### Backup and restore
 
@@ -150,8 +148,6 @@ If only one value of a pair is set, `auth` doesn't start and names the missing o
 
 ## Security
 
-**Found a vulnerability?** Please don't open a public issue. Report it privately on GitHub: the **Security** tab → **Report a vulnerability**.
-
 For your own server:
 
 - **Close sign-up** as soon as the whole family has accounts: `DISABLE_SIGNUP=true` in `.env` and `docker compose up -d auth`. Otherwise anyone who knows the address can sign up. How to check it and how to add a family member later — [`infra/README.md`](infra/README.md).
@@ -175,7 +171,7 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm format:check && pnpm build
 
 ## Documentation
 
-Each folder explains its decisions in its own `README.md` (in Ukrainian): [`infra`](infra/README.md) — self-hosting and secrets ([`DECISIONS.md`](infra/DECISIONS.md) — stack decisions), [`packages/core`](packages/core/README.md) — the generator and the starter set format, [`packages/db`](packages/db/README.md) — tables and RLS, [`apps/web`](apps/web/README.md) — the app and PWA, [`tools`](tools/README.md) — repository checks (comments, README size, images, Tailwind). Terms are in [`GLOSSARY.md`](GLOSSARY.md), the map for AI agents in [`AGENTS.md`](AGENTS.md). Tasks and architecture decisions live in Linear.
+Each folder explains its decisions in its own `README.md`: [`infra`](infra/README.md) — self-hosting and secrets ([`DECISIONS.md`](infra/DECISIONS.md) — stack decisions), [`packages/core`](packages/core/README.md) — the generator and the starter set format, [`packages/db`](packages/db/README.md) — tables and RLS, [`apps/web`](apps/web/README.md) — the app and PWA, [`tools`](tools/README.md) — repository checks (comments, README size, images, Tailwind). Terms are in [`GLOSSARY.md`](GLOSSARY.md).
 
 ## License
 
