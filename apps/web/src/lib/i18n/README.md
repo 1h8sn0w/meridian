@@ -6,6 +6,7 @@
 
 | Модуль | Що |
 |--------|-----|
+| `legal.ts` | Тексти `/privacy`, `/terms`, `/license`; словники лише підключають їх (MER-216) |
 | `uk.ts` | Український словник; його форма — тип `Messages` |
 | `en.ts`, `pl.ts`, `de.ts` | Переклади, кожен оголошено як `Messages` |
 | `locale.ts` | Вибрана мова пристрою, `messages()`, `intlLocale()`, `pickLocale` |

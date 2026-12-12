@@ -32,8 +32,9 @@ Auth пускає лише `APP_URL`. Cookie входу ставляться н�
 
 ## Публічний конфіг береться рантаймом (MER-45)
 
-Адрес і ключів браузеру не треба (одне походження); рантаймом приходить лише
-мить запуску для відліку (`PUBLIC_RELEASE_AT`). У стеку її вписує в `public/env.js` **Caddy, на кожній відповіді** —
+Адрес і ключів браузеру не треба (одне походження). Рантаймом приходять
+мить запуску (`PUBLIC_RELEASE_AT`), назва (`PUBLIC_APP_NAME`) і контакт
+(`PUBLIC_LEGAL_CONTACT`, MER-216). У стеку їх вписує в `public/env.js` **Caddy** —
 директивою `templates` ([`infra/caddy/Caddyfile`](../../infra/caddy/Caddyfile)),
 зі свого оточення (`compose.yaml`). Тому один образ їде на будь-який self-host
 без перезбірки, і заповнювати не треба нічого.
@@ -65,7 +66,7 @@ Auth пускає лише `APP_URL`. Cookie входу ставляться н�
 | `public/env.js` | Шаблон публічного конфігу; воркер бере його з мережі, офлайн — із кешу |
 | `public/og-image.png` | Картка прев'ю посилання 1200×630 (`og:image`) |
 | `src/main.tsx` | Вхід: роутер, провайдери входу й синхронізації, реєстрація воркера |
-| `src/routes` | Маршрути (MER-49, MER-61…63): `/` — «Сьогодні», `/week`, `/calendar`, `/meals`, `/recipe/$mealId`, `/shopping`, `/family`; `/login` — вхід повз відлік до запуску |
+| `src/routes` | Маршрути: `/`, `/week`, `/calendar`, `/meals`, `/recipe/$mealId`, `/shopping`, `/family`, `/login`; без входу — `/privacy`, `/terms`, `/license` |
 | `src/components` | Екрани й спільні елементи, дизайн «Сонячна дуга» ([README](src/components/README.md)) |
 | `src/lib` | Логіка пристрою: вхід, годинник дня, нагадування, стартовий набір ([README](src/lib/README.md)) |
 | `src/lib/data` | Читання (`queries.ts`) і записи (`mutations.ts`) локальної бази ([README](src/lib/data/README.md)) |

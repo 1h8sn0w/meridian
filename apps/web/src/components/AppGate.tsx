@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Outlet, useLocation } from '@tanstack/react-router'
 import { useAuth } from '../lib/auth'
+import { isLegalPath } from '../lib/legal-path'
 import { AuthScreen } from './AuthScreen'
 import { FamilySetupScreen } from './FamilySetupScreen'
 import { MealReminders } from './Reminders'
@@ -20,6 +21,8 @@ export function AppGate() {
     shownPath.current = path
     dismissReturnNotices()
   }, [path, dismissReturnNotices])
+
+  if (isLegalPath(path)) return <Outlet />
 
   switch (status) {
     case 'loading':

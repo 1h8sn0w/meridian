@@ -10,6 +10,9 @@ Disallow: /meals
 Disallow: /recipe/
 Disallow: /shopping
 Disallow: /family
+Disallow: /privacy
+Disallow: /terms
+Disallow: /license
 
 Sitemap: {{env `APP_URL`}}/sitemap.xml
 {{else -}}

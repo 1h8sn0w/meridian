@@ -114,3 +114,11 @@
 `@theme` (`apps/web/src/styles.css`). Arbitrary variants (`[&.active]`,
 `[&_input]`, `[&>*]`) — не значення. Крок `.5` (`px-3.5`, `-ml-2.5`)
 лишається: він є в шкалі.
+
+## `third-party-licenses.mjs` — список на сторінці ліцензії (MER-216)
+
+`node tools/third-party-licenses.mjs` переписує
+`apps/web/src/legal/third-party.ts`: текст `LICENSE` і продакшн-дерево
+`apps/web` (лише `dependencies`, з реальним шляхом pnpm). Тест
+`third-party.test.ts` звіряє файл із цим обходом, тож список не відстає від
+`node_modules`.

@@ -1,5 +1,6 @@
 import type { MealType, PoolShortage } from '@meridian/core'
 import type { Messages } from './uk.ts'
+import { legalEn } from './legal.ts'
 
 const RULES = new Intl.PluralRules('en-GB')
 
@@ -919,4 +920,5 @@ export const en: Messages = {
     steps: 'Steps/notes from the plan (one per line)',
     raw: 'Raw text from the plan',
   },
+  legal: legalEn,
 }
