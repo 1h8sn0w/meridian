@@ -5,6 +5,7 @@ import { minutesOf, useNow } from '../lib/use-now'
 import type { Failure } from '../lib/messages'
 import { useMessages } from '../lib/i18n/use-messages'
 import { DayClock } from './DayClock'
+import { LegalFooter } from './LegalFooter'
 import {
   AuthShell,
   Button,
@@ -144,6 +145,7 @@ export function AuthScreen() {
           {mode === 'sign-in' ? t.submitSignUp : t.submitSignIn}
         </LinkButton>
       </p>
+      <LegalFooter />
     </AuthShell>
   )
 }

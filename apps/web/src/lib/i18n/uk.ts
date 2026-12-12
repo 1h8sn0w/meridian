@@ -8,6 +8,7 @@ import type {
   WeekWarning,
 } from '@meridian/core'
 import type { ShoppingPeriod } from '../shopping-period.ts'
+import { legalUk } from './legal.ts'
 
 const RULES = new Intl.PluralRules('uk-UA')
 
@@ -953,6 +954,7 @@ export const uk = {
     steps: 'Кроки/нотатки з плану (по одному в рядку)',
     raw: 'Сирий текст із плану',
   },
+  legal: legalUk,
 }
 
 export type Messages = typeof uk

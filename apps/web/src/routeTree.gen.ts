@@ -12,9 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as FamilyRouteImport } from './routes/family'
+import { Route as LicenseRouteImport } from './routes/license'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MealsRouteImport } from './routes/meals'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ShoppingRouteImport } from './routes/shopping'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WeekRouteImport } from './routes/week'
 import { Route as RecipeMealIdRouteImport } from './routes/recipe.$mealId'
 
@@ -33,6 +36,11 @@ const FamilyRoute = FamilyRouteImport.update({
   path: '/family',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LicenseRoute = LicenseRouteImport.update({
+  id: '/license',
+  path: '/license',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -43,9 +51,19 @@ const MealsRoute = MealsRouteImport.update({
   path: '/meals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShoppingRoute = ShoppingRouteImport.update({
   id: '/shopping',
   path: '/shopping',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WeekRoute = WeekRouteImport.update({
@@ -63,9 +81,12 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/calendar': typeof CalendarRoute
   '/family': typeof FamilyRoute
+  '/license': typeof LicenseRoute
   '/login': typeof LoginRoute
   '/meals': typeof MealsRoute
+  '/privacy': typeof PrivacyRoute
   '/shopping': typeof ShoppingRoute
+  '/terms': typeof TermsRoute
   '/week': typeof WeekRoute
   '/recipe/$mealId': typeof RecipeMealIdRoute
 }
@@ -73,9 +94,12 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/calendar': typeof CalendarRoute
   '/family': typeof FamilyRoute
+  '/license': typeof LicenseRoute
   '/login': typeof LoginRoute
   '/meals': typeof MealsRoute
+  '/privacy': typeof PrivacyRoute
   '/shopping': typeof ShoppingRoute
+  '/terms': typeof TermsRoute
   '/week': typeof WeekRoute
   '/recipe/$mealId': typeof RecipeMealIdRoute
 }
@@ -84,9 +108,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/calendar': typeof CalendarRoute
   '/family': typeof FamilyRoute
+  '/license': typeof LicenseRoute
   '/login': typeof LoginRoute
   '/meals': typeof MealsRoute
+  '/privacy': typeof PrivacyRoute
   '/shopping': typeof ShoppingRoute
+  '/terms': typeof TermsRoute
   '/week': typeof WeekRoute
   '/recipe/$mealId': typeof RecipeMealIdRoute
 }
@@ -96,9 +123,12 @@ export interface FileRouteTypes {
     | '/'
     | '/calendar'
     | '/family'
+    | '/license'
     | '/login'
     | '/meals'
+    | '/privacy'
     | '/shopping'
+    | '/terms'
     | '/week'
     | '/recipe/$mealId'
   fileRoutesByTo: FileRoutesByTo
@@ -106,9 +136,12 @@ export interface FileRouteTypes {
     | '/'
     | '/calendar'
     | '/family'
+    | '/license'
     | '/login'
     | '/meals'
+    | '/privacy'
     | '/shopping'
+    | '/terms'
     | '/week'
     | '/recipe/$mealId'
   id:
@@ -116,9 +149,12 @@ export interface FileRouteTypes {
     | '/'
     | '/calendar'
     | '/family'
+    | '/license'
     | '/login'
     | '/meals'
+    | '/privacy'
     | '/shopping'
+    | '/terms'
     | '/week'
     | '/recipe/$mealId'
   fileRoutesById: FileRoutesById
@@ -127,9 +163,12 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CalendarRoute: typeof CalendarRoute
   FamilyRoute: typeof FamilyRoute
+  LicenseRoute: typeof LicenseRoute
   LoginRoute: typeof LoginRoute
   MealsRoute: typeof MealsRoute
+  PrivacyRoute: typeof PrivacyRoute
   ShoppingRoute: typeof ShoppingRoute
+  TermsRoute: typeof TermsRoute
   WeekRoute: typeof WeekRoute
   RecipeMealIdRoute: typeof RecipeMealIdRoute
 }
@@ -157,6 +196,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FamilyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/license': {
+      id: '/license'
+      path: '/license'
+      fullPath: '/license'
+      preLoaderRoute: typeof LicenseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -171,11 +217,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MealsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shopping': {
       id: '/shopping'
       path: '/shopping'
       fullPath: '/shopping'
       preLoaderRoute: typeof ShoppingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/week': {
@@ -199,9 +259,12 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CalendarRoute: CalendarRoute,
   FamilyRoute: FamilyRoute,
+  LicenseRoute: LicenseRoute,
   LoginRoute: LoginRoute,
   MealsRoute: MealsRoute,
+  PrivacyRoute: PrivacyRoute,
   ShoppingRoute: ShoppingRoute,
+  TermsRoute: TermsRoute,
   WeekRoute: WeekRoute,
   RecipeMealIdRoute: RecipeMealIdRoute,
 }

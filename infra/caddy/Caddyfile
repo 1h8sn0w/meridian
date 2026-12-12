@@ -43,7 +43,7 @@
 	}
 
 	@unknown {
-		not path / /login /week /calendar /meals /shopping /family /recipe/* /auth/* /rest/* /sync/*
+		not path / /login /week /calendar /meals /shopping /family /recipe/* /privacy /terms /license /auth/* /rest/* /sync/*
 		not file
 	}
 	handle @unknown {
