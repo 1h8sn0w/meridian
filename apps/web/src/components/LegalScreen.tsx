@@ -12,8 +12,8 @@ export function LegalScreen({ path }: { path: LegalPath }) {
   const appName = installationName(env.appName)
   const contact = env.legalContact.trim()
   const contactLine = contact
-    ? (path === '/terms' ? t.termsContact : t.privacyContact)(appName, contact)
-    : (path === '/terms' ? t.termsNoContact : t.privacyNoContact)(appName)
+    ? t.operator(appName, contact)
+    : t.operatorNoContact(appName)
   const title =
     path === '/privacy'
       ? t.privacyTitle

@@ -14,16 +14,14 @@ export type LegalCopy = {
   privacyCookies: string
   privacyKeep: string
   privacyDelete: string
-  privacyContact: (appName: string, contact: string) => string
-  privacyNoContact: (appName: string) => string
   termsIntro: (appName: string) => string
   termsAsIs: string
   termsNotMedical: string
   termsAccount: string
   termsLiability: string
   termsChanges: string
-  termsContact: (appName: string, contact: string) => string
-  termsNoContact: (appName: string) => string
+  operator: (appName: string, contact: string) => string
+  operatorNoContact: (appName: string) => string
   licenseIntro: (appName: string) => string
   licenseMitHeading: string
   licenseThirdHeading: string
@@ -56,10 +54,6 @@ export const legalUk: LegalCopy = {
     'Дані зберігаються, доки на цій інсталяції є ваш акаунт і сім\u2019я.',
   privacyDelete:
     'Вихід завершує сесію в браузері. Локальна копія зникає, коли ви очищаєте дані сайту на пристрої. Щоб прибрати акаунт і дані сім\u2019ї з сервера, напишіть оператору цієї інсталяції: окремої кнопки видалення в застосунку немає.',
-  privacyContact: (appName, contact) =>
-    'Оператор «' + appName + '»: ' + contact + '.',
-  privacyNoContact: (appName) =>
-    'Оператор «' + appName + '» не вказав контакт на цій інсталяції.',
   termsIntro: (appName) =>
     'Ці умови стосуються користування «' + appName + '» на цій інсталяції.',
   termsAsIs:
@@ -72,9 +66,9 @@ export const legalUk: LegalCopy = {
     'Оператор не відповідає за рішення, які ви приймаєте на основі раціону, і за втрату даних на вашому пристрої. Відповідальність обмежена тим, що прямо вимагає закон.',
   termsChanges:
     'Текст умов може змінитись разом із застосунком. Далі користуючись інсталяцією після зміни, ви приймаєте оновлений текст.',
-  termsContact: (appName, contact) =>
+  operator: (appName, contact) =>
     'Оператор «' + appName + '»: ' + contact + '.',
-  termsNoContact: (appName) =>
+  operatorNoContact: (appName) =>
     'Оператор «' + appName + '» не вказав контакт на цій інсталяції.',
   licenseIntro: (appName) =>
     'Програма «' +
@@ -108,12 +102,6 @@ export const legalEn: LegalCopy = {
     'The data is kept while your account and family exist on this installation.',
   privacyDelete:
     'Signing out ends the session in the browser. The local copy goes away when you clear the site data on the device. To remove the account and the family\u2019s data from the server, write to the operator of this installation: the app has no separate delete button.',
-  privacyContact: (appName, contact) =>
-    'Operator of ' + appName + ': ' + contact + '.',
-  privacyNoContact: (appName) =>
-    'The operator of ' +
-    appName +
-    ' has not set a contact on this installation.',
   termsIntro: (appName) =>
     'These terms cover use of ' + appName + ' on this installation.',
   termsAsIs:
@@ -126,9 +114,9 @@ export const legalEn: LegalCopy = {
     'The operator is not liable for decisions you make from the meal plan, or for loss of data on your device. Liability is limited to what the law expressly requires.',
   termsChanges:
     'The terms may change together with the app. Continuing to use the installation after a change means you accept the updated text.',
-  termsContact: (appName, contact) =>
+  operator: (appName, contact) =>
     'Operator of ' + appName + ': ' + contact + '.',
-  termsNoContact: (appName) =>
+  operatorNoContact: (appName) =>
     'The operator of ' +
     appName +
     ' has not set a contact on this installation.',
@@ -164,10 +152,6 @@ export const legalPl: LegalCopy = {
     'Dane są przechowywane, dopóki na tej instalacji jest twoje konto i rodzina.',
   privacyDelete:
     'Wylogowanie kończy sesję w przeglądarce. Lokalna kopia znika, gdy wyczyścisz dane witryny na urządzeniu. Aby usunąć konto i dane rodziny z serwera, napisz do operatora tej instalacji: w aplikacji nie ma osobnego przycisku usuwania.',
-  privacyContact: (appName, contact) =>
-    'Operator „' + appName + '”: ' + contact + '.',
-  privacyNoContact: (appName) =>
-    'Operator „' + appName + '” nie podał kontaktu w tej instalacji.',
   termsIntro: (appName) =>
     'Te warunki dotyczą korzystania z „' + appName + '” w tej instalacji.',
   termsAsIs:
@@ -180,9 +164,9 @@ export const legalPl: LegalCopy = {
     'Operator nie odpowiada za decyzje, które podejmujesz na podstawie jadłospisu, ani za utratę danych na twoim urządzeniu. Odpowiedzialność jest ograniczona do tego, czego wprost wymaga prawo.',
   termsChanges:
     'Treść warunków może się zmienić razem z aplikacją. Dalsze korzystanie z instalacji po zmianie oznacza przyjęcie nowego tekstu.',
-  termsContact: (appName, contact) =>
+  operator: (appName, contact) =>
     'Operator „' + appName + '”: ' + contact + '.',
-  termsNoContact: (appName) =>
+  operatorNoContact: (appName) =>
     'Operator „' + appName + '” nie podał kontaktu w tej instalacji.',
   licenseIntro: (appName) =>
     'Program „' +
@@ -217,12 +201,6 @@ export const legalDe: LegalCopy = {
     'Die Daten bleiben, solange es auf dieser Installation dein Konto und die Familie gibt.',
   privacyDelete:
     'Abmelden beendet die Sitzung im Browser. Die lokale Kopie verschwindet, wenn du die Website-Daten auf dem Gerät löschst. Um Konto und Familiendaten vom Server zu entfernen, schreib dem Betreiber dieser Installation: eine eigene Löschen-Schaltfläche gibt es in der Anwendung nicht.',
-  privacyContact: (appName, contact) =>
-    'Betreiber „' + appName + '“: ' + contact + '.',
-  privacyNoContact: (appName) =>
-    'Der Betreiber „' +
-    appName +
-    '“ hat in dieser Installation keinen Kontakt angegeben.',
   termsIntro: (appName) =>
     'Diese Bedingungen gelten für die Nutzung von „' +
     appName +
@@ -237,9 +215,9 @@ export const legalDe: LegalCopy = {
     'Der Betreiber haftet nicht für Entscheidungen, die du anhand des Speiseplans triffst, und nicht für Datenverlust auf deinem Gerät. Die Haftung ist auf das beschränkt, was das Gesetz ausdrücklich verlangt.',
   termsChanges:
     'Der Text der Bedingungen kann sich mit der Anwendung ändern. Wer die Installation nach einer Änderung weiter nutzt, akzeptiert den neuen Text.',
-  termsContact: (appName, contact) =>
+  operator: (appName, contact) =>
     'Betreiber „' + appName + '“: ' + contact + '.',
-  termsNoContact: (appName) =>
+  operatorNoContact: (appName) =>
     'Der Betreiber „' +
     appName +
     '“ hat in dieser Installation keinen Kontakt angegeben.',
