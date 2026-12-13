@@ -392,6 +392,22 @@ export const en: Messages = {
     retrying:
       'The app keeps retrying by itself; once the server answers, the error goes away.',
     hint: 'The app reads and writes the local database, so it works without a network. Changes go to the server as soon as the network is back.',
+    syncNow: 'Sync now',
+    syncing: 'Syncing…',
+    syncNowOffline: 'No network — sync starts by itself once it is back.',
+    log: (n) => 'Event log (' + n + ')',
+    logEmpty: 'No events in this session yet.',
+    event: {
+      connected: 'Connected to the server',
+      disconnected: 'Disconnected from the server',
+      received: (records) =>
+        'Data received' +
+        (records
+          ? ': ' + records + ' ' + plural(records, 'record', 'records')
+          : ''),
+      sent: (changes) =>
+        'Sent ' + changes + ' ' + plural(changes, 'change', 'changes'),
+    },
   },
   errors: {
     auth: {

@@ -11,9 +11,11 @@ import type { PowerSyncDatabase } from '@powersync/web'
 import { useAuth } from '../auth'
 import { getRest } from '../rest'
 import { tokens } from '../token'
-import { localDbFailure, syncFailure } from '../messages'
+import { localDbFailure, rejectionFailure, syncFailure } from '../messages'
 import type { Failure, LocalDbFailure } from '../messages'
 import type { Rejection } from './connector'
+import { statusEvents, withEvents } from './sync-log'
+import type { SyncEvent, SyncSnapshot } from './sync-log'
 
 type SyncState = {
   db: PowerSyncDatabase | null
@@ -22,6 +24,7 @@ type SyncState = {
   retryConnect: () => void
   rejected: ReadonlyArray<Rejection>
   dismissRejected: () => void
+  log: ReadonlyArray<SyncEvent>
 }
 
 const SyncStateContext = createContext<SyncState>({
@@ -31,6 +34,7 @@ const SyncStateContext = createContext<SyncState>({
   retryConnect: () => undefined,
   rejected: [],
   dismissRejected: () => undefined,
+  log: [],
 })
 
 function openFailure(error: unknown): LocalDbFailure {
@@ -53,6 +57,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const [connectFailure, setConnectFailure] = useState<Failure | null>(null)
   const [attempt, setAttempt] = useState(0)
   const [rejected, setRejected] = useState<ReadonlyArray<Rejection>>([])
+  const [log, setLog] = useState<ReadonlyArray<SyncEvent>>([])
 
   const [shownFamilyId, setShownFamilyId] = useState(familyId)
   if (shownFamilyId !== familyId) {
@@ -60,6 +65,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     setFailure(null)
     setConnectFailure(null)
     setRejected([])
+    setLog([])
     if (!familyId) setDb(null)
   }
 
@@ -74,6 +80,10 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
     const superseded = new AbortController()
     const isSuperseded = () => superseded.signal.aborted
+    const record = (...events: Array<SyncEvent>) => {
+      if (!isSuperseded()) setLog((list) => withEvents(list, events))
+    }
+    let stopWatching: (() => void) | undefined
 
     void (async () => {
       const loading = Promise.all([import('./db'), import('./connector')])
@@ -89,6 +99,13 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       }
       if (isSuperseded()) return
       setDb(opened)
+      let seen: SyncSnapshot = opened.currentStatus
+      stopWatching = opened.registerListener({
+        statusChanged: (status) => {
+          record(...statusEvents(seen, status, new Date(), navigator.onLine))
+          seen = status
+        },
+      })
 
       const [{ connectPowerSync, disconnectPowerSync }, connectorModule] =
         modules
@@ -97,19 +114,27 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         tokens,
         window.location.origin + SYNC_BASE,
         (rejection) => {
-          if (!isSuperseded()) setRejected((list) => [...list, rejection])
+          if (isSuperseded()) return
+          setRejected((list) => [...list, rejection])
+          record({
+            at: new Date(),
+            kind: 'rejected',
+            failure: rejectionFailure(rejection),
+          })
         },
+        (changes) => record({ at: new Date(), kind: 'sent', changes }),
       )
       try {
         await connectPowerSync(connector)
       } catch (error) {
         if (!isSuperseded()) {
-          setConnectFailure(
-            syncFailure(error, {
-              direction: 'connect',
-              online: navigator.onLine,
-            }),
-          )
+          const refused = syncFailure(error, {
+            direction: 'connect',
+            online: navigator.onLine,
+          })
+          setConnectFailure(refused)
+          if (refused)
+            record({ at: new Date(), kind: 'failed', failure: refused })
         }
         return
       }
@@ -118,6 +143,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
     return () => {
       superseded.abort()
+      stopWatching?.()
       void import('./db').then(({ disconnectPowerSync }) =>
         disconnectPowerSync(),
       )
@@ -140,6 +166,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         retryConnect,
         rejected,
         dismissRejected,
+        log,
       }}
     >
       <PowerSyncContext.Provider value={db as PowerSyncDatabase}>
