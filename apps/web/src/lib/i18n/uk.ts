@@ -144,11 +144,9 @@ export const uk = {
   today: {
     current: 'Поточна страва',
     noWindows: 'Часових вікон прийомів немає — годинник дня порожній.',
-    outsidePlan:
-      'Сьогодні поза періодом збереженого плану — перегенеруйте тиждень.',
-    mealRemoved: 'Страву цього слота видалено з пулу — перегенеруйте тиждень.',
-    nextOutsidePlan:
-      'Наступний прийом уже поза періодом плану — перегенеруйте тиждень.',
+    outsidePlan: 'Сьогодні поза періодом збереженого плану.',
+    mealRemoved: 'Страву цього слота видалено з пулу.',
+    nextOutsidePlan: 'Наступний прийом уже поза періодом плану.',
     now: (type: MealType, until: string) =>
       'Зараз: ' + MEAL_TYPE[type] + ' (до ' + until + ')',
     next: (type: MealType, at: string, tomorrow: boolean) =>

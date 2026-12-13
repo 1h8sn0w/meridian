@@ -144,12 +144,9 @@ export const de: Messages = {
   today: {
     current: 'Aktuelle Mahlzeit',
     noWindows: 'Es gibt keine Essenszeiten — die Tagesuhr ist leer.',
-    outsidePlan:
-      'Heute liegt außerhalb des gespeicherten Plans — plane die Woche neu.',
-    mealRemoved:
-      'Das Gericht dieses Slots wurde aus dem Pool entfernt — plane die Woche neu.',
-    nextOutsidePlan:
-      'Die nächste Mahlzeit liegt schon außerhalb des Plans — plane die Woche neu.',
+    outsidePlan: 'Heute liegt außerhalb des gespeicherten Plans.',
+    mealRemoved: 'Das Gericht dieses Slots wurde aus dem Pool entfernt.',
+    nextOutsidePlan: 'Die nächste Mahlzeit liegt schon außerhalb des Plans.',
     now: (type, until) => 'Jetzt: ' + MEAL_TYPE[type] + ' (bis ' + until + ')',
     next: (type, at, tomorrow) =>
       'Als Nächstes: ' +

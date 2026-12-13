@@ -36,11 +36,17 @@ import { MealDetails, MealMarks } from './MealDetails'
 import { MealHoursPanel } from './MealHours'
 import { ProfilesSheet } from './ProfilesSheet'
 import { RecipeLink } from './RecipeLink'
+import {
+  RegenerateButton,
+  RegenerateConfirm,
+  useRegenerateWeek,
+} from './RegenerateWeek'
+import type { RegenerateWeek } from './RegenerateWeek'
 import { RemindersPanel } from './Reminders'
 import { MealPhoto, SlotRow } from './SlotRow'
 import { SwapDialog } from './SwapDialog'
 import { ArrowsLeftRight, Heart, Prohibit } from '@phosphor-icons/react'
-import { Button, Hint, Panel, Problems, Tag } from './ui'
+import { Button, Hint, Meta, Panel, Problems, Tag, Warn } from './ui'
 import { useMessages } from '../lib/i18n/use-messages'
 
 export function TasteMark({
@@ -90,6 +96,18 @@ export function TodayScreen({ familyId }: { familyId: string }) {
     todayKey,
   )
   const { problems: windowProblems } = useMealWindows()
+  const precedingDays = precedingMealIds(preceding, todayKey, windowSize)
+  const regeneration = useRegenerateWeek({
+    familyId,
+    ownerId,
+    owner,
+    meals: mealsRead.data,
+    prefs: prefsRead.data,
+    antiRepeatDays,
+    precedingDays,
+    view: week.data,
+    todayKey,
+  })
 
   const [managing, setManaging] = useState(false)
   const [swapping, setSwapping] = useState<{
@@ -127,6 +145,8 @@ export function TodayScreen({ familyId }: { familyId: string }) {
               ownerCorridorApplies={ownerCorridorApplies}
               showProfileName={profilesRead.data.length > 1}
               prefs={prefsRead.data}
+              regeneration={profile.sharedPlanWith ? null : regeneration}
+              sharedNote={t.week.sharedNote(owner?.name ?? '—')}
               onSwap={(dayIndex, slot) => setSwapping({ dayIndex, slot })}
             />
           ) : (
@@ -161,10 +181,12 @@ export function TodayScreen({ familyId }: { familyId: string }) {
           ownerPortion={owner?.portion ?? null}
           prefs={prefsRead.data}
           antiRepeatDays={antiRepeatDays}
-          precedingDays={precedingMealIds(preceding, todayKey, windowSize)}
+          precedingDays={precedingDays}
           onClose={() => setSwapping(null)}
         />
       ) : null}
+
+      <RegenerateConfirm week={regeneration} />
     </AppShell>
   )
 }
@@ -178,6 +200,8 @@ function CurrentMeal({
   ownerCorridorApplies,
   showProfileName,
   prefs,
+  regeneration,
+  sharedNote,
   onSwap,
 }: {
   minutes: number
@@ -188,6 +212,8 @@ function CurrentMeal({
   ownerCorridorApplies: boolean
   showProfileName: boolean
   prefs: TastePrefs
+  regeneration: RegenerateWeek | null
+  sharedNote: string
   onSwap: (dayIndex: number, slot: MealType) => void
 }) {
   const t = useMessages()
@@ -233,6 +259,14 @@ function CurrentMeal({
               ? t.today.mealRemoved
               : t.today.nextOutsidePlan}
         </Hint>
+        {regeneration ? (
+          <>
+            <RegenerateButton week={regeneration} label={t.week.regenerate} />
+            {regeneration.error ? <Warn>{regeneration.error}</Warn> : null}
+          </>
+        ) : (
+          <Meta>{sharedNote}</Meta>
+        )}
       </Panel>
     )
   }

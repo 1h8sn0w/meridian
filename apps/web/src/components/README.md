@@ -10,8 +10,9 @@
 - **Екрани:** `AuthScreen` (вхід, реєстрація, OAuth), `FamilySetupScreen` (нова
   сім'я чи вступ за кодом), `FamilyScreen` (склад, запрошення,
   синхронізація, `SignInMethods`, вихід), `TodayScreen` (годинник і страва
-  поточного чи наступного прийому), `WeekScreen` (генерація й перегляд, вхід у
-  покупки, меню текстом), `CalendarScreen` (пн–нд і вибраний день, лише
+  поточного чи наступного прийому; без плану — перегенерація власнику),
+  `WeekScreen` (генерація й перегляд, вхід у покупки, меню текстом),
+  `CalendarScreen` (пн–нд і вибраний день, лише
   читання), `MealsScreen` (пул: фільтри, пошук, смаки, імпорт, набір),
   `RecipeScreen` (режим готування, дні в плані), `ShoppingScreen` (за період).
 - **Частини екранів:** `DayClock` (дуга доби з вікнами: значок і циферблат),
@@ -20,7 +21,7 @@
   («Профіль → страви → тиждень», дія в першого незробленого), `MealDetails`
   (БЖВ, «≈» — `macrosApprox`; інгредієнти, порції; `MealMarks`,
   `SourceIssues`), `MealForm`, `MealSearch` (для «Страв» і `SwapDialog`),
-  `SwapDialog`, `RecipeLink` (пам'ятає екран-джерело).
+  `SwapDialog`, `RecipeLink` (пам'ятає екран-джерело), `RegenerateWeek`.
 - **Імпорт і налаштування:** `PdfImportPanel`, `ProfilesSheet`,
   `MealHours` і `AntiRepeat` (вікна прийомів, антиповтор), `Reminders`
   (`MealReminders` — такт, `RemindersPanel`), `StarterSet` (`StarterSeed` —

@@ -1,12 +1,10 @@
 import { useState } from 'react'
-import { usePowerSync } from '@powersync/react'
 import {
   addDays,
   dateKey,
   dayInCorridor,
   formatCalories,
   formatDayCalories,
-  generateWeek,
   poolForProfile,
   poolShortageFor,
   portionOf,
@@ -29,20 +27,23 @@ import {
   useTastePrefs,
   useWeek,
 } from '../lib/data/queries'
-import { manualSwapsAhead, snackSettingDrift } from '../lib/data/model'
+import { snackSettingDrift } from '../lib/data/model'
 import type { DayView, WeekView } from '../lib/data/model'
-import { saveWeek } from '../lib/data/mutations'
 import { formatDayTitle, formatMoment } from '../lib/format'
 import { useMessages } from '../lib/i18n/use-messages'
 import { shareOrCopy } from '../lib/share'
 import { useNow } from '../lib/use-now'
 import { weekMenuText } from '../lib/week-share'
 import { AppShell } from './AppShell'
+import {
+  RegenerateButton,
+  RegenerateConfirm,
+  useRegenerateWeek,
+} from './RegenerateWeek'
 import { SlotRow } from './SlotRow'
 import { SwapDialog } from './SwapDialog'
 import { TasteMark } from './TodayScreen'
 import {
-  ArrowsClockwise,
   ArrowsLeftRight,
   CookingPot,
   ShareNetwork,
@@ -57,13 +58,11 @@ import {
   Meta,
   Panel,
   Problems,
-  Sheet,
   Tag,
   Warn,
 } from './ui'
 
 export function WeekScreen({ familyId }: { familyId: string }) {
-  const db = usePowerSync()
   const messages = useMessages()
   const t = messages.week
   const todayKey = dateKey(useNow())
@@ -88,49 +87,32 @@ export function WeekScreen({ familyId }: { familyId: string }) {
     todayKey,
   )
 
-  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [swapping, setSwapping] = useState<{
     dayIndex: number
     slot: MealType
   } | null>(null)
-  const [confirming, setConfirming] = useState(false)
   const [copied, setCopied] = useState(false)
 
   const sharedNote =
     profile && profile.sharedPlanWith ? t.sharedNote(owner?.name ?? '—') : null
 
-  const regenerate = async () => {
-    if (!owner || !ownerId) return
-    setBusy(true)
-    setError(null)
-    setCopied(false)
-    try {
-      const result = generateWeek(mealsRead.data, {
-        profile: owner,
-        prefs: prefsRead.data,
-        antiRepeatDays,
-        days: week.data?.params.days,
-        precedingDays: precedingMealIds(preceding, todayKey, windowSize),
-      })
-      if (!result.ok) {
-        setError(t.failure(result.error))
-        return
-      }
-      await saveWeek(db, familyId, {
-        ownerId,
-        startDate: todayKey,
-        plan: result,
-      })
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
-    } finally {
-      setBusy(false)
-    }
-  }
-
   const view = week.data
-  const swapsAhead = view ? manualSwapsAhead(view) : 0
+  const regeneration = useRegenerateWeek({
+    familyId,
+    ownerId,
+    owner,
+    meals: mealsRead.data,
+    prefs: prefsRead.data,
+    antiRepeatDays,
+    precedingDays: precedingMealIds(preceding, todayKey, windowSize),
+    view,
+    todayKey,
+    onStart: () => {
+      setError(null)
+      setCopied(false)
+    },
+  })
   const menuText = view ? weekMenuText(view.days) : ''
 
   const shareMenu = async () => {
@@ -177,22 +159,11 @@ export function WeekScreen({ familyId }: { familyId: string }) {
         </Panel>
       ) : (
         <Panel>
-          <Button
-            block
-            variant="primary"
-            disabled={busy || !!sharedNote || shortage.length > 0}
-            onClick={() =>
-              swapsAhead > 0 ? setConfirming(true) : void regenerate()
-            }
-          >
-            <ArrowsClockwise
-              aria-hidden
-              size={18}
-              weight="bold"
-              className={busy ? 'motion-safe:animate-spin' : ''}
-            />
-            {busy ? t.generating : view ? t.regenerate : t.generate}
-          </Button>
+          <RegenerateButton
+            week={regeneration}
+            label={view ? t.regenerate : t.generate}
+            disabled={!!sharedNote || shortage.length > 0}
+          />
 
           {view ? (
             <ButtonLink to="/shopping" block className="mt-2">
@@ -220,6 +191,7 @@ export function WeekScreen({ familyId }: { familyId: string }) {
               </ButtonLink>
             </>
           ) : null}
+          {regeneration.error ? <Warn>{regeneration.error}</Warn> : null}
           {error ? <Warn>{error}</Warn> : null}
           {sharedNote && !error ? <Meta>{sharedNote}</Meta> : null}
 
@@ -258,33 +230,7 @@ export function WeekScreen({ familyId }: { familyId: string }) {
         </Panel>
       ) : null}
 
-      {confirming ? (
-        <Sheet title={t.confirmTitle} onClose={() => setConfirming(false)}>
-          {(close) => (
-            <>
-              <p className="mb-4 mt-0 text-sm leading-relaxed text-muted">
-                {t.confirmText(swapsAhead)}
-              </p>
-              <div className="flex flex-col gap-2">
-                <Button
-                  block
-                  variant="primary"
-                  onClick={() => {
-                    close()
-                    void regenerate()
-                  }}
-                >
-                  <ArrowsClockwise aria-hidden size={18} weight="bold" />
-                  {t.confirm}
-                </Button>
-                <Button block onClick={close}>
-                  {messages.common.cancel}
-                </Button>
-              </div>
-            </>
-          )}
-        </Sheet>
-      ) : null}
+      <RegenerateConfirm week={regeneration} />
 
       {swapping && view ? (
         <SwapDialog
