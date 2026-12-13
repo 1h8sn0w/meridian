@@ -142,12 +142,9 @@ export const pl: Messages = {
   today: {
     current: 'Bieżący posiłek',
     noWindows: 'Brak pór posiłków — zegar dnia jest pusty.',
-    outsidePlan:
-      'Dzisiejszy dzień jest poza zapisanym planem — wygeneruj tydzień ponownie.',
-    mealRemoved:
-      'Danie z tego slotu usunięto z puli — wygeneruj tydzień ponownie.',
-    nextOutsidePlan:
-      'Następny posiłek jest już poza planem — wygeneruj tydzień ponownie.',
+    outsidePlan: 'Dzisiejszy dzień jest poza zapisanym planem.',
+    mealRemoved: 'Danie z tego slotu usunięto z puli.',
+    nextOutsidePlan: 'Następny posiłek jest już poza planem.',
     now: (type, until) => 'Teraz: ' + MEAL_TYPE[type] + ' (do ' + until + ')',
     next: (type, at, tomorrow) =>
       'Następnie: ' +

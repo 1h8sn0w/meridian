@@ -129,11 +129,9 @@ export const en: Messages = {
   today: {
     current: 'Current meal',
     noWindows: 'There are no meal times — the day clock is empty.',
-    outsidePlan: 'Today is outside the saved plan — regenerate the week.',
-    mealRemoved:
-      'The meal of this slot was removed from the pool — regenerate the week.',
-    nextOutsidePlan:
-      'The next meal is already outside the plan — regenerate the week.',
+    outsidePlan: 'Today is outside the saved plan.',
+    mealRemoved: 'The meal of this slot was removed from the pool.',
+    nextOutsidePlan: 'The next meal is already outside the plan.',
     now: (type, until) => 'Now: ' + MEAL_TYPE[type] + ' (until ' + until + ')',
     next: (type, at, tomorrow) =>
       'Next: ' +
