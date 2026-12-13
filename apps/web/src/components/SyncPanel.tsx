@@ -161,6 +161,7 @@ function SyncDetails() {
       {connectFailure ? null : (
         <div className="mb-3.5">
           <Button
+            block
             disabled={!online || syncing}
             onClick={() => {
               setRequestedAt(new Date())
