@@ -21,7 +21,7 @@ export function SlotRow({
   return (
     <div className="flex items-center gap-3 border-b border-line py-2.5 last:border-b-0 last:pb-0">
       {slotView.meal && slotView.hasPhoto ? (
-        <SlotPhoto mealId={slotView.mealId} />
+        <MealPhoto mealId={slotView.mealId} className="size-10" />
       ) : null}
       <span className="min-w-0 flex-1">
         <span className="block text-xs text-muted">
@@ -58,10 +58,18 @@ export function SlotRow({
   )
 }
 
-function SlotPhoto({ mealId }: { mealId: string }) {
+export function MealPhoto({
+  mealId,
+  className,
+}: {
+  mealId: string
+  className: string
+}) {
   const photo = useRecipePhoto(mealId)
   return (
-    <span className="size-10 shrink-0 overflow-hidden rounded-2xl bg-app">
+    <span
+      className={`${className} shrink-0 overflow-hidden rounded-2xl bg-app`}
+    >
       {photo ? (
         <img
           src={photo}
