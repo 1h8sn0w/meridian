@@ -202,7 +202,8 @@
 ### TodayScreen
 
 «Далі сьогодні» — пізніші вікна (`windowsAfter`); після вечері — завтра.
-Заміна слота — `precedingMealIds`, як `WeekScreen`.
+Заміна слота — `precedingMealIds`, як `WeekScreen`. Фото поточної страви —
+лише за `hasPhoto` слота, місце під нього є до читання рецепта.
 
 ### SlotRow
 

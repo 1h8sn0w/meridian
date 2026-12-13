@@ -37,7 +37,7 @@ import { MealHoursPanel } from './MealHours'
 import { ProfilesSheet } from './ProfilesSheet'
 import { RecipeLink } from './RecipeLink'
 import { RemindersPanel } from './Reminders'
-import { SlotRow } from './SlotRow'
+import { MealPhoto, SlotRow } from './SlotRow'
 import { SwapDialog } from './SwapDialog'
 import { ArrowsLeftRight, Heart, Prohibit } from '@phosphor-icons/react'
 import { Button, Hint, Panel, Problems, Tag } from './ui'
@@ -254,6 +254,10 @@ function CurrentMeal({
         <p className="m-0">
           <Tag tone="accent">{label}</Tag>
         </p>
+
+        {slotView?.hasPhoto ? (
+          <MealPhoto mealId={meal.id} className="mt-3 block h-40 w-full" />
+        ) : null}
 
         <div className="flex items-end justify-between gap-3 border-b border-line pb-4 pt-3">
           <div className="min-w-0 flex-auto">
