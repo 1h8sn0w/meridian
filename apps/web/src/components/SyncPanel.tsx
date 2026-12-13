@@ -185,7 +185,9 @@ function SyncDetails() {
         <div className="mb-3.5">
           <ErrorText failure={connectFailure} />
           <div className="mt-3">
-            <Button onClick={retryConnect}>{retry}</Button>
+            <Button block onClick={retryConnect}>
+              {retry}
+            </Button>
           </div>
         </div>
       ) : null}
