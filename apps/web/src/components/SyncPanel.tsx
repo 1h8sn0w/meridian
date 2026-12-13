@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { usePowerSync, useQuery, useStatus } from '@powersync/react'
+import { ArrowsClockwise } from '@phosphor-icons/react'
 import { rejectionFailure, syncFailure } from '../lib/messages'
 import type { Failure } from '../lib/messages'
 import { useSyncState } from '../lib/powersync/provider'
 import { SYNCED_TABLES } from '../lib/powersync/schema'
+import type { SyncEvent } from '../lib/powersync/sync-log'
+import type { Messages } from '../lib/i18n/uk'
 import { LocalDbPending } from './RequireLocalDb'
 import { Button, ErrorText, Hint, Panel } from './ui'
 import { intlLocale } from '../lib/i18n/locale'
@@ -11,11 +14,25 @@ import { useMessages } from '../lib/i18n/use-messages'
 
 const REJECTED_SHOWN = 5
 
-function formatTime(date: Date): string {
+function formatTime(date: Date, withSeconds = false): string {
   return new Intl.DateTimeFormat(intlLocale(), {
     hour: '2-digit',
     minute: '2-digit',
+    second: withSeconds ? '2-digit' : undefined,
   }).format(date)
+}
+
+function subscribeOnline(listener: () => void): () => void {
+  window.addEventListener('online', listener)
+  window.addEventListener('offline', listener)
+  return () => {
+    window.removeEventListener('online', listener)
+    window.removeEventListener('offline', listener)
+  }
+}
+
+function useOnline(): boolean {
+  return useSyncExternalStore(subscribeOnline, () => navigator.onLine)
 }
 
 function Row({
@@ -83,9 +100,11 @@ function SyncDetails() {
   const t = messages.sync
   const retry = messages.common.retry
   const status = useStatus()
-  const { connectFailure, retryConnect, rejected, dismissRejected } =
+  const { connectFailure, retryConnect, rejected, dismissRejected, log } =
     useSyncState()
+  const online = useOnline()
   const [pending, setPending] = useState<number | null>(null)
+  const [requestedAt, setRequestedAt] = useState<Date | null>(null)
 
   useEffect(() => {
     let stale = false
@@ -115,6 +134,14 @@ function SyncDetails() {
       : status.connecting
         ? t.connecting
         : t.offline
+  const syncing =
+    requestedAt !== null &&
+    failing === null &&
+    !(
+      status.connected &&
+      status.lastSyncedAt !== undefined &&
+      status.lastSyncedAt >= requestedAt
+    )
 
   return (
     <Panel title={t.title}>
@@ -131,6 +158,28 @@ function SyncDetails() {
           <Row label={t.pending} value={String(pending)} />
         ) : null}
       </div>
+      {connectFailure ? null : (
+        <div className="mb-3.5">
+          <Button
+            disabled={!online || syncing}
+            onClick={() => {
+              setRequestedAt(new Date())
+              retryConnect()
+            }}
+          >
+            <ArrowsClockwise
+              aria-hidden
+              size={18}
+              weight="bold"
+              className={syncing ? 'motion-safe:animate-spin' : ''}
+            />
+            {syncing ? t.syncing : t.syncNow}
+          </Button>
+          {online ? null : (
+            <p className="m-0 mt-2 text-xs text-subtle">{t.syncNowOffline}</p>
+          )}
+        </div>
+      )}
       {connectFailure ? (
         <div className="mb-3.5">
           <ErrorText failure={connectFailure} />
@@ -162,7 +211,44 @@ function SyncDetails() {
           <p className="m-0 mt-2 text-xs text-subtle">{t.retrying}</p>
         </div>
       ) : null}
+      <details className="mb-3.5">
+        <summary className="cursor-pointer text-sm text-muted">
+          {t.log(log.length)}
+        </summary>
+        {log.length ? (
+          <ol className="m-0 mt-2 list-none p-0">
+            {log.map((event, i) => (
+              <li
+                key={log.length - i}
+                className="flex gap-3 border-b border-line py-1.5 text-sm last:border-b-0"
+              >
+                <span className="font-mono text-xs leading-5 tabular-nums text-muted">
+                  {formatTime(event.at, true)}
+                </span>
+                <span>{eventText(event, t.event)}</span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="m-0 mt-2 text-xs text-subtle">{t.logEmpty}</p>
+        )}
+      </details>
       <Hint>{t.hint}</Hint>
     </Panel>
   )
+}
+
+function eventText(event: SyncEvent, t: Messages['sync']['event']): string {
+  switch (event.kind) {
+    case 'connected':
+    case 'disconnected':
+      return t[event.kind]
+    case 'received':
+      return t.received(event.records)
+    case 'sent':
+      return t.sent(event.changes)
+    case 'failed':
+    case 'rejected':
+      return event.failure.text
+  }
 }

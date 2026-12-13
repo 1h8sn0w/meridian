@@ -404,6 +404,28 @@ export const pl: Messages = {
     understood: 'Rozumiem',
     retrying: 'Aplikacja sama ponawia próby; gdy serwer odpowie, błąd zniknie.',
     hint: 'Aplikacja czyta i zapisuje lokalną bazę danych, więc działa bez sieci. Zmiany trafiają na serwer, gdy tylko sieć wróci.',
+    syncNow: 'Synchronizuj teraz',
+    syncing: 'Synchronizujemy…',
+    syncNowOffline: 'Brak sieci — synchronizacja ruszy sama, gdy sieć wróci.',
+    log: (n) => 'Dziennik zdarzeń (' + n + ')',
+    logEmpty: 'W tej sesji nie było jeszcze zdarzeń.',
+    event: {
+      connected: 'Połączono z serwerem',
+      disconnected: 'Rozłączono z serwerem',
+      received: (records) =>
+        'Odebrano dane' +
+        (records
+          ? ': ' +
+            records +
+            ' ' +
+            plural(records, 'rekord', 'rekordy', 'rekordów')
+          : ''),
+      sent: (changes) =>
+        'Wysłano ' +
+        changes +
+        ' ' +
+        plural(changes, 'zmianę', 'zmiany', 'zmian'),
+    },
   },
   errors: {
     auth: {

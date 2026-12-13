@@ -419,6 +419,23 @@ export const de: Messages = {
     retrying:
       'Die App versucht es selbst weiter; sobald der Server antwortet, verschwindet der Fehler.',
     hint: 'Die App liest und schreibt die lokale Datenbank und funktioniert daher ohne Netz. Änderungen gehen an den Server, sobald das Netz zurück ist.',
+    syncNow: 'Jetzt synchronisieren',
+    syncing: 'Synchronisiere…',
+    syncNowOffline:
+      'Kein Netz — die Synchronisierung startet von selbst, sobald es zurück ist.',
+    log: (n) => 'Ereignisprotokoll (' + n + ')',
+    logEmpty: 'In dieser Sitzung gab es noch keine Ereignisse.',
+    event: {
+      connected: 'Mit dem Server verbunden',
+      disconnected: 'Vom Server getrennt',
+      received: (records) =>
+        'Daten empfangen' +
+        (records
+          ? ': ' + records + ' ' + plural(records, 'Eintrag', 'Einträge')
+          : ''),
+      sent: (changes) =>
+        changes + ' ' + plural(changes, 'Änderung', 'Änderungen') + ' gesendet',
+    },
   },
   errors: {
     auth: {

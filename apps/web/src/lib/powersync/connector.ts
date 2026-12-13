@@ -88,6 +88,7 @@ export function createConnector(
   source: Pick<TokenSource, 'get'>,
   endpoint: string,
   onRejected: (rejection: Rejection) => void,
+  onSent: (changes: number) => void = () => undefined,
 ): PowerSyncBackendConnector {
   return {
     async fetchCredentials(): Promise<PowerSyncCredentials | null> {
@@ -118,6 +119,7 @@ export function createConnector(
           if (error) throw error
         }
         await transaction.complete()
+        onSent(transaction.crud.length)
       } catch (error) {
         const code = fatalCode(error)
         if (code === null) throw error
