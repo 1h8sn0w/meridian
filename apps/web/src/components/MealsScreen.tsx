@@ -1,13 +1,21 @@
 import { useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { usePowerSync } from '@powersync/react'
-import { MEAL_TYPES, formatPortionCalories } from '@meridian/core'
+import { MEAL_TYPES, dateKey, formatPortionCalories } from '@meridian/core'
 import type { Meal } from '@meridian/core'
-import { prefOf, useMeals, useTastePrefs } from '../lib/data/queries'
+import { useActiveProfile } from '../lib/active-profile'
+import {
+  prefOf,
+  useMeals,
+  usePlannedMealIds,
+  useProfiles,
+  useTastePrefs,
+} from '../lib/data/queries'
 import { clearMeals, setMealPref } from '../lib/data/mutations'
 import { useMessages } from '../lib/i18n/use-messages'
 import { mealMatches } from '../lib/meals-search'
 import type { MealsFilter, MealsSearch } from '../lib/meals-search'
+import { useNow } from '../lib/use-now'
 import { AppShell } from './AppShell'
 import { MealMarks } from './MealDetails'
 import { MealForm } from './MealForm'
@@ -16,6 +24,7 @@ import { PdfImportPanel } from './PdfImportPanel'
 import { RecipeLink } from './RecipeLink'
 import { StarterOffer } from './StarterSet'
 import {
+  CalendarDots,
   FilePdf,
   Heart,
   PencilSimple,
@@ -33,6 +42,7 @@ import {
   InfoText,
   Panel,
   Problems,
+  Tag,
   Warn,
 } from './ui'
 
@@ -42,6 +52,8 @@ export function MealsScreen({ familyId }: { familyId: string }) {
   const t = messages.meals
   const mealsRead = useMeals()
   const prefsRead = useTastePrefs()
+  const { planOwnerId } = useActiveProfile(useProfiles().data)
+  const plannedRead = usePlannedMealIds(planOwnerId, dateKey(useNow()))
   const search = useSearch({ from: '/meals' })
   const filter = search.filter ?? 'all'
   const gerdOnly = search.gerd ?? false
@@ -165,7 +177,9 @@ export function MealsScreen({ familyId }: { familyId: string }) {
 
   return (
     <AppShell title={title} subtitle={subtitle}>
-      <Problems of={[mealsRead.problems, prefsRead.problems]} />
+      <Problems
+        of={[mealsRead.problems, prefsRead.problems, plannedRead.problems]}
+      />
 
       <Panel>
         {meals.length ? (
@@ -265,6 +279,15 @@ export function MealsScreen({ familyId }: { familyId: string }) {
                 >
                   <div className="text-sm font-medium leading-snug transition-colors group-hover:text-accent">
                     {meal.name} <MealMarks meal={meal} />
+                    {plannedRead.data.has(meal.id) ? (
+                      <>
+                        {' '}
+                        <Tag tone="accent">
+                          <CalendarDots aria-hidden size={12} weight="bold" />
+                          {messages.recipe.inPlan}
+                        </Tag>
+                      </>
+                    ) : null}
                   </div>
                   <div className="mt-0.5 text-xs text-muted">
                     {calories ? (

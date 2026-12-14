@@ -298,6 +298,14 @@ export function mealDates(
     )
 }
 
+export function plannedMealIds(slotRows: ReadonlyArray<Row>): Set<string> {
+  return new Set(
+    [...buildCalendarDays(slotRows, new Map()).values()].flatMap((day) =>
+      day.slots.map((view) => view.mealId),
+    ),
+  )
+}
+
 export function toWeekPlan(
   view: WeekView,
   portion: PortionLetter | null,
