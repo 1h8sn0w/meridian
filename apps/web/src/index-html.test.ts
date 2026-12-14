@@ -49,6 +49,12 @@ test('прев’ю посилання: Open Graph і Twitter на місці, �
   assert.equal(metaContent('name', 'twitter:image'), APP_URL + '/og-image.png')
 })
 
+test('<title> той самий, що og:title і twitter:title: його пошук показує у видачі', () => {
+  const title = /<title>([^<]*)<\/title>/.exec(html)?.[1]
+  assert.equal(title, metaContent('property', 'og:title'))
+  assert.equal(title, metaContent('name', 'twitter:title'))
+})
+
 test('у index.html немає інших виразів шаблону, ніж APP_URL і перемикач індексації', () => {
   const expressions = html.match(/\{\{[^}]*\}\}/g) ?? []
   assert.deepEqual(
