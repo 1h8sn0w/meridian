@@ -44,7 +44,7 @@ export function useJustBought() {
     focusedRow.current = null
     if (document.activeElement !== document.body) return
     const rows = document.querySelectorAll<HTMLElement>(TO_BUY_ROW)
-    rows[neighbourIndex(row.index, rows.length)]?.focus()
+    if (rows.length) rows[neighbourIndex(row.index, rows.length)].focus()
   }, [justBought])
 
   return { justBought, markBought }
