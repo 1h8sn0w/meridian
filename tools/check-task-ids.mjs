@@ -1,8 +1,6 @@
 import { isMain, readRepoFile, repoFiles } from './check-comments.mjs'
 
-export const TRACKER_REF = /\bMER-\d+|linear\.app/
-
-const BINARY = /\.(png|jpe?g|gif|webp|bmp|avif|ico|woff2?|ttf|pdf)$/
+const TRACKER_REF = /\bMER-\d+|linear\.app/
 
 export function trackerRefLines(text) {
   return text
@@ -11,7 +9,7 @@ export function trackerRefLines(text) {
 }
 
 if (isMain(import.meta.url)) {
-  const found = repoFiles((file) => !BINARY.test(file)).flatMap((file) =>
+  const found = repoFiles(() => true).flatMap((file) =>
     trackerRefLines(readRepoFile(file)).map((line) => `${file}:${line}`),
   )
   if (found.length) {
