@@ -33,7 +33,7 @@ CREATE INDEX "family_member_family_id_idx" ON "family_member" USING btree ("fami
 CREATE POLICY "family_invite_family" ON "family_invite" AS PERMISSIVE FOR ALL TO "authenticated" USING (family_id = public.current_family_id()) WITH CHECK (family_id = public.current_family_id());--> statement-breakpoint
 CREATE POLICY "family_member_family" ON "family_member" AS PERMISSIVE FOR ALL TO "authenticated" USING (family_id = public.current_family_id()) WITH CHECK (family_id = public.current_family_id());--> statement-breakpoint
 
--- MER-45 · Auth: сім'я в токені.
+-- Auth: сім'я в токені.
 --
 -- Зверху — згенерована частина (таблиці, індекси, RLS), знизу — дописане
 -- руками: чек-лист «якщо додаєте таблицю» з README плюс те, заради чого вся
@@ -63,15 +63,15 @@ AS $$
 $$;
 --> statement-breakpoint
 COMMENT ON FUNCTION public.current_user_id() IS
-  'Акаунт поточного клієнта з claim sub у JWT (MER-45).';
+  'Акаунт поточного клієнта з claim sub у JWT.';
 --> statement-breakpoint
 
 -- --- 2 · Хук доступу: family_id в токені -----------------------------------
 -- Те, без чого вся схема мовчить. `public.current_family_id()` читає claim
--- `family_id`, sync-правила PowerSync (MER-46) читають його ж. Не налаштувати
+-- `family_id`, sync-правила PowerSync читають його ж. Не налаштувати
 -- хук — і синхронізація віддає порожньо, не сказавши ані слова.
 --
--- MER-44 лишав відкритим питання, де саме житиме claim: верхнім рівнем чи в
+-- `0000_bootstrap.sql` лишав відкритим питання, де саме житиме claim: верхнім рівнем чи в
 -- `app_metadata`. Відповідь — ВЕРХНІМ РІВНЕМ. Так робить документований приклад
 -- RBAC Supabase, так простіше правилам PowerSync, і `current_family_id()`
 -- перевіряє його першим. Другу гілку (app_metadata) там лишаємо як була: вона
@@ -118,7 +118,7 @@ END;
 $$;
 --> statement-breakpoint
 COMMENT ON FUNCTION public.custom_access_token_hook(jsonb) IS
-  'Custom Access Token Hook GoTrue: кладе family_id у claims (MER-45).';
+  'Custom Access Token Hook GoTrue: кладе family_id у claims.';
 --> statement-breakpoint
 -- Postgres роздає EXECUTE на нові функції ролі PUBLIC — для SECURITY DEFINER це
 -- обов'язково забрати першим ділом.
@@ -176,7 +176,7 @@ END;
 $$;
 --> statement-breakpoint
 COMMENT ON FUNCTION public.create_family(text) IS
-  'Створює сім''ю й робить поточний акаунт її членом (MER-45).';
+  'Створює сім''ю й робить поточний акаунт її членом.';
 --> statement-breakpoint
 
 -- --- 4 · Запрошення --------------------------------------------------------
@@ -225,7 +225,7 @@ END;
 $$;
 --> statement-breakpoint
 COMMENT ON FUNCTION public.create_family_invite() IS
-  'Одноразовий код запрошення в сім''ю поточного акаунта, дійсний 7 днів (MER-45).';
+  'Одноразовий код запрошення в сім''ю поточного акаунта, дійсний 7 днів.';
 --> statement-breakpoint
 
 -- Приймає запрошення. Той, хто приймає, ще не має сім'ї — отже, і claim, отже,
@@ -286,7 +286,7 @@ END;
 $$;
 --> statement-breakpoint
 COMMENT ON FUNCTION public.accept_family_invite(text) IS
-  'Приймає код запрошення й робить поточний акаунт членом сім''ї (MER-45).';
+  'Приймає код запрошення й робить поточний акаунт членом сім''ї.';
 --> statement-breakpoint
 
 -- Три функції вище викликає клієнт через PostgREST, тож EXECUTE потрібен
@@ -329,7 +329,7 @@ GRANT SELECT, INSERT, UPDATE ON TABLE "family_member", "family_invite"
 GRANT SELECT ON TABLE "family_member", "family_invite" TO powersync_role;
 --> statement-breakpoint
 
--- Публікація перелічує таблиці явно (рішення MER-43), тож нову треба додавати
+-- Публікація перелічує таблиці явно (рішення «стек одним файлом»), тож нову треба додавати
 -- руками — інакше вона мовчки не поїде на пристрої.
 DO $$
 BEGIN

@@ -236,7 +236,7 @@ const MEAL_TABLE =
   ' source TEXT, portions TEXT, gerd INTEGER, source_issues TEXT,' +
   ' deleted_at TEXT)'
 
-test('MER-79: страва зберігає й оновлює цифри порцій Ж і Ч окремо', async () => {
+test('страва зберігає й оновлює цифри порцій Ж і Ч окремо', async () => {
   const { sqlite, db } = sqliteDb(MEAL_TABLE)
   const input: MealInput = {
     name: 'Гречка',
@@ -272,7 +272,7 @@ test('MER-79: страва зберігає й оновлює цифри пор�
   assert.equal(read().caloriesApprox, false)
 })
 
-test('MER-141: правка калорій знімає лише «≈» калорій, правка БЖВ — лише «≈» БЖВ', async () => {
+test('правка калорій знімає лише «≈» калорій, правка БЖВ — лише «≈» БЖВ', async () => {
   const { sqlite, db } = sqliteDb(MEAL_TABLE)
   const input: MealInput = {
     name: 'Коктейль',

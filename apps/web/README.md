@@ -22,7 +22,7 @@ pnpm dev                      # http://localhost:3000
 ```
 
 `pnpm dev` працює і з кореня, і з `apps/web`: `@meridian/core` приходить через
-`workspace:*` вихідними `.ts`, збирати його заздалегідь не треба (MER-104).
+`workspace:*` вихідними `.ts`, збирати його заздалегідь не треба.
 
 **Одне походження без змінних.** Клієнт ходить на `/auth`, `/rest` і `/sync`
 відносно сторінки — у стеку їх роздає Caddy. `pnpm dev` проксує ті самі шляхи
@@ -30,11 +30,11 @@ pnpm dev                      # http://localhost:3000
 [`.env.example`](.env.example)) і підміняє `Origin` на адресу стека: Better
 Auth пускає лише `APP_URL`. Cookie входу ставляться на `localhost:3000`.
 
-## Публічний конфіг береться рантаймом (MER-45)
+## Публічний конфіг береться рантаймом
 
 Адрес і ключів браузеру не треба (одне походження). Рантаймом приходять
 мить запуску (`PUBLIC_RELEASE_AT`), назва (`PUBLIC_APP_NAME`) і контакт
-(`PUBLIC_LEGAL_CONTACT`, MER-216). У стеку їх вписує в `public/env.js` **Caddy** —
+(`PUBLIC_LEGAL_CONTACT`). У стеку їх вписує в `public/env.js` **Caddy** —
 директивою `templates` ([`infra/caddy/Caddyfile`](../../infra/caddy/Caddyfile)),
 зі свого оточення (`compose.yaml`). Тому один образ їде на будь-який self-host
 без перезбірки, і заповнювати не треба нічого.
@@ -47,7 +47,7 @@ Auth пускає лише `APP_URL`. Cookie входу ставляться н�
 задавати.** Запечене значення перебило б те, що прийшло рантаймом;
 докер-контекст `.env` і так не бачить (`.dockerignore`).
 
-## Прев'ю посилання й пошук (MER-183, MER-184)
+## Прев'ю посилання й пошук
 
 Мети в `index.html` статичні: краулери JS не виконують.
 Абсолютні адреси (`og:url`, `og:image`, canonical, JSON-LD) і `robots` за
@@ -71,10 +71,10 @@ Auth пускає лише `APP_URL`. Cookie входу ставляться н�
 | `src/lib` | Логіка пристрою: вхід, годинник дня, нагадування, стартовий набір ([README](src/lib/README.md)) |
 | `src/lib/data` | Читання (`queries.ts`) і записи (`mutations.ts`) локальної бази ([README](src/lib/data/README.md)) |
 | `src/lib/powersync` | Клієнтська схема, конектор до PostgREST, життєвий цикл React ([README](src/lib/powersync/README.md)) |
-| `src/styles.css` | Єдиний Tailwind у репозиторії (MER-53): токени в `@theme`, без preflight |
-| `public` | Маніфест, іконки, шрифти (`fonts/`) та service worker (MER-51) — віддаються як є |
+| `src/styles.css` | Єдиний Tailwind у репозиторії: токени в `@theme`, без preflight |
+| `public` | Маніфест, іконки, шрифти (`fonts/`) та service worker — віддаються як є |
 
-## Типографіка (MER-222)
+## Типографіка
 
 UI — **Fixel Text** (MacPaw); wordmark «Meridian» — **Nyght Serif** Medium
 (Maksym Kobuzan / Tunera, OFL). `woff2` у `public/fonts/` і SHELL-кеші
@@ -85,7 +85,7 @@ UI — **Fixel Text** (MacPaw); wordmark «Meridian» — **Nyght Serif** Medium
 `recipe.$mealId.tsx` дає `key` за `mealId` (інакше кадр/форма чужої страви).
 Домен — у [`packages/core`](../../packages/core).
 
-## Локальна база (MER-46, MER-49)
+## Локальна база
 
 Джерело істини для інтерфейсу — SQLite на пристрої: екрани читають реактивними
 запитами й не чекають мережі ніколи. Читання й записи —
@@ -93,7 +93,7 @@ UI — **Fixel Text** (MacPaw); wordmark «Meridian» — **Nyght Serif** Medium
 [`src/lib/powersync`](src/lib/powersync/README.md), серверні правила —
 [`infra/powersync`](../../infra/powersync/README.md).
 
-## Стилі (MER-53)
+## Стилі
 
 **Tailwind у репозиторії рівно один — тут:** плагін `@tailwindcss/vite`, точка
 входу `src/styles.css`, конфігурація в CSS. Не відроджувати CLI-збірку V1,
@@ -115,7 +115,7 @@ Play CDN, PostCSS чи JS-конфіг.
 - `stagger` не затримує `<dialog>` усередині `<main>` — модальний аркуш інакше
   лишався б прозорим. Скло шапки (`header-glass`) дає анімація від прокрутки;
   без неї скло є одразу. `prefers-reduced-transparency` вимикає прозорість.
-- **Небо й смуга прокрутки** (`Sky`, MER-115). Небо (`--sky-paint`) —
+- **Небо й смуга прокрутки** (`Sky`). Небо (`--sky-paint`) —
   нерухомий `body::before` у `100vw`; на `<html>` лише `--sky-bottom` (iOS без
   `background-attachment: fixed`). Під смугу зарезервовано місце
   (`scrollbar-gutter: stable`). Класичну доріжку Chromium і Safari фарбують
@@ -129,7 +129,7 @@ Play CDN, PostCSS чи JS-конфіг.
   Після заміни typography-токенів перевіряти line-height, переповнення на
   мобільній ширині й межі breakpoint.
 
-## PWA і офлайн (MER-51)
+## PWA і офлайн
 
 Дані офлайну не потребують уже давно — екрани читають базу на пристрої. Тут
 лише оболонка: маніфест, іконки й service worker лежать у `public/` і їдуть у
@@ -183,10 +183,10 @@ pnpm preview    # роздати dist/ локально (конфіг — із �
 застосунок немає. Адреси маршрутів (`/week`, `/recipe/…`) Caddy віддає тим самим
 `index.html` (`try_files`), а далі маршрут веде роутер у браузері.
 
-## Без нативної оболонки (MER-150)
+## Без нативної оболонки
 
-Телефони — лише PWA (рішення 2026-11-04). Capacitor з MER-50 прибрали в
-MER-150; відновлювати — з історії git. Межа PWA: iOS може витерти
+Телефони — лише PWA (рішення 2026-11-04). Нативну оболонку на Capacitor
+прибрали; відновлювати — з історії git. Межа PWA: iOS може витерти
 OPFS/IndexedDB (LRU) → порожня база до sync.
 
 ## Перевірки
@@ -204,7 +204,7 @@ pnpm test
 запустіть перед комітом одне з двох, інакше `typecheck` не знайде маршрут у
 дереві.
 
-### Чому `tsconfig.json` не розширює кореневий (MER-71)
+### Чому `tsconfig.json` не розширює кореневий
 
 `tsconfig.base.json` — для ядра: `NodeNext`, `lib` без DOM,
 `noUncheckedIndexedAccess` (тут свідомо вимкнено — на це покладається

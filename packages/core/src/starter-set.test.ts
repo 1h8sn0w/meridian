@@ -173,7 +173,7 @@ test('межі — ті самі, що в схемі БД', () => {
   assert.match(
     errorOf(withMeal({ ...withNutrition('Ч', {}), caloriesApprox: true })),
     /caloriesApprox/,
-    '«≈» без числа — позначка ні про що (MER-26).',
+    '«≈» без числа — позначка ні про що.',
   )
   const approxW = parseStarterSet(
     withMeal({
@@ -184,7 +184,7 @@ test('межі — ті самі, що в схемі БД', () => {
   assert.ok(approxW.ok, '«≈» з цифрою лише порції Ж — валідна оцінка')
 })
 
-test('MER-141: macrosApprox необов’язкове — без нього БЖВ точні, з ним має бути хоч одне з БЖВ', () => {
+test('macrosApprox необов’язкове — без нього БЖВ точні, з ним має бути хоч одне з БЖВ', () => {
   const plain = parseStarterSet(withMeal({}, 'macrosApprox'))
   assert.ok(plain.ok, plain.ok ? '' : plain.error)
   assert.equal(plain.set.meals[0]?.macrosApprox, false)
@@ -210,7 +210,7 @@ test('MER-141: macrosApprox необов’язкове — без нього Б
   )
 })
 
-test('MER-179: photoPath і sourceUrl необов’язкові — без них null, зі значенням перевіряються', () => {
+test('photoPath і sourceUrl необов’язкові — без них null, зі значенням перевіряються', () => {
   const plain = parseStarterSet(example)
   assert.ok(plain.ok)
   const [first] = plain.set.meals

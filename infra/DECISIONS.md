@@ -11,15 +11,15 @@ Docker Compose стека, Caddy, PowerSync, образ застосунку й 
 | `../.env.example` | Необов'язковий: усе має типові значення. Секретів тут немає й не буде |
 | `init/generate-secrets.mjs` | Дописує відсутні секрети в спільний том, прибирає застарілі й щоразу переписує `postgrest.conf` |
 | `db/roles.sql` | Паролі службових ролей Postgres — раз, під час ініціалізації бази |
-| `images/*.Dockerfile` | Похідні образи `init`, `db` (його ж бере `migrate`), `powersync`: свіжі пакети Alpine (нижче, MER-181); `auth` — сервіс входу `apps/auth` (MER-200) |
+| `images/*.Dockerfile` | Похідні образи `init`, `db` (його ж бере `migrate`), `powersync`: свіжі пакети Alpine (нижче); `auth` — сервіс входу `apps/auth` |
 | `web.Dockerfile` | Образ `caddy`: Caddy зі статичною збіркою `apps/web`. Контекст збірки — корінь репозиторію ([README](caddy/README.md#образ-застосунку)) |
 | `caddy-build/main.go` | Точка входу Caddy для власної збірки бінарника ([README](caddy/README.md#що-всередині-образу)) |
 | `caddy/Caddyfile` | Єдиний вхід: одне походження, чотири маршрути ([README](caddy/README.md)) |
 | `powersync/` | Конфіг PowerSync Service і правила синхронізації ([README](powersync/README.md)) |
 | `compose.prebuilt.yaml` | Накладка: образи стека, крім бази, готовими з Docker Hub замість збірки |
-| `starter-set.example.json` | Вигаданий приклад стартового набору страв (MER-77) — формат і перевірка, не дані |
+| `starter-set.example.json` | Вигаданий приклад стартового набору страв — формат і перевірка, не дані |
 
-## Стек одним файлом (MER-43)
+## Стек одним файлом
 
 **`docker compose up` у корені — і нуль ручних кроків.** Один `compose.yaml`,
 сім сервісів: секрети генеруються самі (`init`), схема накочується сама
@@ -36,54 +36,53 @@ Dockerfile офіційного образу (`caddyserver/caddy-docker`). Ін�
 
 ### compose.yaml
 
-- **Версії образів (MER-171)** — найсвіжіші, без CVE, для яких уже є
+- **Версії образів** — найсвіжіші, без CVE, для яких уже є
   виправлення. Тег стороннього образу живе в
   `FROM` його `images/*.Dockerfile`, у `compose.yaml` — лише PostgREST. Новий
   тег — це реліз-нотатки й міграції між версіями (PowerSync мігрує свої
   таблиці на старті), потім стек із наявним томом і з нуля: вхід, `create_family`, запис через
   PostgREST, `rpc/starter_set`, потік sync. Мажор Postgres лишається 17.
   Том іншого образу Postgres не переноситься файлами — лише дампом
-  (розділ «Замінено» нижче, MER-202).
+  (розділ «Замінено» нижче).
 - **`$$` в оболонках сервісів** — екранований долар: Compose перетворює його
   на `$`, і змінна доходить до `sh` нерозкритою. Один `$` Compose підставив би
   сам, порожнім рядком.
-- **`db`:** `postgres:17` (MER-202). `POSTGRES_PASSWORD`
+- **`db`:** `postgres:17`. `POSTGRES_PASSWORD`
   з `app.env` іде в оточення як є. `roles.sql` — у
   `docker-entrypoint-initdb.d/99-roles.sql`, лише на порожньому томі: ролі
   `anon`, `authenticated`, `authenticator` до міграцій. `wal_level=logical`
   у команді. `gosu` з образу
   прибрано (`setpriv`), фінальна стадія `flat` — `FROM scratch`: інакше Scout
   лишає Go stdlib з батьківського шару. `apt-get upgrade` — у стадії
-  `runtime` (MER-231): саме її CI збирає без кешу (`no-cache-filters`),
+  `runtime`: саме її CI збирає без кешу (`no-cache-filters`),
   тож свіжі пакети з `trixie-security` приходять із кожною збіркою.
   Доки стадія звалася `src`, кеш `type=gha` тримав старий `upgrade` аж
   до нового `postgres:17`, і `glibc` `deb13u6` в образ не потрапляла. Порт
   назовні не публікується.
 - **`migrate`** бере той самий образ, що й `db` (у ньому вже є `psql`).
   Стартовий набір монтується з `STARTER_SET_FILE`; не задано — демо-набір
-  `infra/demo-set.json` (MER-179), без набору — `/dev/null`.
+  `infra/demo-set.json`, без набору — `/dev/null`.
   `create_host_path: false` — хибний шлях зупиняє запуск, а не створює
   порожній каталог.
-- **`auth`** — Better Auth (`apps/auth`, MER-200): роль `meridian_auth`,
+- **`auth`** — Better Auth (`apps/auth`): роль `meridian_auth`,
   `DATABASE_URL` збирає оболонка з `POSTGRES_PASSWORD`. Healthcheck —
   `GET /auth/ok` через `node -e fetch` (без `wget`). `rest` і `powersync`
   чекають на `auth: service_healthy`: ключ підпису має бути в `authn.jwks` до
   першого запиту ([README](../apps/auth/README.md#ensuresigningkey)). Закрита
-  реєстрація, ліміти й OAuth — MER-203 і MER-205; до них реєстрація відкрита.
+  реєстрація, ліміти й OAuth — у [README](../apps/auth/README.md).
 - **`powersync`:** імена `PS_*` обов'язкові — `!env` у `service.yaml` приймає
   лише їх. Healthcheck смикає HTTP-пробу `/probes/liveness`
   (`healthcheck.probes.use_http` у `service.yaml`).
 - **`caddy`:** `APP_HOST` (хост із `APP_URL`, `sed` в оболонці) — для
-  `default_sni`. Порт усередині = порт ззовні (MER-74): Caddy слухає порт з
+  `default_sni`. Порт усередині = порт ззовні: Caddy слухає порт з
   `APP_URL`, без нього — `HTTP_PORT`/`HTTPS_PORT`, тож `${HTTP_PORT}:80`
   відкрив би назовні порт, на якому ніхто не слухає. Тому `secrets` не
-  змонтовано: клієнт ходить шляхами відносно сторінки, ключів йому не треба
-  (MER-201).
+  змонтовано: клієнт ходить шляхами відносно сторінки, ключів йому не треба.
 - **`compose.prebuilt.yaml`:** `build: !reset null` знімає успадкований
   `build` — без нього Compose і збирав би, і тягнув образ. Найбільше економить
   на ARM-хостах, де збірка довша за все решта разом.
 
-## CI/CD (MER-58, MER-108)
+## CI/CD
 
 Три workflow у `.github/workflows/`:
 
@@ -94,7 +93,7 @@ Dockerfile офіційного образу (`caddyserver/caddy-docker`). Ін�
   `pnpm/action-setup` без `version` (версія — `packageManager`; обидва разом —
   помилка дії), і до `setup-node` з `cache: pnpm`, бо той кличе
   `pnpm store path`. Node 22, як в образі. `--frozen-lockfile`: розбіжність
-  лок-файлу валить збірку. Job `db` (MER-172) — чистий `postgres:17` сервісом:
+  лок-файлу валить збірку. Job `db` — чистий `postgres:17` сервісом:
   `infra/db/roles.sql`, `migrate.sh` і `packages/db/privileges.test.sql`
   (права на таблиці й RPC сім'ї); `psql` — з образу раннера.
 - `docker-publish.yml` на пуш у гілку чи тег `v*` матрицею збирає п'ять
@@ -104,8 +103,8 @@ Dockerfile офіційного образу (`caddyserver/caddy-docker`). Ін�
   сканує кожен і публікує на Docker Hub.
   Namespace береться з секрету `DOCKERHUB_USERNAME`, логін — токеном, а не
   паролем (відкликається окремо). Кеш шарів — `type=gha`, окремий `scope` на
-  образ, інакше матриця перетирала б кеш одне одному. Скан — шлагбаум
-  (MER-174): образ збирається в локальне сховище раннера (`load`;
+  образ, інакше матриця перетирала б кеш одне одному. Скан — шлагбаум:
+  образ збирається в локальне сховище раннера (`load`;
   `provenance: false`, бо образ з атестацією туди не завантажиться), Scout
   сканує його як `local://meridian:scan`, і лише за 0 Critical/High друга
   збірка публікує теги. Друга збірка — без `no-cache-filters`, тож бере шари
@@ -113,30 +112,30 @@ Dockerfile офіційного образу (`caddyserver/caddy-docker`). Ін�
   публікує нічого: тег на Docker Hub лишається попереднім, зеленим. Скан
   локального образу не чекає на індексацію реєстру, а саме на щойно
   запушеному дайджесті Scout давав нестабільний 403 (2026-11-23…25).
-  **Перезбірка за розкладом (MER-181):** щопонеділка о 04:41 UTC, до Image
+  **Перезбірка за розкладом:** щопонеділка о 04:41 UTC, до Image
   Scan, і вручну (`workflow_dispatch`) той самий workflow бере `ref: staging`
   і публікує лише тег `staging`: runtime-стадії без кешу підтягують свіжі
   пакети Alpine без жодного коміту. `latest`, тег гілки й `sha-*` — лише з
   пушу: інакше розклад, що живе на `main`, назвав би збірку `staging` тегом
   `latest`. Мітки образу (`revision`) тоді беруться з git-checkout
   (`context: git`), а не з події, у якій SHA — `main`. Розклад і кнопку GitHub
-  бере з копії файла на `main` (як `image-scan.yml`, MER-149); до релізу V2
+  бере з копії файла на `main` (як `image-scan.yml`); до релізу V2
   пуш у `main` похідних образів не збирав — там не було `images/`. Розклад
-  ще перемкнути на `main` і `latest` — окрема задача після MER-109.
+  ще перемкнути на `main` і `latest` — окрема задача після релізу V2.
 - `image-scan.yml` раз на тиждень сканує вже опубліковані `staging` і
-  `latest`, JS-залежності гілки запуску (`pnpm audit`) і сторонні образи стека (MER-171):
+  `latest`, JS-залежності гілки запуску (`pnpm audit`) і сторонні образи стека:
   job `scan` — п'ять наших опублікованих образів, job `stack-images` бере з
-  `docker compose config` образи сервісів без `build` (після MER-200 — лише
+  `docker compose config` образи сервісів без `build` (після переходу на `auth` — лише
   PostgREST), матриця `stack` сканує кожен із реєстру. Шлагбаум лишається
   Critical/High. Будь-яка Critical/High — червоний, без `only-fixed`, VEX і
   винятків, навіть коли виправлення ще немає. Medium видно в summary і не
-  валить job (MER-213); виправляють, коли вже є виправлення. Локальний
+  валить job; виправляють, коли вже є виправлення. Локальний
   повтор скану — лише з `docker buildx build --pull`: без нього база
   (`golang`, `alpine`) береться з кешу, і скан показує CVE, яких у CI немає
   (так з'являвся Go stdlib 1.26.9). Червоний скан — сигнал шукати новіший
   тег для `compose.yaml` або перезбирати самим (нижче). Розклад GitHub
   бере файл лише з `main`; checkout-и без `ref`, тож за розкладом
-  перевіряється `main`, з кнопки — обрана гілка (MER-109).
+  перевіряється `main`, з кнопки — обрана гілка.
 
 Перші два перелічують у тригерах і `main`, і `staging`:
 workflow запускається лише з тієї гілки, в якій він сам лежить. Теги образу
@@ -145,7 +144,7 @@ workflow запускається лише з тієї гілки, в якій �
 
 ---
 
-## Похідні образи (MER-181)
+## Похідні образи
 
 Реліз — лише з зеленими сканами, а готові сторонні образи (Postgres, PowerSync)
 тягнуть Critical/High (zlib, openssl, musl в Alpine). Upstream їх не
@@ -157,7 +156,7 @@ workflow запускається лише з тієї гілки, в якій �
 - **`db` — `FROM` оригіналу й `apk upgrade`.** `USER`, `ENTRYPOINT`, `CMD` і
   `HEALTHCHECK` успадковуються. Postgres тут із Nix, тож `apk upgrade` чіпає
   лише базові пакети Alpine, не сам сервер. Прибрано те, чим стек не
-  користується, а сканер знаходить Medium (MER-210): `curl` з Alpine
+  користується, а сканер знаходить Medium: `curl` з Alpine
   (тягнув `libcurl` і `nghttp2-libs`, CVE-2026-58055 «not fixed»; healthcheck
   — `pg_isready`, `pg_net` лінкується з curl із Nix) і HTML-адмінку groonga
   (`share/groonga/html`, jquery-ui 1.12.1).
@@ -168,17 +167,17 @@ workflow запускається лише з тієї гілки, в якій �
   (`ca-certificates`, `libatomic`, `libstdc++`), користувач `web` з uid 901,
   `WORKDIR`, `ENTRYPOINT` і `CMD` як в оригіналі. Причина — High у musl
   1.2.6-r3 Alpine 3.24 (CVE-2026-107891, виправлена ревізія поки лише в
-  edge), 3.23 з musl 1.2.5-r24 чиста, як у `caddy` (MER-157). Версія `node`
+  edge), 3.23 з musl 1.2.5-r24 чиста, як у `caddy`. Версія `node`
   — `ARG NODE_VERSION`: збірка падає, якщо вона не збігається з `node -v`
   оригіналу, тож під час бампу PowerSync її оновлюють разом із тегом.
   Повернутися до `FROM` оригіналу, коли в 3.24 з'явиться виправлений musl.
-  `ws` в `/app` замінено на 8.23.1 (MER-215): оригінал 1.29.1 несе 8.22.0 з
+  `ws` в `/app` замінено на 8.23.1: оригінал 1.29.1 несе 8.22.0 з
   High CVE-2026-140009, новішого релізу upstream немає. Тарбол — з registry
   npm, звірений за `WS_SHA512`; залежностей у пакета немає, а тека лишається
   `ws@8.22.0`, бо на неї ведуть симлінки pnpm. Немає цієї теки в оригіналі —
   збірка падає: під час бампу PowerSync заміну прибирають, якщо новий тег уже
   несе виправлений `ws`.
-  Підтримку MongoDB з `/app` прибрано (MER-233): `module-mongodb`,
+  Підтримку MongoDB з `/app` прибрано: `module-mongodb`,
   `module-mongodb-storage`, `lib-mongodb` і npm-пакет `mongodb` 6.20.0 з
   Critical CVE-2026-126837 (виправлення лише в 7.8.0+, а це мажорний стрибок
   із `bson` 7) і High CVE-2026-119179. Модулі джерела й сховища PowerSync
@@ -204,7 +203,7 @@ workflow запускається лише з тієї гілки, в якій �
   репозиторії не зашитий (`README.md`, «Готовий образ»), тож `compose.yaml`
   не може назвати опублікований образ. Готові — накладкою
   `compose.prebuilt.yaml` (`IMAGE_NAMESPACE`, `IMAGE_TAG`), крім `db`:
-  `meridian-db` не проходить шлагбаум (MER-234), тож накладка його не бере.
+  `meridian-db` не проходить шлагбаум, тож накладка його не бере.
   `migrate` збирається з того самого `build`, що й `db` (якір `&db-build`).
 
 ## Caddy й образ застосунку
@@ -230,11 +229,11 @@ PID 1 лишається за `sh` і сигнал зупинки не дохо�
 **`generate-secrets.mjs`:** `app.env` читає `sh`, тож рядки `KEY=VALUE` без
 пробілів і лапок (значення — hex і base64url). Наявні ключі не чіпає, а
 відсутні дописує в кінець: так наявний том отримує `BETTER_AUTH_SECRET`
-(MER-200) без зміни пароля бази. `postgrest.conf` переписує щоразу — його
+без зміни пароля бази. `postgrest.conf` переписує щоразу — його
 вміст іде з коду, а не з тому. `BETTER_AUTH_SECRET` — 64 hex, шифрує
 приватні ключі підпису в `authn.jwks`. `JWT_SECRET` і `ANON_KEY` стека
-GoTrue (`RETIRED`) він з тому видаляє, решту рядків лишає як є (MER-207;
-тримає `generate-secrets.test.mjs`). `db-uri` PostgREST —
+GoTrue (`RETIRED`) він з тому видаляє, решту рядків лишає як є (тримає
+`generate-secrets.test.mjs`). `db-uri` PostgREST —
 під `authenticator`, звідки він перемикається на `anon`/`authenticated` за
 claim `role`.
 
@@ -243,12 +242,12 @@ PowerSync, `auth`, Caddy. Адмінки, realtime, файлового схов�
 пулера немає; знадобиться — окреме рішення тут.
 
 > Схема не залежить від постачальника входу: RLS читає GUC `request.jwt.claims` напряму
-> (MER-44/45). Ролі `anon`, `authenticated` і `authenticator` заводить
-> `db/roles.sql` на порожньому томі (MER-202); `meridian_auth` і
+> Ролі `anon`, `authenticated` і `authenticator` заводить
+> `db/roles.sql` на порожньому томі; `meridian_auth` і
 > `powersync_role` — міграції. Пароль `authenticator` — той самий
 > `POSTGRES_PASSWORD`, через `\set`. Інших ролей для клієнта немає.
 
-**Токен — EdDSA з JWKS, без спільного секрету (MER-200).** Ключ підпису
+**Токен — EdDSA з JWKS, без спільного секрету.** Ключ підпису
 знає лише `auth`; PostgREST бере публічні ключі з `authn.jwks` через
 `db-pre-config = postgrest.pre_config` (URL JWKS він не тягне) і перечитує їх
 за `NOTIFY` тригера, PowerSync — з `http://auth:3000/auth/jwks`. `aud` =
@@ -259,13 +258,13 @@ Claim `family_id` кладе сам `auth` (`public.member_family_id`), без �
 **Схему накочує стек, а не людина.** `migrate` — одноразовий сервіс, і все, що
 працює з даними, чекає на його успішне завершення
 (`service_completed_successfully`): застосунок не стартує на базі без таблиць,
-RLS і хука. Як саме — `packages/db/README.md` (MER-69).
+RLS і хука. Як саме — `packages/db/README.md`.
 
 **Сховище бакетів — Postgres, не MongoDB.** Mongo — це +2 сервіси й окремий
 рушій БД. Postgres як bucket storage підтримується офіційно з 1.3.8; PowerSync
 створює власну схему в указаній базі сам.
 
-> **Наслідок для схеми (MER-44).** Сховище живе в тій самій базі, яку PowerSync
+> **Наслідок для схеми.** Сховище живе в тій самій базі, яку PowerSync
 > реплікує, тому публікація `powersync` перелічує таблиці явно
 > (`0002_replication.sql`, далі `ALTER PUBLICATION … ADD TABLE`). `FOR ALL
 > TABLES` затягнув би в реплікацію власні таблиці PowerSync і зациклив сервіс.
@@ -276,9 +275,9 @@ RLS і хука. Як саме — `packages/db/README.md` (MER-69).
 
 **Користувач реплікації — поки що `postgres`**, як в офіційному демо.
 `powersync_role` (`LOGIN REPLICATION BYPASSRLS` + `SELECT`) уже заводить
-MER-44, але **без пароля** — секрети в git не потрапляють.
+`0002_replication.sql`, але **без пароля** — секрети в git не потрапляють.
 
-**PowerSync перевіряє токени за JWKS сервісу `auth`** (MER-200). Нового ключа після ротації він не бачить
+**PowerSync перевіряє токени за JWKS сервісу `auth`**. Нового ключа після ротації він не бачить
 до ~1 хв і відповідає `401 PSYNC_S2101`; клієнт PowerSync повторює сам.
 
 **Сервера застосунку немає — лише файли й конфіг.** Від стека потрібен рівно
@@ -298,7 +297,7 @@ docker compose logs powersync | grep "New checkpoint"
 Перша — що `auth` стартував (розбіжність схеми чи відсутня змінна — тут) і
 видає токени. Друга — що бакет сім'ї зійшовся: після входу в логах PowerSync
 з'являється `family_data|0["<family_id>"]`, тобто claim доїхав і правила його
-прочитали (MER-46). Порожньо й без помилок — див. абзац про токен вище.
+прочитали. Порожньо й без помилок — див. абзац про токен вище.
 
 ---
 
@@ -316,13 +315,13 @@ docker compose logs powersync | grep "New checkpoint"
 
 ---
 
-## Замінено: стек на Supabase (до MER-200…MER-207)
+## Замінено: стек на Supabase (до V2-cutover)
 
 Історичний запис, не чинне рішення. До V2-cutover вхід давав GoTrue, а `db` —
 образ `supabase/postgres` (ролі Supabase, хук доступу GoTrue
-`custom_access_token_hook`). Замінено на `apps/auth` (MER-200) і `postgres:17`
-(MER-202). Том старого образу файлами не переноситься, лише дампом — разово на
-cutover (MER-207, відрепетирувано в пісочниці): `pg_dump -Fc --data-only -n
+`custom_access_token_hook`). Замінено на `apps/auth` і `postgres:17`.
+Том старого образу файлами не переноситься, лише дампом — разово на
+cutover (відрепетирувано в пісочниці): `pg_dump -Fc --data-only -n
 public` (`starter` накочує `migrate` з файлу, `authn` у старому стеку немає);
 `down`; `volume rm <проєкт>_db-data <проєкт>_db-config`; `up -d db`;
 `up migrate`; `pg_restore --data-only --disable-triggers`. Акаунти GoTrue не

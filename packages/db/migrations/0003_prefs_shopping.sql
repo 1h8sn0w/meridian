@@ -34,7 +34,7 @@ CREATE INDEX "shopping_check_family_id_idx" ON "shopping_check" USING btree ("fa
 CREATE POLICY "meal_pref_family" ON "meal_pref" AS PERMISSIVE FOR ALL TO "authenticated" USING (family_id = public.current_family_id()) WITH CHECK (family_id = public.current_family_id());--> statement-breakpoint
 CREATE POLICY "shopping_check_family" ON "shopping_check" AS PERMISSIVE FOR ALL TO "authenticated" USING (family_id = public.current_family_id()) WITH CHECK (family_id = public.current_family_id());--> statement-breakpoint
 
--- MER-55 · Решта чек-листа «якщо додаєте таблицю» (packages/db/README.md).
+-- Решта чек-листа «якщо додаєте таблицю» (packages/db/README.md).
 --
 -- Усе, чого не описує схема Drizzle, — в цій самій міграції навмисно: таблиця
 -- без тригера, прав і публікації виглядає робочою, але мовчить. Розносити це
@@ -49,7 +49,7 @@ CREATE TRIGGER shopping_check_touch_updated_at BEFORE UPDATE ON "shopping_check"
 --> statement-breakpoint
 
 -- --- 2 · Привілеї ---------------------------------------------------------
--- Ті самі права, що й у семи таблиць MER-44: спершу забрати все (Supabase
+-- Ті самі права, що й у семи таблиць `0002_replication.sql`: спершу забрати все (Supabase
 -- роздає права на нові таблиці `public` через ALTER DEFAULT PRIVILEGES, і
 -- `anon` там теж є), потім видати рівно потрібне. DELETE не отримує ніхто —
 -- видалення тут це `deleted_at`.
@@ -64,7 +64,7 @@ GRANT SELECT ON TABLE "meal_pref", "shopping_check" TO powersync_role;
 
 -- --- 3 · Реплікація -------------------------------------------------------
 -- Публікація `powersync` перелічує таблиці явно (`FOR ALL TABLES` затягнув би
--- туди власні таблиці PowerSync — рішення MER-43), тож нову таблицю треба
+-- туди власні таблиці PowerSync — рішення «стек одним файлом»), тож нову таблицю треба
 -- додавати руками. Не додати — рядки просто не поїдуть на пристрої, і це
 -- мовчазна поломка: сервер приймає записи, клієнт їх ніколи не бачить.
 DO $$
