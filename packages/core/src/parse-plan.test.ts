@@ -114,7 +114,7 @@ test('калорійність — лише де написана, решта п
   }
 })
 
-test('inline «N ккал» вирізається з назви (MER-41)', () => {
+test('inline «N ккал» вирізається з назви', () => {
   const one = parsePlanText('День 1\nСніданок: Омлет — 500 ккал\nВечеря: Риба')
   assert.equal(at(one.entries, 0).name, 'Омлет')
   assert.deepEqual(at(one.entries, 0).calories, { Ж: null, Ч: 500 })
@@ -244,7 +244,7 @@ test('нотатки приготування — дослівні кроки; �
   assert.equal(byName('Пудинг «Хмаринка»').servings, null)
 })
 
-test('готові порції дослівно, з прив’язкою до складника (MER-24)', () => {
+test('готові порції дослівно, з прив’язкою до складника', () => {
   const lunch = byName('Гарбузовий суп')
   assert.deepEqual(lunch.portions, [
     {

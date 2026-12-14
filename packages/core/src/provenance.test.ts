@@ -85,7 +85,7 @@ test('калорійності немає — порожньо, а не «0 кк
   assert.equal(formatCalories(null, true), '')
 })
 
-test('MER-26: «≈» лише коли піднято прапорець приблизності', () => {
+test('«≈» лише коли піднято прапорець приблизності', () => {
   assert.equal(formatCalories(185, false), '185 ккал')
   assert.equal(formatCalories(460, true), '≈460 ккал')
   assert.equal(
@@ -175,7 +175,7 @@ test('день у коридорі — лише з повною сумою й н
   )
 })
 
-test('MER-141: правка калорій і правка БЖВ розрізняються — кожна знімає лише свою «≈»', () => {
+test('правка калорій і правка БЖВ розрізняються — кожна знімає лише свою «≈»', () => {
   const before = {
     Ч: { calories: 300, protein: 23.5, fat: null, carbs: null },
     Ж: { calories: null, protein: null, fat: null, carbs: null },

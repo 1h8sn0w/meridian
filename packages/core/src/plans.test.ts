@@ -52,7 +52,7 @@ test('абсурдний діапазон не розгортається — б
   assert.deepEqual(plansOf('Тиждень 5–2'), new Set(['Тиждень 5–2']))
 })
 
-test('MER-30: спільний десерт не додає третього плану до universe', () => {
+test('спільний десерт не додає третього плану до universe', () => {
   const pool = [
     meal({ id: 'a', type: 'lunch', source: 'Тиждень 1' }),
     meal({ id: 'b', type: 'snack', source: 'Тиждень 1–2' }),
@@ -84,7 +84,7 @@ test('пул без джерел міксу не дає — планів нем�
   assert.equal(mixPossibleIn(pool), false)
 })
 
-test('MER-30: тиждень із «Тиждень 1» + спільний десерт не зміксований', () => {
+test('тиждень із «Тиждень 1» + спільний десерт не зміксований', () => {
   const universe = new Set(['Тиждень 1', 'Тиждень 2'])
   const week = [
     dayOf({

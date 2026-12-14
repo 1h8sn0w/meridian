@@ -234,7 +234,7 @@ test('засів: відредагована жива страва лишаєт�
   )
 })
 
-test('MER-79: засів пише цифри обох порцій, і страва читається з ними назад', async () => {
+test('засів пише цифри обох порцій, і страва читається з ними назад', async () => {
   const { sqlite, db } = localDb()
   await seedStarterMeals(db, FAMILY, SET)
   for (const meal of SET) {
@@ -246,7 +246,7 @@ test('MER-79: засів пише цифри обох порцій, і стра�
   }
 })
 
-test('MER-141: засів переносить «≈» калорій і БЖВ окремо', async () => {
+test('засів переносить «≈» калорій і БЖВ окремо', async () => {
   const { sqlite, db } = localDb()
   await seedStarterMeals(db, FAMILY, SET)
   for (const meal of SET) {
@@ -261,7 +261,7 @@ test('MER-141: засів переносить «≈» калорій і БЖВ 
   assert.ok(SET.some((meal) => meal.macrosApprox))
 })
 
-test('MER-179: фото набору читається в data-URL; недоступне чи не картинка — без фото, а не збій', async () => {
+test('фото набору читається в data-URL; недоступне чи не картинка — без фото, а не збій', async () => {
   const meal = (key: string, photoPath: string | null): StarterMeal => ({
     ...SET[0],
     key,
@@ -314,7 +314,7 @@ test('MER-179: фото набору читається в data-URL; недос�
   }
 })
 
-test('MER-179: засів кладе фото в рецепт, а без завантаженого фото рецепт без нього', async () => {
+test('засів кладе фото в рецепт, а без завантаженого фото рецепт без нього', async () => {
   const { sqlite, db } = localDb()
   const recipe = { steps: ['Крок.'], prepTime: 5, servings: 1 }
   const meals: Array<StarterMeal> = [

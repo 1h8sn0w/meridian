@@ -41,7 +41,7 @@ test('рядок страви розбирається зі значень, як
   ])
 })
 
-test('MER-79: колонки *_w — цифри порції Ж, без них порція Ж порожня', () => {
+test('колонки *_w — цифри порції Ж, без них порція Ж порожня', () => {
   const meal = mealFromRow({
     ...mealRow,
     calories_w: 390,
@@ -107,7 +107,7 @@ test('boolean приїздить і як 1/0, і як true/false', () => {
   )
 })
 
-test('MER-141: «≈» БЖВ — свій прапорець, рядок без колонки — точні БЖВ', () => {
+test('«≈» БЖВ — свій прапорець, рядок без колонки — точні БЖВ', () => {
   assert.equal(mealFromRow(mealRow).macrosApprox, false)
   assert.equal(mealFromRow({ ...mealRow, macros_approx: 1 }).macrosApprox, true)
   assert.equal(
@@ -123,7 +123,7 @@ test('маркер ГЕРХ: 1/0 і true/false, а рядок без колон�
   assert.equal(
     mealFromRow(mealRow).gerd,
     false,
-    'Стара страва, у якої колонки ще немає (MER-75).',
+    'Стара страва, у якої колонки ще немає.',
   )
   assert.equal(mealFromRow({ ...mealRow, gerd: null }).gerd, false)
 })
@@ -139,7 +139,7 @@ test('помилки в джерелі: масив рядків, порожнє 
   assert.deepEqual(
     mealFromRow(mealRow).sourceIssues,
     [],
-    'Стара страва без колонки (MER-76) — розбіжностей немає.',
+    'Стара страва без колонки — розбіжностей немає.',
   )
   assert.throws(() => mealFromRow({ ...mealRow, source_issues: '{"a":1}' }))
 })

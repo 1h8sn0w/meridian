@@ -72,7 +72,7 @@ test('антиповтор понад довжину тижня зводитьс
   assert.deepEqual(weekViolations(result), [])
 })
 
-test('MER-27: знаходить розклад, що існує лише при точному коридорі', () => {
+test('знаходить розклад, що існує лише при точному коридорі', () => {
   const knownSolution = [
     [100, 200, 200, 300],
     [200, 100, 300, 200],
@@ -122,7 +122,7 @@ test('MER-27: знаходить розклад, що існує лише при
   }
 })
 
-test('MER-29: перший день не повторює страв попереднього календарного дня', () => {
+test('перший день не повторює страв попереднього календарного дня', () => {
   const pool = mixedPool()
   const yesterday = MEAL_TYPES.map((type) => type + '-0')
   const beforeYesterday = MEAL_TYPES.map((type) => type + '-1')
@@ -161,7 +161,7 @@ test('MER-29: перший день не повторює страв попер�
   }
 })
 
-test('MER-30: спільний десерт «Тиждень 1–2» сам міксу не робить', () => {
+test('спільний десерт «Тиждень 1–2» сам міксу не робить', () => {
   const pool: Array<Meal> = []
   for (const type of MEAL_TYPES) {
     for (let i = 0; i < 4; i++) {
@@ -193,7 +193,7 @@ test('MER-30: спільний десерт «Тиждень 1–2» сам мі
   )
 })
 
-test('MER-30: single-source — це релаксація з окремим попередженням', () => {
+test('single-source — це релаксація з окремим попередженням', () => {
   const pool: Array<Meal> = []
   for (const type of MEAL_TYPES) {
     for (let i = 0; i < 3; i++) {
@@ -237,7 +237,7 @@ test('MER-30: single-source — це релаксація з окремим по
   )
 })
 
-test('MER-30: зібраний із двох планів тиждень позначається mixed', () => {
+test('зібраний із двох планів тиждень позначається mixed', () => {
   for (const seed of SEEDS) {
     const result = expectOk(
       generateWeek(mixedPool(), { targetCalories: 2050, random: seeded(seed) }),
@@ -267,7 +267,7 @@ test('коридор послаблюється лише за потреби —
   assert.deepEqual(weekViolations(result), [])
 })
 
-test('MER-38: обіцяні ±500 ккал справді пробуються перед відмовою', () => {
+test('обіцяні ±500 ккал справді пробуються перед відмовою', () => {
   const flat: Record<string, number> = {
     breakfast: 300,
     lunch: 500,
@@ -316,7 +316,7 @@ test('страва без калорійності не потрапляє в т
   for (const day of result.days) assert.equal(day.calories.unknown, 0)
 })
 
-test('MER-26: приблизність страви піднімає «≈» на всю денну суму', () => {
+test('приблизність страви піднімає «≈» на всю денну суму', () => {
   const pool = mixedPool().map((m, i) =>
     i === 0 ? { ...m, caloriesApprox: true } : m,
   )
@@ -330,7 +330,7 @@ test('MER-26: приблизність страви піднімає «≈» н�
   for (const day of withApprox) assert.equal(day.calories.approx, true)
 })
 
-test('MER-18: небажана страва не береться, поки без неї план збирається', () => {
+test('небажана страва не береться, поки без неї план збирається', () => {
   for (const seed of SEEDS) {
     const result = expectOk(
       generateWeek(mixedPool(), {
@@ -343,7 +343,7 @@ test('MER-18: небажана страва не береться, поки бе
   }
 })
 
-test('MER-18: якщо без небажаної не збирається — вона лишається, але з поясненням', () => {
+test('якщо без небажаної не збирається — вона лишається, але з поясненням', () => {
   const pool: Array<Meal> = []
   for (const type of MEAL_TYPES) {
     for (let i = 0; i < 3; i++) {
@@ -371,7 +371,7 @@ test('MER-18: якщо без небажаної не збирається — �
   assert.deepEqual(result.warnings.at(-1), { code: 'dislikedKept' })
 })
 
-test('MER-18: улюблені частіше потрапляють у тиждень, але не витісняють решту', () => {
+test('улюблені частіше потрапляють у тиждень, але не витісняють решту', () => {
   const favorite = 'breakfast-3'
   const count = (favorites: Array<string>) => {
     let seen = 0
@@ -401,7 +401,7 @@ test('MER-18: улюблені частіше потрапляють у тижд
   )
 })
 
-test('MER-21: ціль і коридор беруться з профілю, явні опції мають пріоритет', () => {
+test('ціль і коридор беруться з профілю, явні опції мають пріоритет', () => {
   const owner = profile({ id: 'p1', targetCalories: 2050, corridor: 100 })
 
   const fromProfile = expectOk(
@@ -421,7 +421,7 @@ test('MER-21: ціль і коридор беруться з профілю, я�
   assert.equal(overridden.params.corridor, 200)
 })
 
-test('MER-21: підмножина mealIds звужує пул профілю', () => {
+test('підмножина mealIds звужує пул профілю', () => {
   const allowed = MEAL_TYPES.flatMap((type) => [
     type + '-0',
     type + '-1',
@@ -455,7 +455,7 @@ function twoPortionPool(): Array<Meal> {
   }))
 }
 
-test('MER-79: профіль порції Ж тримає свій коридор за цифрами порції Ж', () => {
+test('профіль порції Ж тримає свій коридор за цифрами порції Ж', () => {
   const woman = profile({
     id: 'p-w',
     portion: 'Ж',
@@ -478,7 +478,7 @@ test('MER-79: профіль порції Ж тримає свій коридо�
   }
 })
 
-test('MER-79: профіль без порції рахується за порцією Ч', () => {
+test('профіль без порції рахується за порцією Ч', () => {
   const plain = profile({ id: 'p-0', targetCalories: 2050 })
   const result = expectOk(
     generateWeek(twoPortionPool(), { profile: plain, random: seeded(3) }),
@@ -492,7 +492,7 @@ test('MER-79: профіль без порції рахується за пор�
   }
 })
 
-test('MER-79: страва без цифри порції Ж для профілю Ж — як страва без калорійності', () => {
+test('страва без цифри порції Ж для профілю Ж — як страва без калорійності', () => {
   const pool = twoPortionPool()
   pool.push(
     meal({ id: 'only-ch', type: 'lunch', calories: 450, source: 'Тиждень 2' }),
@@ -543,7 +543,7 @@ test('екран показує до генерації ту саму неста
   })
 })
 
-test('MER-116: антиповтор 1 збирає тиждень із пулу, якого не вистачає для 3', () => {
+test('антиповтор 1 збирає тиждень із пулу, якого не вистачає для 3', () => {
   const pool = mixedPool().filter(
     (m) => m.type !== 'dinner' || m.id === 'dinner-0',
   )
@@ -679,7 +679,7 @@ test('нестача пулу профілю без перекусу перек�
   ])
 })
 
-test('MER-179: пул без жодного плану (лише свої страви) — без попередження про мікс', () => {
+test('пул без жодного плану (лише свої страви) — без попередження про мікс', () => {
   const pool: Array<Meal> = []
   for (const type of MEAL_TYPES) {
     for (let i = 0; i < 4; i++) {

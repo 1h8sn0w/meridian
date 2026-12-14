@@ -1,8 +1,8 @@
--- MER-44 · Підготовка: функції, на яких тримається вся схема.
+-- Підготовка: функції, на яких тримається вся схема.
 --
 -- Політики семи таблиць звіряють `family_id` рядка з сім'єю клієнта. Сім'я
--- приходить у JWT — claim `family_id` (його налаштовує MER-45). Тримаємо це
--- в одній функції навмисно: коли MER-45 остаточно вибере, де саме сидить
+-- приходить у JWT — claim `family_id` (його налаштовує `0004_auth.sql`). Тримаємо це
+-- в одній функції навмисно: коли остаточно вирішиться, де саме сидить
 -- claim, правити доведеться один рядок, а не політики на семи таблицях.
 --
 -- Читаємо GUC `request.jwt.claims` — ту саму, з якої бере claims `auth.jwt()`
@@ -21,7 +21,7 @@ AS $$
     COALESCE(
       -- claim верхнього рівня (custom access token hook)
       NULLIF(current_setting('request.jwt.claims', true), '')::jsonb ->> 'family_id',
-      -- або всередині app_metadata — залежно від того, як його видасть MER-45
+      -- або всередині app_metadata — залежно від того, як його видасть `0004_auth.sql`
       NULLIF(current_setting('request.jwt.claims', true), '')::jsonb -> 'app_metadata' ->> 'family_id'
     ),
     ''
@@ -29,7 +29,7 @@ AS $$
 $$;
 --> statement-breakpoint
 COMMENT ON FUNCTION public.current_family_id() IS
-  'Сім''я поточного клієнта з claim family_id у JWT. Основа RLS усіх таблиць (MER-44).';
+  'Сім''я поточного клієнта з claim family_id у JWT. Основа RLS усіх таблиць.';
 --> statement-breakpoint
 
 -- `updated_at` мусить бути правдивим: на ньому тримається діагностика
@@ -46,4 +46,4 @@ END;
 $$;
 --> statement-breakpoint
 COMMENT ON FUNCTION public.touch_updated_at() IS
-  'Тригерна функція: оновлює updated_at на кожен UPDATE (MER-44).';
+  'Тригерна функція: оновлює updated_at на кожен UPDATE.';
