@@ -10,6 +10,7 @@ Docker Compose стека, Caddy, PowerSync, образ застосунку й 
 | `../compose.yaml` | Увесь стек: init, db, migrate, auth, rest, powersync, caddy |
 | `../.env.example` | Необов'язковий: усе має типові значення. Секретів тут немає й не буде |
 | `init/generate-secrets.mjs` | Дописує відсутні секрети в спільний том, прибирає застарілі й щоразу переписує `postgrest.conf` |
+| `init/own-caddy-volumes.mjs` | Віддає томи `caddy-data` і `caddy-config` користувачу образу `caddy` (uid 903) |
 | `db/roles.sql` | Паролі службових ролей Postgres — раз, під час ініціалізації бази |
 | `images/*.Dockerfile` | Похідні образи `init`, `db` (його ж бере `migrate`), `powersync`: свіжі пакети Alpine (нижче, MER-181); `auth` — сервіс входу `apps/auth` (MER-200) |
 | `web.Dockerfile` | Образ `caddy`: Caddy зі статичною збіркою `apps/web`. Контекст збірки — корінь репозиторію ([README](caddy/README.md#образ-застосунку)) |
@@ -189,7 +190,7 @@ workflow запускається лише з тієї гілки, в якій �
   зв'яже їх із Mongo, збірка впаде, а не сервіс на старті. Наслідок:
   `type: mongodb` у `service.yaml` з нашим образом не працює.
 - **`init` — `node:22-alpine3.23` без npm, npx, corepack і yarn.** Сервіс лише
-  запускає `node generate-secrets.mjs` на вбудованих модулях, а всі
+  запускає два скрипти `infra/init` на вбудованих модулях, а всі
   npm-знахідки сканера сиділи у вбудованому npm. Alpine 3.23 — з тієї ж
   причини, що й `powersync`.
 - **`auth` — `apps/auth` на `alpine:3.23`, як `powersync`.** Build-стадія
@@ -225,7 +226,8 @@ PID 1 лишається за `sh` і сигнал зупинки не дохо�
 
 > **Наслідок.** У образі PostgREST немає навіть `/bin/sh` — він єдиний
 > отримує згенерований конфіг-файл. Файли в томі мають права 0644, а не 0600:
-> `auth`, PostgREST і PowerSync працюють не від root (uid 902, 1000 і 901).
+> `auth`, PostgREST, PowerSync і Caddy працюють не від root (uid 902, 1000,
+> 901 і 903).
 
 **`generate-secrets.mjs`:** `app.env` читає `sh`, тож рядки `KEY=VALUE` без
 пробілів і лапок (значення — hex і base64url). Наявні ключі не чіпає, а
@@ -237,6 +239,17 @@ GoTrue (`RETIRED`) він з тому видаляє, решту рядків л
 тримає `generate-secrets.test.mjs`). `db-uri` PostgREST —
 під `authenticator`, звідки він перемикається на `anon`/`authenticated` за
 claim `role`.
+
+**Caddy не від root, томи йому віддає `init`.** Образ `caddy` працює від
+uid 903 (`USER` у `web.Dockerfile`); порти 80/443 він відкриває завдяки
+`cap_net_bind_service` на бінарнику. Томи `caddy-data` і `caddy-config`
+стека, що жив під root, належать root, і Caddy без root не прочитав би
+ключ свого локального центру сертифікації. Тому `init` після секретів
+запускає `own-caddy-volumes.mjs`: `lchown` на uid 903 для тому й усього в
+ньому, на кожному старті. Оновлення — без ручних кроків, а локальний центр
+сертифікації й сертифікати лишаються ті самі. uid той самий, що в
+`web.Dockerfile`, — тримає `own-caddy-volumes.test.mjs`. Секрети Caddy не
+потрібні: том `secrets` у нього не змонтовано (нижче).
 
 **Стек — рівно те, чим користується застосунок:** Postgres, PostgREST,
 PowerSync, `auth`, Caddy. Адмінки, realtime, файлового сховища, функцій і
