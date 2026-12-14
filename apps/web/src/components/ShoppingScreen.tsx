@@ -600,6 +600,7 @@ function CheckRow({
     <div className="flex items-center gap-2 border-b border-line last:border-b-0">
       <button
         type="button"
+        data-check-row
         aria-pressed={checked}
         aria-label={
           name + (qty ? ', ' + qty : '') + (checked ? t.boughtMark : '')

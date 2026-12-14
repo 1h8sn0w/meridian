@@ -1,14 +1,29 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 const JUST_BOUGHT_MS = 900
 
 const NOTHING_JUST_BOUGHT: ReadonlySet<string> = new Set()
 
+const TO_BUY_ROW = '[data-check-row][aria-pressed="false"]'
+
+export function neighbourIndex(index: number, count: number): number {
+  return Math.min(index, count - 1)
+}
+
 export function useJustBought() {
   const [justBought, setJustBought] =
     useState<ReadonlySet<string>>(NOTHING_JUST_BOUGHT)
 
+  const focusedRow = useRef<{ element: Element; index: number } | null>(null)
+
   const markBought = useCallback((key: string) => {
+    const active = document.activeElement
+    if (active?.matches(TO_BUY_ROW)) {
+      focusedRow.current = {
+        element: active,
+        index: [...document.querySelectorAll(TO_BUY_ROW)].indexOf(active),
+      }
+    }
     setJustBought((keys) => new Set(keys).add(key))
     window.setTimeout(
       () =>
@@ -20,6 +35,15 @@ export function useJustBought() {
       JUST_BOUGHT_MS,
     )
   }, [])
+
+  useEffect(() => {
+    const row = focusedRow.current
+    if (!row || row.element.isConnected) return
+    focusedRow.current = null
+    if (document.activeElement !== document.body) return
+    const rows = document.querySelectorAll<HTMLElement>(TO_BUY_ROW)
+    if (rows.length) rows[neighbourIndex(row.index, rows.length)].focus()
+  }, [justBought])
 
   return { justBought, markBought }
 }
