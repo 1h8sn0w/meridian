@@ -5,10 +5,15 @@ services:
     build:
       context: infra/images
       dockerfile: init.Dockerfile
-    command: ['node', '/init/generate-secrets.mjs']
+    command:
+      - /bin/sh
+      - -c
+      - node /init/generate-secrets.mjs && node /init/own-caddy-volumes.mjs
     volumes:
       - ./infra/init:/init:ro
       - secrets:/secrets
+      - caddy-data:/caddy-data
+      - caddy-config:/caddy-config
     restart: 'no'
 
   db:
@@ -205,6 +210,8 @@ services:
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
       CLIENT_IP_HEADER: ${CLIENT_IP_HEADER:-X-Forwarded-For}
     depends_on:
+      init:
+        condition: service_completed_successfully
       auth:
         condition: service_healthy
       rest:
