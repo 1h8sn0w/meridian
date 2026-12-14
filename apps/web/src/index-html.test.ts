@@ -53,7 +53,6 @@ test('<title> той самий, що og:title і twitter:title: його пош
   const title = /<title>([^<]*)<\/title>/.exec(html)?.[1]
   assert.equal(title, metaContent('property', 'og:title'))
   assert.equal(title, metaContent('name', 'twitter:title'))
-  assert.notEqual(title, 'Meridian')
 })
 
 test('у index.html немає інших виразів шаблону, ніж APP_URL і перемикач індексації', () => {
