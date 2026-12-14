@@ -7,20 +7,13 @@ import { fileURLToPath } from 'node:url'
 
 export const CADDY_UID = 903
 
-export function ownTree(root, uid, chown = lchownSync) {
-  const paths = [
-    root,
-    ...readdirSync(root, { recursive: true }).map((entry) =>
-      path.join(root, entry),
-    ),
-  ]
-  for (const file of paths) chown(file, uid, uid)
-  return paths.length
+export function ownTree(root, chown = lchownSync) {
+  for (const entry of ['', ...readdirSync(root, { recursive: true })])
+    chown(path.join(root, entry), CADDY_UID, CADDY_UID)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const owned = ['/caddy-data', '/caddy-config'].map(
-    (root) => `${root}: ${ownTree(root, CADDY_UID)}`,
-  )
-  console.log(`томи Caddy віддано uid ${CADDY_UID} (${owned.join(', ')})`)
+  ownTree('/caddy-data')
+  ownTree('/caddy-config')
+  console.log(`томи Caddy віддано uid ${CADDY_UID}`)
 }

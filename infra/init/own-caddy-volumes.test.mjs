@@ -21,21 +21,19 @@ beforeEach(() => {
 })
 afterEach(() => rmSync(dir, { recursive: true, force: true }))
 
-test('ownTree віддає uid сам том і все в ньому, включно з вкладеними теками', () => {
-  mkdirSync(path.join(dir, 'caddy/pki/authorities/local'), { recursive: true })
-  writeFileSync(path.join(dir, 'caddy/pki/authorities/local/root.key'), 'k')
+test('ownTree віддає uid Caddy сам том і все в ньому, включно з вкладеними теками', () => {
+  mkdirSync(path.join(dir, 'caddy/pki'), { recursive: true })
+  writeFileSync(path.join(dir, 'caddy/pki/root.key'), 'k')
   const calls = []
-  const count = ownTree(dir, 903, (file, uid, gid) =>
-    calls.push([path.relative(dir, file), uid, gid]),
+  ownTree(dir, (file, uid, gid) =>
+    calls.push(`${path.relative(dir, file)} ${uid}:${gid}`),
   )
-  assert.equal(count, 6)
-  assert.deepEqual(calls[0], ['', 903, 903])
-  assert.ok(
-    calls.some(
-      ([file]) => file === path.join('caddy/pki/authorities/local/root.key'),
-    ),
-  )
-  assert.ok(calls.every(([, uid, gid]) => uid === 903 && gid === 903))
+  assert.deepEqual(calls.sort(), [
+    ` ${CADDY_UID}:${CADDY_UID}`,
+    `caddy ${CADDY_UID}:${CADDY_UID}`,
+    `caddy/pki ${CADDY_UID}:${CADDY_UID}`,
+    `caddy/pki/root.key ${CADDY_UID}:${CADDY_UID}`,
+  ])
 })
 
 test('uid томів Caddy той самий, від якого працює образ caddy', () => {
