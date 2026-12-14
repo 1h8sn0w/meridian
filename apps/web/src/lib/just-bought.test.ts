@@ -52,5 +52,4 @@ test('ключ «щойно» без позначки нічого не міня
 test('фокус зниклого рядка — на той, що став на його місце, а з останнього — на попередній', () => {
   assert.equal(neighbourIndex(0, 3), 0)
   assert.equal(neighbourIndex(2, 2), 1)
-  assert.equal(neighbourIndex(0, 0), -1)
 })

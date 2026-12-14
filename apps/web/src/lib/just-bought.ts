@@ -10,13 +10,11 @@ export function neighbourIndex(index: number, count: number): number {
   return Math.min(index, count - 1)
 }
 
-type FocusedRow = { element: Element; index: number }
-
 export function useJustBought() {
   const [justBought, setJustBought] =
     useState<ReadonlySet<string>>(NOTHING_JUST_BOUGHT)
 
-  const focusedRow = useRef<FocusedRow | null>(null)
+  const focusedRow = useRef<{ element: Element; index: number } | null>(null)
 
   const markBought = useCallback((key: string) => {
     const active = document.activeElement
