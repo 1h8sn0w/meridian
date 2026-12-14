@@ -7,6 +7,7 @@ import {
   buildWeekView,
   manualSwapsAhead,
   mealDates,
+  plannedMealIds,
   snackSettingDrift,
   toWeekPlan,
   windowsInPlan,
@@ -192,6 +193,18 @@ test('попередження тижня читаються кодами, ст�
   )
   assert.deepEqual(week.warnings, stored.slice(0, 1))
   assert.deepEqual(toWeekPlan(week, null)?.warnings, stored.slice(0, 1))
+})
+
+test('страви в плані — кожна раз, замінена в слоті туди не потрапляє', () => {
+  const rows: Array<Row> = [
+    slot('1', '2026-09-02', 1, 'lunch', 'b'),
+    slot('2', '2026-09-03', 2, 'dinner', 'b'),
+    slot('3', '2026-09-04', 3, 'breakfast', 'old'),
+    slot('4', '2026-09-04', 3, 'breakfast', 'new'),
+    slot('5', '2026-09-05', 4, 'brunch', 'x'),
+  ]
+  assert.deepEqual([...plannedMealIds(rows)].sort(), ['b', 'new'])
+  assert.equal(plannedMealIds([]).size, 0)
 })
 
 test('дні страви в плані — за датою, і замінена в слоті страва туди не потрапляє', () => {

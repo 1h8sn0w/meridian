@@ -17,7 +17,7 @@
 
 | Фіча | Екран | Читання | Запис | Таблиця | Ядро |
 |------|-------|---------|-------|---------|------|
-| Пул страв | `MealsScreen`, `MealForm` | `useMeals`, `useMealUsage` | `insertMeal`, `updateMeal`, `deleteMeal`, `clearMeals` | `meal` | `provenance.ts` |
+| Пул страв | `MealsScreen`, `MealForm` | `useMeals`, `useMealUsage`, `usePlannedMealIds` | `insertMeal`, `updateMeal`, `deleteMeal`, `clearMeals` | `meal`, `plan_slot` | `provenance.ts` |
 | Смаки | `MealsScreen`, `WeekScreen` | `useTastePrefs`, `prefOf` | `setMealPref` | `meal_pref` | `generator.ts` |
 | Рецепт | `RecipeScreen` | `useRecipe`, `useMealDates` | `saveRecipe` | `recipe`, `plan_slot` | — |
 | Профілі | `ProfilesSheet` | `useProfiles` | `insertProfile`, `updateProfile`, `deleteProfile` | `profile` | `profile.ts` |
@@ -169,6 +169,13 @@ IS NULL`) і порожній відбиток — не чіпаються.
 Фото рецепта — data-URL до 800 px, тож слоти несуть лише `has_photo`:
 `SlotRow` знає місце під мініатюру з першого рендеру. Фото читає
 `useRecipePhoto` по рядку; збій — порожня плитка. Правила — `sql.test.ts`.
+
+### useMealDates, usePlannedMealIds
+
+Слоти власника плану від сьогодні (`SLOTS_FROM`), по одному на клітинку, як у
+календарі: замінена страва в минулій версії слота не рахується. Для рецепта —
+дні однієї страви, для «Страв» — множина id одним запитом на весь пул, а не
+запит на кожен рядок.
 
 ### useProfiles
 

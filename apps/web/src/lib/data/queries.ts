@@ -23,6 +23,7 @@ import {
   buildCalendarDays,
   buildWeekView,
   mealDates,
+  plannedMealIds,
 } from './model'
 import type {
   AppProfile,
@@ -267,18 +268,33 @@ export function useCalendarDays(
   )
 }
 
+const SLOTS_FROM =
+  'SELECT * FROM plan_slot WHERE profile_id = ? AND deleted_at IS NULL' +
+  ' AND date >= ? ORDER BY updated_at, id'
+
 export function useMealDates(
   ownerId: string | null,
   mealId: string,
   fromDate: string,
 ): Read<Array<MealDate>> {
   return useRead(
-    'SELECT * FROM plan_slot WHERE profile_id = ? AND deleted_at IS NULL' +
-      ' AND date >= ? ORDER BY updated_at, id',
+    SLOTS_FROM,
     [ownerId && fromDate ? ownerId : '', fromDate],
     (row) => row,
     (rows) => mealDates(rows, mealId),
     [mealId],
+  )
+}
+
+export function usePlannedMealIds(
+  ownerId: string | null,
+  fromDate: string,
+): Read<ReadonlySet<string>> {
+  return useRead(
+    SLOTS_FROM,
+    [ownerId && fromDate ? ownerId : '', fromDate],
+    (row) => row,
+    plannedMealIds,
   )
 }
 
