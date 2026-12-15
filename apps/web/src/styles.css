@@ -430,6 +430,14 @@
   }
 }
 
+@utility items-cap-center {
+  align-items: baseline;
+  &::before {
+    content: '';
+    height: calc(50% + var(--ink-cap, 1cap) / 2);
+  }
+}
+
 @utility glass {
   background-color: var(--ui-surface);
   border: 1px solid var(--ui-line);
