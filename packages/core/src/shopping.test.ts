@@ -6,9 +6,11 @@ import {
   aggregate,
   aggregatePlans,
   categoryOf,
+  convenientAmount,
   nameKey,
-  planEaters,
   planFingerprint,
+  planPortions,
+  portionScale,
 } from './shopping.ts'
 import { meal, profile } from './test-support.ts'
 import type { ShoppingItem } from './shopping.ts'
@@ -184,10 +186,10 @@ test('план на одного дає N, той самий план на дв�
   const planA = { ownerId: 'a', meals: [onion, onion] }
   const planB = { ownerId: 'b', meals: [onion] }
 
-  assert.equal(onions(aggregatePlans([planA], planEaters(solo, null))), 2)
-  assert.equal(onions(aggregatePlans([planA], planEaters(shared, null))), 4)
+  assert.equal(onions(aggregatePlans([planA], planPortions(solo, null))), 2)
+  assert.equal(onions(aggregatePlans([planA], planPortions(shared, null))), 4)
   assert.equal(
-    onions(aggregatePlans([planA, planB], planEaters(separate, null))),
+    onions(aggregatePlans([planA, planB], planPortions(separate, null))),
     3,
   )
 })
@@ -199,15 +201,96 @@ test('один обраний профіль — одна порція його 
   ]
   const planA = { ownerId: 'a', meals: [onion] }
 
-  assert.deepEqual([...planEaters(shared, 'a')], [['a', 1]])
-  assert.deepEqual([...planEaters(shared, 'b')], [['a', 1]])
-  assert.equal(onions(aggregatePlans([planA], planEaters(shared, 'b'))), 1)
+  assert.deepEqual([...planPortions(shared, 'a')], [['a', 1]])
+  assert.deepEqual([...planPortions(shared, 'b')], [['a', 1]])
+  assert.equal(onions(aggregatePlans([planA], planPortions(shared, 'b'))), 1)
+})
+
+test('два профілі одного плану з цілями X і 1.5X дають 2.5 порції', () => {
+  const family = [
+    profile({ id: 'a', targetCalories: 2000 }),
+    profile({ id: 'b', targetCalories: 3000, sharedPlanWith: 'a' }),
+  ]
+  const portions = planPortions(family, null)
+  assert.deepEqual([...portions], [['a', 2.5]])
+  assert.equal(
+    onions(aggregatePlans([{ ownerId: 'a', meals: [onion, onion] }], portions)),
+    5,
+  )
+})
+
+test('обраний профіль спільного плану — його власна порція', () => {
+  const family = [
+    profile({ id: 'a', targetCalories: 2000 }),
+    profile({ id: 'b', targetCalories: 3000, sharedPlanWith: 'a' }),
+  ]
+  assert.deepEqual([...planPortions(family, 'a')], [['a', 1]])
+  assert.deepEqual([...planPortions(family, 'b')], [['a', 1.5]])
+})
+
+test('коефіцієнт порції — крок 0.25 у межах 0.5–2', () => {
+  assert.equal(portionScale(2000, 2000), 1)
+  assert.equal(portionScale(2100, 2000), 1)
+  assert.equal(portionScale(2300, 2000), 1.25)
+  assert.equal(portionScale(1500, 2000), 0.75)
+  assert.equal(portionScale(6000, 2000), 2)
+  assert.equal(portionScale(600, 2000), 0.5)
+})
+
+test('профіль без цілі чи без власника плану рахується однією порцією', () => {
+  const orphan = profile({ id: 'b', targetCalories: 3000, sharedPlanWith: 'x' })
+  assert.deepEqual([...planPortions([orphan], null)], [['x', 1]])
+  assert.equal(portionScale(0, 2000), 1)
+  assert.equal(portionScale(2000, 0), 1)
+  assert.equal(portionScale(Number.NaN, 2000), 1)
+})
+
+test('масштабована кількість округлюється вгору до зручного кроку', () => {
+  assert.equal(convenientAmount(0.625, 'шт'), 1)
+  assert.equal(convenientAmount(1.25, null), 1.5)
+  assert.equal(convenientAmount(0.75, 'ст. л.'), 1)
+  assert.equal(convenientAmount(112.5, 'г'), 113)
+  assert.equal(convenientAmount(1.25, 'зубч.'), 2)
+  assert.equal(convenientAmount(0.1 + 0.2, 'мл'), 1)
+  assert.equal(convenientAmount(0.3, 'кг'), 0.3)
+})
+
+test('кількість, що вже на кроці, округлення не міняє', () => {
+  for (const [amount, unit] of [
+    [1.5, 'шт'],
+    [100, 'г'],
+    [0, 'г'],
+    [2, null],
+    [3, 'зубч.'],
+  ] as const) {
+    assert.equal(convenientAmount(amount, unit), amount)
+  }
+})
+
+test('коефіцієнт множить кількості, а не позиції без кількості', () => {
+  const egg = withIngredients('egg', [
+    { name: 'яйця', amount: 1, unit: 'шт' },
+    { name: 'кабачок', amount: 150, unit: 'г' },
+    'сіль до смаку',
+  ])
+  const { withQty, noQty } = aggregatePlans(
+    [{ ownerId: 'a', meals: [egg] }],
+    new Map([['a', 1.25]]),
+  )
+  assert.deepEqual(
+    withQty.map((item) => [item.key, item.amount]),
+    [
+      ['q:кабачок|г', 188],
+      ['q:яйця|шт', 1.5],
+    ],
+  )
+  assert.equal(only(noQty).amount, null)
 })
 
 test('план без їдців у список не потрапляє', () => {
   const items = aggregatePlans(
     [{ ownerId: 'other', meals: [onion] }],
-    planEaters([profile({ id: 'a' })], null),
+    planPortions([profile({ id: 'a' })], null),
   )
   assert.equal(items.withQty.length, 0)
   assert.equal(items.noQty.length, 0)

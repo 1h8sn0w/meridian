@@ -72,7 +72,7 @@ export type { CalendarSlot } from './calendar.ts'
 export {
   SHOPPING_CATEGORIES,
   aggregatePlans,
-  planEaters,
+  planPortions,
   planFingerprint,
 } from './shopping.ts'
 export type { ShoppingItem } from './shopping.ts'
