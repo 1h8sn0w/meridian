@@ -5,6 +5,7 @@ import type { Failure } from '../lib/messages'
 import { useMessages } from '../lib/i18n/use-messages'
 import { AppShell } from './AppShell'
 import { Avatar, Button, ErrorText, Hint, LinkButton, Panel, Tag } from './ui'
+import { LegalFooter } from './LegalFooter'
 import { SyncPanel } from './SyncPanel'
 import { SignInMethodsPanel } from './SignInMethods'
 
@@ -103,6 +104,7 @@ export function FamilyScreen() {
           {messages.auth.signOut}
         </LinkButton>
       </p>
+      <LegalFooter />
     </AppShell>
   )
 }

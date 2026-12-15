@@ -1,5 +1,6 @@
 import type { MealType, PoolShortage } from '@meridian/core'
 import type { Messages } from './uk.ts'
+import { legalPl } from './legal.ts'
 
 const RULES = new Intl.PluralRules('pl-PL')
 
@@ -141,12 +142,9 @@ export const pl: Messages = {
   today: {
     current: 'Bieżący posiłek',
     noWindows: 'Brak pór posiłków — zegar dnia jest pusty.',
-    outsidePlan:
-      'Dzisiejszy dzień jest poza zapisanym planem — wygeneruj tydzień ponownie.',
-    mealRemoved:
-      'Danie z tego slotu usunięto z puli — wygeneruj tydzień ponownie.',
-    nextOutsidePlan:
-      'Następny posiłek jest już poza planem — wygeneruj tydzień ponownie.',
+    outsidePlan: 'Dzisiejszy dzień jest poza zapisanym planem.',
+    mealRemoved: 'Danie z tego slotu usunięto z puli.',
+    nextOutsidePlan: 'Następny posiłek jest już poza planem.',
     now: (type, until) => 'Teraz: ' + MEAL_TYPE[type] + ' (do ' + until + ')',
     next: (type, at, tomorrow) =>
       'Następnie: ' +
@@ -403,6 +401,28 @@ export const pl: Messages = {
     understood: 'Rozumiem',
     retrying: 'Aplikacja sama ponawia próby; gdy serwer odpowie, błąd zniknie.',
     hint: 'Aplikacja czyta i zapisuje lokalną bazę danych, więc działa bez sieci. Zmiany trafiają na serwer, gdy tylko sieć wróci.',
+    syncNow: 'Synchronizuj teraz',
+    syncing: 'Synchronizujemy…',
+    syncNowOffline: 'Brak sieci — synchronizacja ruszy sama, gdy sieć wróci.',
+    log: (n) => 'Dziennik zdarzeń (' + n + ')',
+    logEmpty: 'W tej sesji nie było jeszcze zdarzeń.',
+    event: {
+      connected: 'Połączono z serwerem',
+      disconnected: 'Rozłączono z serwerem',
+      received: (records) =>
+        'Odebrano dane' +
+        (records
+          ? ': ' +
+            records +
+            ' ' +
+            plural(records, 'rekord', 'rekordy', 'rekordów')
+          : ''),
+      sent: (changes) =>
+        'Wysłano ' +
+        changes +
+        ' ' +
+        plural(changes, 'zmianę', 'zmiany', 'zmian'),
+    },
   },
   errors: {
     auth: {
@@ -700,7 +720,7 @@ export const pl: Messages = {
     noPlan:
       'Nie ma jeszcze planu tygodnia. Wygeneruj go na ekranie „Tydzień” — lista powstanie ze składników dań, bez niczego wymyślonego.',
     plans: (n) => ' · plany: ' + n,
-    people: (n) => ' · osób: ' + n,
+    portions: (n) => ' · porcji: ' + n,
     missing: (n) =>
       'Sloty bez dania: ' +
       n +
@@ -925,4 +945,5 @@ export const pl: Messages = {
     steps: 'Kroki/uwagi z planu (jeden w wierszu)',
     raw: 'Surowy tekst z planu',
   },
+  legal: legalPl,
 }

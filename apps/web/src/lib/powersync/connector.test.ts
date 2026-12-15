@@ -145,6 +145,29 @@ test('відкинута зміна доходить до інтерфейсу �
   ])
 })
 
+test('прийнята сервером транзакція звітує кількість відправлених змін, відкинута — ні', async (t) => {
+  t.mock.method(console, 'error', ignore)
+  const accepted = fakeDatabase([
+    entry(UpdateType.PUT, 'meal'),
+    entry(UpdateType.PATCH, 'meal'),
+  ])
+  const sent = mock.fn()
+  await createConnector(fakeRest().rest, noToken, '', ignore, sent).uploadData(
+    accepted.database,
+  )
+  assert.deepEqual(sent.mock.calls[0]?.arguments, [2])
+
+  const dropped = fakeDatabase([entry(UpdateType.PUT, 'meal_pref')])
+  await createConnector(
+    fakeRest('23505').rest,
+    noToken,
+    '',
+    ignore,
+    sent,
+  ).uploadData(dropped.database)
+  assert.equal(sent.mock.callCount(), 1)
+})
+
 test('тимчасова помилка лишає транзакцію в черзі на повтор і нічого не відкидає', async () => {
   const { rest } = fakeRest('PGRST000')
   const { database, complete } = fakeDatabase([entry(UpdateType.PATCH, 'meal')])

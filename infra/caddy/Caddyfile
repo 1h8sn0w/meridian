@@ -2,6 +2,7 @@
 	http_port {$HTTP_PORT:80}
 	https_port {$HTTPS_PORT:443}
 	default_sni {$APP_HOST:localhost}
+	skip_install_trust
 	servers {
 		trusted_proxies static {$TRUSTED_PROXIES}
 		client_ip_headers {$CLIENT_IP_HEADER:X-Forwarded-For}
@@ -43,7 +44,7 @@
 	}
 
 	@unknown {
-		not path / /login /week /calendar /meals /shopping /family /recipe/* /auth/* /rest/* /sync/*
+		not path / /login /week /calendar /meals /shopping /family /recipe/* /privacy /terms /license /auth/* /rest/* /sync/*
 		not file
 	}
 	handle @unknown {

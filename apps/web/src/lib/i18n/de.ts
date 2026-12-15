@@ -1,5 +1,6 @@
 import type { MealType, PoolShortage } from '@meridian/core'
 import type { Messages } from './uk.ts'
+import { legalDe } from './legal.ts'
 
 const RULES = new Intl.PluralRules('de-DE')
 
@@ -143,12 +144,9 @@ export const de: Messages = {
   today: {
     current: 'Aktuelle Mahlzeit',
     noWindows: 'Es gibt keine Essenszeiten — die Tagesuhr ist leer.',
-    outsidePlan:
-      'Heute liegt außerhalb des gespeicherten Plans — plane die Woche neu.',
-    mealRemoved:
-      'Das Gericht dieses Slots wurde aus dem Pool entfernt — plane die Woche neu.',
-    nextOutsidePlan:
-      'Die nächste Mahlzeit liegt schon außerhalb des Plans — plane die Woche neu.',
+    outsidePlan: 'Heute liegt außerhalb des gespeicherten Plans.',
+    mealRemoved: 'Das Gericht dieses Slots wurde aus dem Pool entfernt.',
+    nextOutsidePlan: 'Die nächste Mahlzeit liegt schon außerhalb des Plans.',
     now: (type, until) => 'Jetzt: ' + MEAL_TYPE[type] + ' (bis ' + until + ')',
     next: (type, at, tomorrow) =>
       'Als Nächstes: ' +
@@ -418,6 +416,23 @@ export const de: Messages = {
     retrying:
       'Die App versucht es selbst weiter; sobald der Server antwortet, verschwindet der Fehler.',
     hint: 'Die App liest und schreibt die lokale Datenbank und funktioniert daher ohne Netz. Änderungen gehen an den Server, sobald das Netz zurück ist.',
+    syncNow: 'Jetzt synchronisieren',
+    syncing: 'Synchronisiere…',
+    syncNowOffline:
+      'Kein Netz — die Synchronisierung startet von selbst, sobald es zurück ist.',
+    log: (n) => 'Ereignisprotokoll (' + n + ')',
+    logEmpty: 'In dieser Sitzung gab es noch keine Ereignisse.',
+    event: {
+      connected: 'Mit dem Server verbunden',
+      disconnected: 'Vom Server getrennt',
+      received: (records) =>
+        'Daten empfangen' +
+        (records
+          ? ': ' + records + ' ' + plural(records, 'Eintrag', 'Einträge')
+          : ''),
+      sent: (changes) =>
+        changes + ' ' + plural(changes, 'Änderung', 'Änderungen') + ' gesendet',
+    },
   },
   errors: {
     auth: {
@@ -728,7 +743,7 @@ export const de: Messages = {
     noPlan:
       'Noch kein Wochenplan. Plane ihn auf dem Bildschirm „Woche“ — die Liste entsteht aus den Zutaten der Gerichte, ohne Erfundenes.',
     plans: (n) => ' · Pläne: ' + n,
-    people: (n) => ' · Personen: ' + n,
+    portions: (n) => ' · Portionen: ' + n,
     missing: (n) =>
       slots(n) +
       ' ohne Gericht — es wurde aus dem Pool entfernt, seine Zutaten fehlen in der Liste.',
@@ -963,4 +978,5 @@ export const de: Messages = {
     steps: 'Schritte/Notizen aus dem Plan (einer pro Zeile)',
     raw: 'Rohtext aus dem Plan',
   },
+  legal: legalDe,
 }

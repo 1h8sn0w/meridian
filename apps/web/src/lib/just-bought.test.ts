@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { splitBought } from './just-bought.ts'
+import { neighbourIndex, splitBought } from './just-bought.ts'
 
 const items = [
   { key: 'a', checked: false },
@@ -47,4 +47,9 @@ test('ключ «щойно» без позначки нічого не міня
     toBuy.map((item) => item.key),
     ['a'],
   )
+})
+
+test('фокус зниклого рядка — на той, що став на його місце, а з останнього — на попередній', () => {
+  assert.equal(neighbourIndex(0, 3), 0)
+  assert.equal(neighbourIndex(2, 2), 1)
 })

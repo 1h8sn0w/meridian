@@ -31,7 +31,7 @@ test('кандидати — лише страви того ж слота, бе�
   }
 })
 
-test('MER-28: порушення названі поіменно, а кандидат позначений невалідним', () => {
+test('порушення названі поіменно, а кандидат позначений невалідним', () => {
   const pool = mixedPool()
   pool.push(
     meal({
@@ -52,7 +52,7 @@ test('MER-28: порушення названі поіменно, а канди�
   assert.ok(huge.reasons.includes('outsideCorridor'))
 })
 
-test('MER-28: повтор у сусідньому дні позначається, а не мовчки дозволяється', () => {
+test('повтор у сусідньому дні позначається, а не мовчки дозволяється', () => {
   const pool = mixedPool()
   const week = plan(pool)
   const neighbourId = week.days[2]?.meals.lunch?.id as string
@@ -66,7 +66,7 @@ test('MER-28: повтор у сусідньому дні позначаєтьс
   assert.ok(neighbour.reasons.includes('repeatSoon'))
 })
 
-test('MER-226: учорашня страва через precedingDays — repeatSoon', () => {
+test('учорашня страва через precedingDays — repeatSoon', () => {
   const one = (type: MealType, id: string) =>
     meal({ id, type, calories: 500, source: 'Тиждень 1' })
   const meals: Record<MealType, Meal> = {
@@ -136,7 +136,7 @@ test('валідні кандидати стоять першими', () => {
   }
 })
 
-test('MER-18: смак впливає лише на порядок і позначку, не на валідність', () => {
+test('смак впливає лише на порядок і позначку, не на валідність', () => {
   const pool = mixedPool()
   const week = plan(pool)
   const disliked = pool.find(

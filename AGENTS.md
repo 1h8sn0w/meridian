@@ -6,11 +6,7 @@
 [`GLOSSARY.md`](GLOSSARY.md).
 
 Цей файл — карта репозиторію й тверді правила. Нюанси шарів живуть у README
-їхніх тек. Стан проєкту, робочий процес (гілки, PR, статуси) і граблі
-середовища — у Linear-документі
-[**AGENTS · Онбординг — почни звідси**](https://linear.app/meridian-ua/document/agents-onbording-pochni-zvidsi-3e4042ac2e4a);
-задачі — у [проєкті Meridian](https://linear.app/meridian-ua/project/meridian-b257f2e0b2df)
-(команда `MER`).
+їхніх тек.
 
 ---
 
@@ -36,8 +32,6 @@
   `## Відомі стелі (ponytail)`: що спрощено, межа, шлях апгрейду. Не в код.
 - **Змінив `README.md` у корені — перепиши `README.en.md`** у тому ж PR:
   українська версія основна, англійська — її переклад.
-- Змінив шлях, назву чи правило, на яке посилається онбординг у Linear, —
-  онови його в тій самій задачі.
 - **Чекліст рев'ю (`code-review`) — ці правила плюс одне питання:** чи оновлено
   `README.md` кожної теки, де змінився код (нове ім'я, нюанс, стеля).
 
@@ -65,16 +59,16 @@ pnpm-воркспейс. Команди — скрипти кореневого 
 | `infra` | Compose-стек, секрети, ролі БД, CI. Людині — `README.md`, агенту — `DECISIONS.md` | [`DECISIONS.md`](infra/DECISIONS.md) |
 | `infra/caddy` | Єдиний вхід (Caddyfile), образ `caddy`, CVE-скани, оновлення Caddy | [`README.md`](infra/caddy/README.md) |
 | `infra/powersync` | Серверні правила синхронізації | [`README.md`](infra/powersync/README.md) |
-| `tools` | `check-comments.mjs`, `check-readme-size.mjs`, `check-images.mjs`, `check-tailwind.mjs` | [`README.md`](tools/README.md) |
+| `tools` | `check-comments.mjs`, `check-readme-size.mjs`, `check-images.mjs`, `check-tailwind.mjs`, `check-task-ids.mjs` | [`README.md`](tools/README.md) |
 | `.github/workflows` | `ci.yml`, `docker-publish.yml`, `image-scan.yml` | `infra/DECISIONS.md` |
 
 **Стек V2 (local-first).** Джерело істини для інтерфейсу — SQLite на пристрої;
 PowerSync фоном синхронізує його з Postgres; записи йдуть через PostgREST
 (LWW на рівні рядка, без CRDT). Сервер — Postgres 17, PostgREST, PowerSync
 і сервіс входу `apps/auth` (Better Auth) за Caddy в одному `compose.yaml`.
-Сервера застосунку немає: `auth` — виняток лише для входу й токенів. Обґрунтування — [ADR 001](https://linear.app/meridian-ua/document/adr-001-arhitektura-meridian-v2-224108dca97d),
-таблиці — [ER-схема](https://linear.app/meridian-ua/document/v2-er-shema-bd-mer-44-mer-55-mer-45-9e855efdb7ab).
-V1 (прототип в одному HTML) видалено в MER-68 — шукати в історії git.
+Сервера застосунку немає: `auth` — виняток лише для входу й токенів. Обґрунтування — [`infra/DECISIONS.md`](infra/DECISIONS.md),
+таблиці — міграції `packages/db/migrations`.
+V1 (прототип в одному HTML) видалено — шукати в історії git.
 
 **Модель даних** описують `packages/core/src/types.ts` і міграції
 `packages/db/migrations`, а не цей файл.
@@ -99,7 +93,7 @@ V1 (прототип в одному HTML) видалено в MER-68 — шук
 - **Рядок під частковим унікальним індексом створюється з виведеним id**
   (`packages/core/src/sync-ids.ts`), а шукається за природним ключем.
 - **Стан пристрою не синхронізується:** активний профіль, охоплення списку
-  покупок, нагадування (рішення MER-55, `packages/db/README.md`).
+  покупок, нагадування (`packages/db/README.md`).
 - **`PUBLIC_*` береться рантаймом** — Caddy вписує його в `/env.js`. Під час
   збірки веб-образу `PUBLIC_*` не задавати (`apps/web/README.md`).
 
@@ -146,7 +140,7 @@ V1 (прототип в одному HTML) видалено в MER-68 — шук
 ### Приватність і PII
 
 Застосунок зберігає чутливі дані сімей, тож усе, що створюють агенти, — код,
-demo- і seed-дані, README, коміти, PR, задачі й документи Linear — лишається
+demo- і seed-дані, README, коміти, PR, задачі й документи трекера — лишається
 **generic** і не прив'язане до жодної реальної людини, включно з власником.
 
 - Ніяких реальних імен, email, телефонів, адрес. Приклади вигадані
@@ -174,7 +168,7 @@ Arbitrary variants (`[&.active]`, `[&_input]`) дозволені: це селе
 
 ### Репозиторій
 
-- **Кінці рядків — LF скрізь** (`.gitattributes`: `* text=auto eol=lf`, MER-54).
+- **Кінці рядків — LF скрізь** (`.gitattributes`: `* text=auto eol=lf`).
   Не додавати `core.autocrlf`: з CRLF на Windows `prettier --check` вічно
   червоний, а `git status` показує незмінені файли. Бінарні розширення
   перелічено явно — автовизначення може зіпсувати файл без NUL на початку.
@@ -185,18 +179,23 @@ Arbitrary variants (`[&.active]`, `[&_input]`) дозволені: це селе
 - **`pnpm-workspace.yaml`:** `allowBuilds` — `esbuild`, `lightningcss` (зі
   стартера TanStack Start), `unrs-resolver` (`eslint-plugin-import-x`) і
   `@journeyapps/wa-sqlite` (його postinstall тягне бінарник
-  SQLite під версію PowerSync, без нього клієнтської бази немає, MER-46).
+  SQLite під версію PowerSync, без нього клієнтської бази немає).
   `overrides`: `nanostores` вирізано з дерева `better-auth` (потрібен лише його
-  браузерним клієнтам, MER-200), `cross-spawn` ≥ 7.1.2 у dev-ланцюжку eslint
+  браузерним клієнтам), `cross-spawn` ≥ 7.1.2 у dev-ланцюжку eslint
   (GHSA-ghv9-86vm-4v8m, Critical).
   `ignoredOptionalDependencies: @napi-rs/canvas` — рендер PDF у Node (37 МБ),
-  а потрібен лише текстовий шар у браузері (MER-52).
+  а потрібен лише текстовий шар у браузері.
 - **ESLint спільний:** правила — `eslint.config.base.mjs` у корені, `eslint.config.js`
-  пакета лише розгортає базу й додає свій `ignores` (MER-71; `dist/` і
+  пакета лише розгортає базу й додає свій `ignores` (`dist/` і
   `eslint.config.js` база ігнорує сама). Хуки React перевіряє
-  `eslint-plugin-react-hooks`, набір `recommended` (MER-132). Prettier —
+  `eslint-plugin-react-hooks`, набір `recommended`. Prettier —
   `prettier.config.mjs` у корені (значення — зі стартера TanStack Start).
 - Один менеджер пакетів — pnpm (`pnpm-lock.yaml`).
+- **Без ідентифікаторів задач і посилань на трекер.** Трекер задач
+  внутрішній, а код відкритий: у файлах репозиторію, комітах, назвах і описах
+  PR немає ні номерів задач, ні посилань на трекер — замість «див. задачу»
+  коротка суть. Коміт — українською, лише `суть`. Файли стереже
+  `tools/check-task-ids.mjs` (`pnpm lint`).
 - **Знімки доказу в git не кладемо.** `pnpm lint` (`tools/check-images.mjs`)
   пускає лише іконки `apps/web/public/icons/`, картку
   `apps/web/public/og-image.png`, фото демо-набору

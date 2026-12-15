@@ -120,7 +120,7 @@ test('порожнє поле страви лишається порожнім, 
   })
 })
 
-test('MER-79: цифри порцій Ж і Ч зберігаються окремо й повертаються в чернетку', () => {
+test('цифри порцій Ж і Ч зберігаються окремо й повертаються в чернетку', () => {
   const draft = withPortion('Ж', { calories: '410', fat: '12,5' })
   const meal = input(
     validateMeal({
@@ -326,7 +326,7 @@ test('числове поле форми показує нуль, а відсу�
   assert.deepEqual(linesFromText(''), [])
 })
 
-test('MER-146: збереження форми й підтвердження імпорту лишають 1500 г як є', () => {
+test('збереження форми й підтвердження імпорту лишають 1500 г як є', () => {
   const ingredients = [{ name: 'борошно', amount: 1500, unit: 'г' }]
   const text = ingredientsToText(ingredients)
   assert.deepEqual(

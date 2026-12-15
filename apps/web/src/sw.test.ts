@@ -166,6 +166,6 @@ test('activate стирає лише попередній кеш meridian-v2-she
   assert.deepEqual(
     deleted,
     ['meridian-v2-shell-v1'],
-    'чужий кеш того самого origin не наш: його стирав MER-36',
+    'чужий кеш того самого origin не наш: його стирала стара очистка кешів',
   )
 })

@@ -11,12 +11,10 @@ import {
   activeFirst,
   findProfiles,
   hiddenCount,
+  profileInitials,
 } from '../lib/profile-stack'
 import { ProfilesSheet } from './ProfilesSheet'
 import { Avatar, Button, Empty, Field, Sheet } from './ui'
-
-const initial = (profile: AppProfile) =>
-  profile.name.trim().charAt(0).toUpperCase() || '?'
 
 export function ProfileMenu({ familyId }: { familyId: string }) {
   const profilesRead = useProfiles()
@@ -38,6 +36,7 @@ export function ProfileMenu({ familyId }: { familyId: string }) {
   }
 
   const stack = activeFirst(profiles, profile.id).slice(0, STACK_WIDE)
+  const initial = profileInitials(profiles)
   const narrowMore = hiddenCount(profiles.length, STACK_NARROW)
   const wideMore = hiddenCount(profiles.length, STACK_WIDE)
 
@@ -128,6 +127,7 @@ function ProfilePicker({
   const t = messages.profileSwitcher
   const [query, setQuery] = useState('')
   const found = findProfiles(profiles, query)
+  const initial = profileInitials(profiles)
 
   return (
     <Sheet title={messages.profiles.title} onClose={onClose}>

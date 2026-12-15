@@ -1,5 +1,6 @@
 import type { MealType, PoolShortage } from '@meridian/core'
 import type { Messages } from './uk.ts'
+import { legalEn } from './legal.ts'
 
 const RULES = new Intl.PluralRules('en-GB')
 
@@ -128,11 +129,9 @@ export const en: Messages = {
   today: {
     current: 'Current meal',
     noWindows: 'There are no meal times — the day clock is empty.',
-    outsidePlan: 'Today is outside the saved plan — regenerate the week.',
-    mealRemoved:
-      'The meal of this slot was removed from the pool — regenerate the week.',
-    nextOutsidePlan:
-      'The next meal is already outside the plan — regenerate the week.',
+    outsidePlan: 'Today is outside the saved plan.',
+    mealRemoved: 'The meal of this slot was removed from the pool.',
+    nextOutsidePlan: 'The next meal is already outside the plan.',
     now: (type, until) => 'Now: ' + MEAL_TYPE[type] + ' (until ' + until + ')',
     next: (type, at, tomorrow) =>
       'Next: ' +
@@ -393,6 +392,22 @@ export const en: Messages = {
     retrying:
       'The app keeps retrying by itself; once the server answers, the error goes away.',
     hint: 'The app reads and writes the local database, so it works without a network. Changes go to the server as soon as the network is back.',
+    syncNow: 'Sync now',
+    syncing: 'Syncing…',
+    syncNowOffline: 'No network — sync starts by itself once it is back.',
+    log: (n) => 'Event log (' + n + ')',
+    logEmpty: 'No events in this session yet.',
+    event: {
+      connected: 'Connected to the server',
+      disconnected: 'Disconnected from the server',
+      received: (records) =>
+        'Data received' +
+        (records
+          ? ': ' + records + ' ' + plural(records, 'record', 'records')
+          : ''),
+      sent: (changes) =>
+        'Sent ' + changes + ' ' + plural(changes, 'change', 'changes'),
+    },
   },
   errors: {
     auth: {
@@ -689,7 +704,7 @@ export const en: Messages = {
     noPlan:
       'There is no week plan yet. Generate it on the “Week” screen — the list is built from the meals’ ingredients, with nothing made up.',
     plans: (n) => ' · plans: ' + n,
-    people: (n) => ' · people: ' + n,
+    portions: (n) => ' · portions: ' + n,
     missing: (n) =>
       slots(n) +
       ' without a meal — it was removed from the pool, so its ingredients are not in the list.',
@@ -919,4 +934,5 @@ export const en: Messages = {
     steps: 'Steps/notes from the plan (one per line)',
     raw: 'Raw text from the plan',
   },
+  legal: legalEn,
 }

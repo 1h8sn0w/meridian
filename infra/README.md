@@ -21,7 +21,7 @@ docker compose up
 
 | | |
 |---|---|
-| `init` | генерує секрети й виходить |
+| `init` | генерує секрети, віддає томи Caddy його користувачу й виходить |
 | `db` | Postgres 17 (офіційний образ); ролі PostgREST заводить на порожньому томі |
 | `migrate` | накочує міграції `packages/db` і виходить |
 | `auth` | Better Auth (`apps/auth`) — реєстрація, вхід і токени |
@@ -31,8 +31,8 @@ docker compose up
 
 Рівно ті сервіси, якими застосунок користується; чому так —
 [`DECISIONS.md`](DECISIONS.md). Версії образів — найсвіжіші, без CVE з
-готовим виправленням (MER-171). `init`, `db` і `powersync` стек збирає поверх
-офіційних (`images/`) зі свіжими пакетами Alpine (MER-181). Як оновлювати —
+готовим виправленням. `init`, `db` і `powersync` стек збирає поверх
+офіційних (`images/`) зі свіжими пакетами Alpine. Як оновлювати —
 [`DECISIONS.md`](DECISIONS.md).
 
 Перевірити, що все живе:
@@ -105,7 +105,9 @@ docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt ./meridian-lo
 ```
 
 Файл лежить у томі `caddy-data` і переживає перезапуски; новий з'явиться лише
-разом із новим томом.
+разом із новим томом. Caddy працює не від root, і том йому віддає `init`: після
+оновлення старішого стека центр і сертифікат лишаються ті самі, руками нічого
+робити не треба.
 
 ### Закрити реєстрацію — крок установки, а не порада
 
@@ -157,8 +159,8 @@ docker compose run --rm --no-deps auth node src/add-user.ts user@example.com
 ## Стартовий набір страв
 
 Стартовий набір — страви, якими засівається пул кожної сім'ї на цьому сервері
-при першому відкритті. **Типово це демо-набір** [`demo-set.json`](demo-set.json)
-(MER-179): справжні опубліковані рецепти звичайної європейської кухні з
+при першому відкритті. **Типово це демо-набір** [`demo-set.json`](demo-set.json):
+справжні опубліковані рецепти звичайної європейської кухні з
 посиланням на джерело (`sourceUrl`) і фото під вільною ліцензією
 ([`apps/web/public/demo-photos/CREDITS.md`](../apps/web/public/demo-photos/CREDITS.md)).
 Його вистачає, щоб «Згенерувати тиждень» одразу заповнив усі слоти. Фото
@@ -169,7 +171,7 @@ docker compose run --rm --no-deps auth node src/add-user.ts user@example.com
 1. Покласти JSON-файл на сервер **поза репозиторієм** — плани персональні,
    а репозиторій публічний (`.gitignore` про всяк випадок ігнорує
    `starter-set*.json`). Формат —
-   [`packages/core/README.md`](../packages/core/README.md#стартовий-набір-формат-файлу-mer-77),
+   [`packages/core/README.md`](../packages/core/README.md#стартовий-набір-формат-файлу),
    приклад із вигаданими стравами — [`starter-set.example.json`](starter-set.example.json).
 2. Перевірити: `pnpm starter:check /srv/meridian/starter-set.json` (потрібні
    Node 22+ і `pnpm install`; без них помилки формату покаже застосунок на

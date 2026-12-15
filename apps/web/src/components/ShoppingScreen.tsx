@@ -5,7 +5,7 @@ import {
   SHOPPING_CATEGORIES,
   aggregatePlans,
   dateKey,
-  planEaters,
+  planPortions,
   planFingerprint,
 } from '@meridian/core'
 import type { ShoppingItem } from '@meridian/core'
@@ -40,6 +40,7 @@ import {
   setShoppingExtraChecked,
 } from '../lib/data/mutations'
 import { formatWeekRange } from '../lib/format'
+import { intlLocale } from '../lib/i18n/locale'
 import { useMessages } from '../lib/i18n/use-messages'
 import {
   amountText,
@@ -79,7 +80,7 @@ export function ShoppingScreen({ familyId }: { familyId: string }) {
   const { scope, setScope } = useShoppingScope(profiles)
   const { period, setPeriod } = useShoppingPeriod()
 
-  const allOwners = [...planEaters(profiles, null).keys()]
+  const allOwners = [...planPortions(profiles, null).keys()]
   const weeksRead = useOwnerWeeks(allOwners, mealsRead.data, todayKey)
 
   const isLoading =
@@ -108,8 +109,8 @@ export function ShoppingScreen({ familyId }: { familyId: string }) {
     void clearStaleChecks(db, fingerprint).catch(() => {})
   }, [db, fingerprint, isLoading])
 
-  const eaters = planEaters(profiles, scope === ALL_PROFILES ? null : scope)
-  const weeks = weeksRead.data.filter((week) => eaters.has(week.profileId))
+  const portions = planPortions(profiles, scope === ALL_PROFILES ? null : scope)
+  const weeks = weeksRead.data.filter((week) => portions.has(week.profileId))
   const periodDays = (week: WeekView) =>
     week.days.filter((day) => inShoppingPeriod(day.date, period, todayKey))
 
@@ -118,8 +119,8 @@ export function ShoppingScreen({ familyId }: { familyId: string }) {
   const missing = days
     .flatMap((day) => day.slots)
     .filter((slot) => !slot.meal).length
-  const people = weeks.reduce(
-    (sum, week) => sum + (eaters.get(week.profileId) ?? 0),
+  const servings = weeks.reduce(
+    (sum, week) => sum + (portions.get(week.profileId) ?? 0),
     0,
   )
 
@@ -130,7 +131,7 @@ export function ShoppingScreen({ familyId }: { familyId: string }) {
         day.slots.flatMap((slot) => (slot.meal ? [slot.meal] : [])),
       ),
     })),
-    eaters,
+    portions,
   )
   const items = [...withQty, ...noQty]
   const isChecked = (item: ShoppingItem) =>
@@ -271,7 +272,9 @@ export function ShoppingScreen({ familyId }: { familyId: string }) {
                 <Meta>
                   {range}
                   {weeks.length > 1 ? t.plans(weeks.length) : ''}
-                  {people > weeks.length ? t.people(people) : ''}
+                  {servings !== weeks.length
+                    ? t.portions(servings.toLocaleString(intlLocale()))
+                    : ''}
                 </Meta>
                 {missing > 0 ? <Warn>{t.missing(missing)}</Warn> : null}
                 {shareButton}
@@ -600,6 +603,7 @@ function CheckRow({
     <div className="flex items-center gap-2 border-b border-line last:border-b-0">
       <button
         type="button"
+        data-check-row
         aria-pressed={checked}
         aria-label={
           name + (qty ? ', ' + qty : '') + (checked ? t.boughtMark : '')

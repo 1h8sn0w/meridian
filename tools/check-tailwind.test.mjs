@@ -5,7 +5,7 @@ import { isScanned, tailwindOffenses } from './check-tailwind.mjs'
 
 const at = (source) => tailwindOffenses('fixture.tsx', source)
 
-test('MER-182: min-[360px], -ml-2.25 і pl-3.75 — arbitrary values', () => {
+test('min-[360px], -ml-2.25 і pl-3.75 — arbitrary values', () => {
   assert.deepEqual(
     at(
       [

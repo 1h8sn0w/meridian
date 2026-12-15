@@ -69,7 +69,7 @@ const slots: Array<CalendarSlot> = [
   { date: '2026-08-06', slot: 'dinner', mealId: 'd-yesterday' },
 ]
 
-test('MER-29: попередні дні йдуть найближчим першим', () => {
+test('попередні дні йдуть найближчим першим', () => {
   const preceding = precedingMealIds(slots, '2026-08-07', 2)
   assert.deepEqual(preceding, [
     ['b-yesterday', 'd-yesterday'],
@@ -77,7 +77,7 @@ test('MER-29: попередні дні йдуть найближчим перш
   ])
 })
 
-test('MER-29: день без записів дає порожній список, а не зсув позицій', () => {
+test('день без записів дає порожній список, а не зсув позицій', () => {
   const preceding = precedingMealIds(slots, '2026-08-07', 3)
   assert.deepEqual(preceding, [
     ['b-yesterday', 'd-yesterday'],

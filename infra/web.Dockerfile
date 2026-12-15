@@ -29,11 +29,14 @@ RUN apk add --no-cache libcap \
 FROM alpine:3.23 AS runtime
 RUN apk upgrade --no-cache \
     && apk add --no-cache ca-certificates mailcap \
+    && addgroup -S -g 903 caddy \
+    && adduser -S -D -H -u 903 -G caddy caddy \
     && mkdir -p /config/caddy /data/caddy \
-    && chmod 1777 /config/caddy /data/caddy
+    && chown -R 903:903 /config /data
 COPY --from=caddy-build /out/caddy /usr/bin/caddy
 ENV XDG_CONFIG_HOME=/config XDG_DATA_HOME=/data
 EXPOSE 80 443 443/udp 2019
 WORKDIR /srv
 COPY --from=build /app/apps/web/dist /srv
+USER 903
 CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]

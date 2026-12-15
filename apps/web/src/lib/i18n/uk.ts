@@ -8,6 +8,7 @@ import type {
   WeekWarning,
 } from '@meridian/core'
 import type { ShoppingPeriod } from '../shopping-period.ts'
+import { legalUk } from './legal.ts'
 
 const RULES = new Intl.PluralRules('uk-UA')
 
@@ -143,11 +144,9 @@ export const uk = {
   today: {
     current: 'Поточна страва',
     noWindows: 'Часових вікон прийомів немає — годинник дня порожній.',
-    outsidePlan:
-      'Сьогодні поза періодом збереженого плану — перегенеруйте тиждень.',
-    mealRemoved: 'Страву цього слота видалено з пулу — перегенеруйте тиждень.',
-    nextOutsidePlan:
-      'Наступний прийом уже поза періодом плану — перегенеруйте тиждень.',
+    outsidePlan: 'Сьогодні поза періодом збереженого плану.',
+    mealRemoved: 'Страву цього слота видалено з пулу.',
+    nextOutsidePlan: 'Наступний прийом уже поза періодом плану.',
     now: (type: MealType, until: string) =>
       'Зараз: ' + MEAL_TYPE[type] + ' (до ' + until + ')',
     next: (type: MealType, at: string, tomorrow: boolean) =>
@@ -408,6 +407,26 @@ export const uk = {
     retrying:
       'Застосунок повторює спроби сам, щойно сервер відповість — помилка зникне.',
     hint: 'Застосунок читає й пише локальну базу, тому працює без мережі. Зміни їдуть на сервер, щойно вона з’явиться.',
+    syncNow: 'Синхронізувати зараз',
+    syncing: 'Синхронізуємо…',
+    syncNowOffline:
+      'Немає мережі — синхронізація почнеться сама, щойно вона з’явиться.',
+    log: (n: number) => 'Журнал подій (' + n + ')',
+    logEmpty: 'Подій у цій сесії ще не було.',
+    event: {
+      connected: 'Підключено до сервера',
+      disconnected: 'Відключено від сервера',
+      received: (records: number | null) =>
+        'Дані отримано' +
+        (records
+          ? ': ' + records + ' ' + plural(records, 'запис', 'записи', 'записів')
+          : ''),
+      sent: (changes: number) =>
+        'Відправлено ' +
+        changes +
+        ' ' +
+        plural(changes, 'зміну', 'зміни', 'змін'),
+    },
   },
   errors: {
     auth: {
@@ -719,7 +738,7 @@ export const uk = {
     noPlan:
       'Плану тижня ще немає. Згенеруйте його на екрані «Тиждень» — список збереться з інгредієнтів страв, нічого не вигадуючи.',
     plans: (n: number) => ' · планів: ' + n,
-    people: (n: number) => ' · людей: ' + n,
+    portions: (n: string) => ' · порцій: ' + n,
     missing: (n: number) =>
       slots(n) +
       ' без страви — її видалено з пулу, тож її інгредієнтів у списку немає.',
@@ -953,6 +972,7 @@ export const uk = {
     steps: 'Кроки/нотатки з плану (по одному в рядку)',
     raw: 'Сирий текст із плану',
   },
+  legal: legalUk,
 }
 
 export type Messages = typeof uk
