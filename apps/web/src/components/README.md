@@ -237,8 +237,7 @@
 
 ### centerInk
 
-Центр `Avatar` — рамка капітелі, Ї, Щ виступають. Чорнило з canvas:
-`measureText` у WebKit хибить.
+Капітель, не рядок. Canvas міряє літеру.
 
 ### Sheet
 
