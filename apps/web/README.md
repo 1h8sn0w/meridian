@@ -107,6 +107,9 @@ Play CDN, PostCSS чи JS-конфіг.
   задає лише `--accent` / `--profile-color`.
 - **Аватар непрозорий** (`bg-profile-fill`); обвідки стека й пігулки шапки —
   `app-solid`, непрозорий `bg-app` з неба й сонця: диски, а не прозорі кільця.
+- **Літера аватара — `items-cap-center`:** порожній `::before` ставить базову
+  лінію на `50% + cap / 2` (`--ink-cap` від `centerInk`, без JS — `1cap`:
+  буває хибним у fallback). `text-box-trim` немає у Firefox.
 - **Preflight вимкнено**: шари імпортуються явно без `preflight.css`, щоб
   лишити нативний вигляд form controls; потрібний reset — у шарі `base`.
 - **`source(none)` і `@source` не потрібні**: автовизначення стартує з

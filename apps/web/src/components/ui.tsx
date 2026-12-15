@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type {
   AnchorHTMLAttributes,
   ButtonHTMLAttributes,
@@ -24,6 +24,7 @@ import type { Icon } from '@phosphor-icons/react'
 import type { Failure } from '../lib/messages'
 import type { OAuthProvider } from '../lib/oauth'
 import { useMessages } from '../lib/i18n/use-messages'
+import { centerInk } from './ink-center'
 import { LocaleSwitcher } from './LocaleSwitcher'
 
 export function ScreenHeader({
@@ -294,16 +295,24 @@ export function Avatar({
   color?: string
   className?: string
 }) {
+  const letterRef = useRef<HTMLSpanElement>(null)
+
+  useLayoutEffect(() => {
+    if (letterRef.current) centerInk(letterRef.current)
+  }, [letter])
+
   return (
     <span
       style={
         color ? ({ '--profile-color': color } as CSSProperties) : undefined
       }
-      className={`inline-flex h-8 w-8 flex-none items-center justify-center rounded-full text-sm font-semibold ${
+      className={`inline-flex h-8 w-8 flex-none items-cap-center justify-center rounded-full text-sm font-semibold ${
         color ? 'bg-profile-fill text-button-ink' : 'bg-accent-soft text-accent'
       } ${className}`}
     >
-      {letter}
+      <span ref={letterRef} className="relative leading-none">
+        {letter}
+      </span>
     </span>
   )
 }
