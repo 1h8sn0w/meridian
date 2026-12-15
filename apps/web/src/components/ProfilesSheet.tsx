@@ -4,6 +4,7 @@ import { usePowerSync } from '@powersync/react'
 import { DEFAULTS, formatMealCalories } from '@meridian/core'
 import type { Meal, PortionLetter } from '@meridian/core'
 import { DEFAULT_PROFILE_COLOR, PROFILE_COLORS } from '../lib/active-profile'
+import { profileInitials } from '../lib/profile-stack'
 import {
   deleteProfile,
   insertProfile,
@@ -125,6 +126,7 @@ export function ProfilesSheet({
   }
 
   if (!draft) {
+    const initial = profileInitials(profiles)
     return (
       <Sheet title={t.title} onClose={onClose}>
         <ul className="m-0 list-none p-0">
@@ -133,10 +135,7 @@ export function ProfilesSheet({
               key={profile.id}
               className="flex items-center gap-2.5 border-b border-line py-2.5 last:border-b-0"
             >
-              <Avatar
-                letter={profile.name.trim().charAt(0).toUpperCase() || '?'}
-                color={profile.color}
-              />
+              <Avatar letter={initial(profile)} color={profile.color} />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm">{profile.name}</span>
                 <span className="mt-0.5 block text-xs text-muted">

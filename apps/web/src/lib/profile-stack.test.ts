@@ -7,6 +7,7 @@ import {
   activeFirst,
   findProfiles,
   hiddenCount,
+  profileInitials,
 } from './profile-stack.ts'
 
 const family = ['Анна', 'Богдан', 'Віра', 'Гліб'].map((name, index) => ({
@@ -35,4 +36,28 @@ test('пошук профілю — за частиною імені без ре
   )
   assert.equal(findProfiles(family, '').length, family.length)
   assert.equal(findProfiles(family, 'хтось').length, 0)
+})
+
+const initialsOf = (...names: Array<string>) => {
+  const profiles = names.map((name) => ({ name }))
+  return profiles.map(profileInitials(profiles))
+}
+
+test('різні перші літери — одна літера', () => {
+  assert.deepEqual(initialsOf('анна', 'Богдан', ' віра '), ['А', 'Б', 'В'])
+})
+
+test('однакова перша літера — перші літери двох слів або дві літери слова', () => {
+  assert.deepEqual(initialsOf('Користувач 1', 'Користувач 2', 'Анна'), [
+    'К1',
+    'К2',
+    'А',
+  ])
+  assert.deepEqual(initialsOf('Мама Оля', 'марко', 'Мирон'), ['МО', 'Ма', 'Ми'])
+})
+
+test('порожнє ім’я — «?», емодзі не ріжеться навпіл', () => {
+  assert.deepEqual(initialsOf('', '   '), ['?', '?'])
+  assert.deepEqual(initialsOf('🍓 Ягідка', '🍓 Торт'), ['🍓Я', '🍓Т'])
+  assert.deepEqual(initialsOf('🍓'), ['🍓'])
 })
