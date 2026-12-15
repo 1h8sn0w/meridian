@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
 import type { ShoppingItem } from '@meridian/core'
-import { shoppingListText } from './shopping-share.ts'
+import { amountText, shoppingListText } from './shopping-share.ts'
 
 const item = (
   key: string,
@@ -85,4 +85,16 @@ test('некуплені свої пункти йдуть окремим роз�
     ],
   })
   assert.equal(text, ['Список покупок', '', 'Своє', '• Серветки'].join('\n'))
+})
+
+test('дробова кількість після масштабу — та сама в тексті, що й на екрані', () => {
+  const half = item('q:авокадо|шт', 'Авокадо', 'fruit', 2.5, 'шт')
+  const text = shoppingListText({
+    range: '',
+    withQty: [half],
+    noQty: [],
+    checks: new Map(),
+  })
+  assert.ok(text.includes('• Авокадо — ' + amountText(half)))
+  assert.equal(amountText(half), (2.5).toLocaleString('uk-UA') + ' шт')
 })

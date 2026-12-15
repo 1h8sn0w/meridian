@@ -158,76 +158,129 @@ function bySection(a: ShoppingItem, b: ShoppingItem): number {
   return order !== 0 ? order : a.name.localeCompare(b.name, 'uk')
 }
 
-export function aggregate(meals: ReadonlyArray<Meal>): ShoppingItems {
-  const withQty = new Map<string, ShoppingItem>()
+const AMOUNT_STEP: ReadonlyMap<string, number> = new Map([
+  ['г', 1],
+  ['мл', 1],
+  ['зубч.', 1],
+  ['', 0.5],
+  ['шт', 0.5],
+  ['ст. л.', 0.5],
+  ['ч. л.', 0.5],
+])
+
+export function convenientAmount(amount: number, unit: string | null): number {
+  const step = AMOUNT_STEP.get((unit ?? '').toLowerCase())
+  if (step === undefined) return amount
+  return Math.ceil(Number((amount / step).toFixed(6))) * step
+}
+
+type ScaledMeals = { meals: ReadonlyArray<Meal>; scale: number }
+
+function sumIngredients(groups: ReadonlyArray<ScaledMeals>): ShoppingItems {
+  const withQty = new Map<string, ShoppingItem & { amount: number }>()
   const noQty = new Map<string, ShoppingItem>()
 
-  for (const meal of meals) {
-    for (const entry of meal.ingredients) {
-      const isText = typeof entry === 'string'
-      const name = (isText ? entry : entry.name).trim()
-      if (!name) continue
+  for (const { meals, scale } of groups) {
+    for (const meal of meals) {
+      for (const entry of meal.ingredients) {
+        const isText = typeof entry === 'string'
+        const name = (isText ? entry : entry.name).trim()
+        if (!name) continue
 
-      const amount = isText ? undefined : entry.amount
-      if (amount === undefined) {
-        const key = 'n:' + nameKey(name)
-        if (!noQty.has(key)) {
-          noQty.set(key, {
+        const amount = isText ? undefined : entry.amount
+        if (amount === undefined) {
+          const key = 'n:' + nameKey(name)
+          if (!noQty.has(key)) {
+            noQty.set(key, {
+              key,
+              name,
+              category: categoryOf(name),
+              amount: null,
+              unit: null,
+            })
+          }
+          continue
+        }
+
+        const unit = (isText ? '' : (entry.unit ?? '')).trim()
+        const key = 'q:' + nameKey(name) + '|' + unit.toLowerCase()
+        const found = withQty.get(key)
+        if (found) found.amount += amount * scale
+        else {
+          withQty.set(key, {
             key,
             name,
             category: categoryOf(name),
-            amount: null,
-            unit: null,
+            amount: amount * scale,
+            unit: unit || null,
           })
         }
-        continue
-      }
-
-      const unit = (isText ? '' : (entry.unit ?? '')).trim()
-      const key = 'q:' + nameKey(name) + '|' + unit.toLowerCase()
-      const found = withQty.get(key)
-      if (found) found.amount = (found.amount ?? 0) + amount
-      else {
-        withQty.set(key, {
-          key,
-          name,
-          category: categoryOf(name),
-          amount,
-          unit: unit || null,
-        })
       }
     }
   }
 
   return {
-    withQty: [...withQty.values()].sort(bySection),
+    withQty: [...withQty.values()]
+      .map((item) => ({
+        ...item,
+        amount: convenientAmount(item.amount, item.unit),
+      }))
+      .sort(bySection),
     noQty: [...noQty.values()].sort(bySection),
   }
 }
 
-export function planEaters(
-  profiles: ReadonlyArray<Pick<Profile, 'id' | 'sharedPlanWith'>>,
+export function aggregate(meals: ReadonlyArray<Meal>): ShoppingItems {
+  return sumIngredients([{ meals, scale: 1 }])
+}
+
+const PORTION_SCALE = { min: 0.5, max: 2, step: 0.25 } as const
+
+export function portionScale(
+  targetCalories: number,
+  ownerTargetCalories: number,
+): number {
+  const ratio = targetCalories / ownerTargetCalories
+  if (!(ratio > 0) || !Number.isFinite(ratio)) return 1
+  const stepped = Math.round(ratio / PORTION_SCALE.step) * PORTION_SCALE.step
+  return Math.min(PORTION_SCALE.max, Math.max(PORTION_SCALE.min, stepped))
+}
+
+export function planPortions(
+  profiles: ReadonlyArray<
+    Pick<Profile, 'id' | 'sharedPlanWith' | 'targetCalories'>
+  >,
   onlyProfileId: string | null,
 ): Map<string, number> {
-  const eaters = new Map<string, number>()
+  const targets = new Map(
+    profiles.map((profile) => [profile.id, profile.targetCalories]),
+  )
+  const portions = new Map<string, number>()
   for (const profile of profiles) {
     if (onlyProfileId !== null && profile.id !== onlyProfileId) continue
     const ownerId = planOwnerId(profile)
-    eaters.set(ownerId, (eaters.get(ownerId) ?? 0) + 1)
+    const scale = portionScale(
+      profile.targetCalories,
+      targets.get(ownerId) ?? profile.targetCalories,
+    )
+    portions.set(ownerId, (portions.get(ownerId) ?? 0) + scale)
   }
-  return eaters
+  return portions
 }
 
 type PlanMeals = { ownerId: string; meals: ReadonlyArray<Meal> }
 
 export function aggregatePlans(
   plans: ReadonlyArray<PlanMeals>,
-  eaters: ReadonlyMap<string, number>,
+  portions: ReadonlyMap<string, number>,
 ): ShoppingItems {
-  return aggregate(
-    plans.flatMap(({ ownerId, meals }) =>
-      Array.from({ length: eaters.get(ownerId) ?? 0 }, () => meals).flat(),
-    ),
+  return sumIngredients(
+    plans
+      .map(({ ownerId, meals }) => ({
+        meals,
+        scale: portions.get(ownerId) ?? 0,
+      }))
+      .filter((group) => group.scale > 0),
   )
 }
 
