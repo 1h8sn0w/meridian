@@ -198,6 +198,13 @@ workflow запускається лише з тієї гілки, в якій �
   `injectWorkspacePackages` резолвить заново), runtime — `apk upgrade`, `libstdc++`, бінарник
   `node` і `/app`, без npm; uid 902. Контекст — корінь репозиторію (lockfile
   воркспейсу). `NODE_VERSION` — та сама, що в `powersync`.
+- **busybox лишається в образах на Alpine.** `auth` і `powersync` читають
+  `/secrets/app.env` в entrypoint через `/bin/sh`, `init` і caddy теж
+  стартують через `sh`: рантайм без оболонки означав би переписати запуск
+  чотирьох сервісів. Знахідки в busybox закриває `apk upgrade` runtime-стадії
+  (у CI без кешу), щойно виправлена ревізія виходить у гілці Alpine:
+  CVE-2025-60876 (Medium) — `1.37.0-r34` у 3.23. `db` на Debian, busybox там
+  немає.
 - **Шлагбаум суворий для всіх п'яти образів** (Docker Publish і job `scan`),
   як і решта сканів (вище).
 - **Self-host збирає їх сам**, як `caddy`: namespace Docker Hub у
