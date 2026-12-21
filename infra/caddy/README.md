@@ -170,8 +170,8 @@ Medium у summary не валить job.
 перепублікує її тег зі свіжими пакетами Alpine: `staging` — мерджем у
 `staging`, `latest` — мерджем у `main` або git-тегом `vX.Y.Z`; червоний скан
 у Docker Publish тег не оновлює, тож там лишається попередній образ.
-`staging` Docker Publish ще й перезбирає сам щопонеділка о 04:41 UTC, до
-цього скану (`infra/DECISIONS.md`). Лишився
+Обидва теги Docker Publish ще й перезбирає сам щопонеділка о 04:41 UTC
+(`latest` — з `main`), до цього скану (`infra/DECISIONS.md`). Лишився
 червоним і після перезбирання — виправлення ще не вийшло в гілці Alpine або
 CVE сидить у Go-модулях Caddy (`caddy-build`), і це окрема задача.
 

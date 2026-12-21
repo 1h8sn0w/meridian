@@ -79,7 +79,7 @@ docker compose up -d
 | `STARTER_SET_FILE` | демо-набір | JSON стартового набору страв; типово `infra/demo-set.json`, `/dev/null` — без набору |
 | `RELEASE_AT` | порожньо | Мить запуску: до неї відвідувач без входу бачить відлік, вхід — на `/login` |
 | `SEARCH_INDEXING` | `false` | `true` відкриває публічну сторінку пошуковикам; типово сайт закритий (`noindex`) |
-| `IMAGE_NAMESPACE`, `IMAGE_TAG`, `WEB_IMAGE` | порожньо, `staging`, порожньо | Готові образи стека з Docker Hub замість збірки, крім бази: її образ збирається локально (`WEB_IMAGE` — образ застосунку з іншого місця); працюють лише з накладкою: `docker compose -f compose.yaml -f infra/compose.prebuilt.yaml up -d` |
+| `IMAGE_NAMESPACE`, `IMAGE_TAG`, `WEB_IMAGE` | порожньо, `latest`, порожньо | Готові образи стека з Docker Hub замість збірки, крім бази: її образ збирається локально (`WEB_IMAGE` — образ застосунку з іншого місця); працюють лише з накладкою: `docker compose -f compose.yaml -f infra/compose.prebuilt.yaml up -d` |
 
 Домашній сервер без домену (`https://<IP>:<порт>` і локальний центр сертифікації), стартовий набір і готовий образ описано в [`infra/README.md`](infra/README.md).
 
