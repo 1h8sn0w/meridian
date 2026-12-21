@@ -272,9 +272,9 @@ test('серверний CHECK meal.source_url пускає рівно те, щ�
     new URL('../../db/migrations/0020_meal_source_url.sql', import.meta.url),
     'utf8',
   )
-  const match = /~ '([^']+)'/.exec(sql)
-  assert.ok(match, 'у міграції немає шаблону CHECK')
-  const server = new RegExp(match[1])
+  const pattern = /~ '([^']+)'/.exec(sql)?.[1]
+  assert.ok(pattern, 'у міграції немає шаблону CHECK')
+  const server = new RegExp(pattern)
   const urls = [
     'https://www.bbcgoodfood.com/recipes/shakshuka',
     'https://recipes.example.com/oats?x=1',

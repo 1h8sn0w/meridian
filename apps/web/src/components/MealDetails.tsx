@@ -67,7 +67,7 @@ export function SourceLink({ meal }: { meal: Meal }) {
       <a
         href={meal.sourceUrl}
         target="_blank"
-        rel="noopener noreferrer"
+        rel="noreferrer"
         className="inline-flex items-center gap-1"
       >
         {new URL(meal.sourceUrl).hostname.replace(/^www\./, '')}
