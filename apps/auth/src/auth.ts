@@ -7,7 +7,7 @@ import pg from 'pg'
 
 const AUTH_SCHEMA = 'authn'
 export const AUDIENCE = 'meridian'
-export const TOKEN_LIFETIME = '15m'
+const TOKEN_LIFETIME = '15m'
 
 const DAY_SECONDS = 24 * 60 * 60
 export const KEY_ROTATION_SECONDS = 90 * DAY_SECONDS
@@ -24,7 +24,7 @@ export type SocialProviders = Partial<
   Record<OAuthProvider, { clientId: string; clientSecret: string }>
 >
 
-export interface AuthEnv {
+interface AuthEnv {
   appUrl: string
   databaseUrl: string
   secret: string
@@ -87,7 +87,7 @@ export function createPool(databaseUrl: string): pg.Pool {
   })
 }
 
-export type FamilyLookup = (userId: string) => Promise<string | null>
+type FamilyLookup = (userId: string) => Promise<string | null>
 
 export function familyLookup(pool: pg.Pool): FamilyLookup {
   return async (userId) => {
@@ -99,7 +99,7 @@ export function familyLookup(pool: pg.Pool): FamilyLookup {
   }
 }
 
-export async function tokenClaims(
+async function tokenClaims(
   user: { id: string; email: string },
   lookupFamily: FamilyLookup,
 ): Promise<Record<string, string>> {

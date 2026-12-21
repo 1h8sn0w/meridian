@@ -1,6 +1,6 @@
 import { authApi } from './auth-api.ts'
 
-export const REFRESH_BEFORE_EXP_MS = 60_000
+const REFRESH_BEFORE_EXP_MS = 60_000
 
 export type TokenClaims = {
   sub: string | null

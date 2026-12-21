@@ -11,7 +11,7 @@ export type ReminderSettings = {
 
 export const LEAD_OPTIONS = [5, 10, 15, 30, 60] as const
 
-export const DEFAULT_SETTINGS: ReminderSettings = {
+const DEFAULT_SETTINGS: ReminderSettings = {
   enabled: false,
   leadMinutes: 15,
 }

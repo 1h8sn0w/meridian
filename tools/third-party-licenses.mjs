@@ -89,7 +89,7 @@ function render(packages, mit) {
         `  { name: ${JSON.stringify(pkg.name)}, license: ${JSON.stringify(pkg.license)} },`,
     )
     .join('\n')
-  return `export type ThirdPartyPackage = { name: string; license: string }
+  return `type ThirdPartyPackage = { name: string; license: string }
 
 export const mitLicense = ${JSON.stringify(mit)}
 

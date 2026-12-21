@@ -95,7 +95,7 @@ export {
 } from './sync-ids.ts'
 
 export { hasRecipe, parseStarterSet } from './starter-set.ts'
-export type { StarterMeal, StarterRecipe, StarterSet } from './starter-set.ts'
+export type { StarterMeal, StarterSet } from './starter-set.ts'
 
 export { parsePlanText, planEntryKey } from './parse-plan.ts'
 export type { PlanEntry, PlanFlag, PlanParse } from './parse-plan.ts'
