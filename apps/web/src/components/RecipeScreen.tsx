@@ -21,12 +21,7 @@ import { shareOrCopy } from '../lib/share'
 import { useNow } from '../lib/use-now'
 import { canKeepScreenAwake, keepScreenAwake } from '../lib/wake-lock'
 import { AppShell } from './AppShell'
-import {
-  MealDetails,
-  MealMarks,
-  SourceIssues,
-  SourceLink,
-} from './MealDetails'
+import { MealDetails, MealMarks, SourceIssues, SourceLink } from './MealDetails'
 import {
   CalendarDots,
   CaretLeft,
