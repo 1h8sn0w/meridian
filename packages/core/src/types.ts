@@ -52,6 +52,7 @@ export type Meal = {
   portions: Array<Portion>
   gerd: boolean
   sourceIssues: Array<string>
+  sourceUrl: string | null
 }
 
 export type Recipe = {

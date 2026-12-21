@@ -321,6 +321,7 @@ export const en: Messages = {
     ingredients: 'Ingredients',
     noIngredients: 'No ingredients given.',
     portion: 'Ready portion',
+    source: 'Recipe source:',
   },
   forms: {
     notNumber: (label) =>

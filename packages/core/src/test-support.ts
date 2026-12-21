@@ -57,6 +57,7 @@ export function meal(input: MealInput): Meal {
     portions: [],
     gerd: false,
     sourceIssues: [],
+    sourceUrl: null,
   }
 }
 

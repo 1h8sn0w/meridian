@@ -116,6 +116,28 @@ test('«≈» БЖВ — свій прапорець, рядок без коло
   )
 })
 
+test('джерело — лише https-посилання: інше з бази не стає посиланням в інтерфейсі', () => {
+  assert.equal(mealFromRow(mealRow).sourceUrl, null)
+  assert.equal(
+    mealFromRow({ ...mealRow, source_url: 'https://recipes.example.com/a' })
+      .sourceUrl,
+    'https://recipes.example.com/a',
+  )
+  for (const source_url of [
+    'javascript:alert(1)',
+    'http://recipes.example.com/a',
+    '',
+    null,
+    42,
+  ]) {
+    assert.equal(
+      mealFromRow({ ...mealRow, source_url }).sourceUrl,
+      null,
+      String(source_url),
+    )
+  }
+})
+
 test('маркер ГЕРХ: 1/0 і true/false, а рядок без колонки — «не позначено»', () => {
   assert.equal(mealFromRow({ ...mealRow, gerd: 1 }).gerd, true)
   assert.equal(mealFromRow({ ...mealRow, gerd: true }).gerd, true)

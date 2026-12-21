@@ -3,7 +3,7 @@ import { messages } from './i18n/locale.ts'
 import { ingredientLabel } from './meal-text.ts'
 
 export function recipeText(
-  meal: Pick<Meal, 'name' | 'ingredients'>,
+  meal: Pick<Meal, 'name' | 'ingredients' | 'sourceUrl'>,
   recipe: Pick<Recipe, 'steps' | 'servings'> | null,
 ): string {
   const steps = recipe?.steps ?? []
@@ -30,5 +30,6 @@ export function recipeText(
       ].join('\n'),
     )
   }
+  if (meal.sourceUrl) blocks.push(t.details.source + ' ' + meal.sourceUrl)
   return blocks.join('\n\n')
 }
