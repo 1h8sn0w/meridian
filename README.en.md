@@ -79,7 +79,7 @@ You only need `.env` to change something: `cp .env.example .env`. After a change
 | `STARTER_SET_FILE` | demo set | Starter meal set JSON; defaults to `infra/demo-set.json`, `/dev/null` means no set |
 | `RELEASE_AT` | empty | Launch moment: until then a signed-out visitor sees a countdown, sign-in is at `/login` |
 | `SEARCH_INDEXING` | `false` | `true` opens the public page to search engines; by default the site is closed (`noindex`) |
-| `IMAGE_NAMESPACE`, `IMAGE_TAG`, `WEB_IMAGE` | empty, `staging`, empty | Prebuilt stack images from Docker Hub instead of a local build, except the database: its image is built locally (`WEB_IMAGE` is an app image from elsewhere); only work with the overlay: `docker compose -f compose.yaml -f infra/compose.prebuilt.yaml up -d` |
+| `IMAGE_NAMESPACE`, `IMAGE_TAG`, `WEB_IMAGE` | empty, `latest`, empty | Prebuilt stack images from Docker Hub instead of a local build, except the database: its image is built locally (`WEB_IMAGE` is an app image from elsewhere); only work with the overlay: `docker compose -f compose.yaml -f infra/compose.prebuilt.yaml up -d` |
 
 A home server without a domain (`https://<IP>:<port>` and the local certificate authority), the starter set and the prebuilt image are covered in [`infra/README.md`](infra/README.md).
 
