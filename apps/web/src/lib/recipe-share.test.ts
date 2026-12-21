@@ -10,6 +10,7 @@ const meal = {
     { name: 'олія', amount: 1.5, unit: 'ч. л.' },
     'зелень на смак',
   ],
+  sourceUrl: null,
 }
 const recipe = {
   steps: ['Промити гречку.', 'Варити 15 хвилин.'],
@@ -51,7 +52,7 @@ test('без рецепта — лише назва й інгредієнти, �
 test('без інгредієнтів — назва й кроки', () => {
   assert.equal(
     recipeText(
-      { name: 'Омлет', ingredients: [] },
+      { name: 'Омлет', ingredients: [], sourceUrl: null },
       { steps: ['Збити яйця.'], servings: null },
     ),
     ['Омлет', '', 'Приготування', '1. Збити яйця.'].join('\n'),
@@ -60,7 +61,31 @@ test('без інгредієнтів — назва й кроки', () => {
 
 test('ні інгредієнтів, ні кроків — порожньо, кнопки не буде', () => {
   assert.equal(
-    recipeText({ name: 'Яблуко', ingredients: [] }, { steps: [], servings: 1 }),
+    recipeText(
+      { name: 'Яблуко', ingredients: [], sourceUrl: null },
+      { steps: [], servings: 1 },
+    ),
     '',
+  )
+})
+
+test('джерело рецепта — останнім рядком, щоб поділений текст не губив автора', () => {
+  assert.equal(
+    recipeText(
+      {
+        name: 'Омлет',
+        ingredients: [],
+        sourceUrl: 'https://recipes.example.com/omelette',
+      },
+      { steps: ['Збити яйця.'], servings: null },
+    ),
+    [
+      'Омлет',
+      '',
+      'Приготування',
+      '1. Збити яйця.',
+      '',
+      'Джерело рецепта: https://recipes.example.com/omelette',
+    ].join('\n'),
   )
 })

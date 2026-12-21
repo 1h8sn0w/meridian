@@ -187,7 +187,7 @@ function localDb() {
       ' fat REAL, carbs REAL, macros_approx INTEGER, calories_w REAL,' +
       ' protein_w REAL, fat_w REAL, carbs_w REAL, ingredients TEXT,' +
       ' source TEXT, portions TEXT,' +
-      ' gerd INTEGER, source_issues TEXT, deleted_at TEXT);' +
+      ' gerd INTEGER, source_issues TEXT, source_url TEXT, deleted_at TEXT);' +
       'CREATE TABLE recipe (id TEXT PRIMARY KEY, family_id TEXT,' +
       ' meal_id TEXT, steps TEXT, prep_time INTEGER, servings INTEGER,' +
       ' photo TEXT, deleted_at TEXT);',
@@ -244,6 +244,31 @@ test('засів пише цифри обох порцій, і страва чи
     assert.ok(row)
     assert.deepEqual(mealFromRow({ ...row }).nutrition, meal.nutrition)
   }
+})
+
+test('засів переносить посилання на джерело, і видалена страва оживає з ним', async () => {
+  const [linked, plain] = SET
+  const set = [
+    { ...linked, sourceUrl: 'https://recipes.example.com/linked' },
+    { ...plain, sourceUrl: null },
+  ]
+  const { sqlite, db } = localDb()
+  await seedStarterMeals(db, FAMILY, set)
+  const linkedId = starterMealId(FAMILY, linked.key)
+  sqlite
+    .prepare("UPDATE meal SET deleted_at = 'x', source_url = NULL WHERE id = ?")
+    .run(linkedId)
+  await seedStarterMeals(db, FAMILY, set)
+
+  const sourceOf = (meal: StarterMeal) => {
+    const row = sqlite
+      .prepare('SELECT * FROM meal WHERE id = ?')
+      .get(starterMealId(FAMILY, meal.key))
+    assert.ok(row)
+    return mealFromRow({ ...row }).sourceUrl
+  }
+  assert.equal(sourceOf(linked), 'https://recipes.example.com/linked')
+  assert.equal(sourceOf(plain), null)
 })
 
 test('засів переносить «≈» калорій і БЖВ окремо', async () => {

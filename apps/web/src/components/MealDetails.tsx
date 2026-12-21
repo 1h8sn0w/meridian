@@ -6,7 +6,7 @@ import {
   portionForLetter,
   portionLine,
 } from '../lib/meal-text'
-import { WarningCircle } from '@phosphor-icons/react'
+import { ArrowSquareOut, WarningCircle } from '@phosphor-icons/react'
 import { SectionLabel, Tag } from './ui'
 import { useMessages } from '../lib/i18n/use-messages'
 
@@ -55,6 +55,25 @@ export function SourceIssues({ meal }: { meal: Meal }) {
         </ul>
       </div>
     </div>
+  )
+}
+
+export function SourceLink({ meal }: { meal: Meal }) {
+  const t = useMessages().details
+  if (!meal.sourceUrl) return null
+  return (
+    <p className="mb-0 mt-4 text-sm text-muted">
+      {t.source}{' '}
+      <a
+        href={meal.sourceUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1"
+      >
+        {new URL(meal.sourceUrl).hostname.replace(/^www\./, '')}
+        <ArrowSquareOut aria-hidden size={14} />
+      </a>
+    </p>
   )
 }
 

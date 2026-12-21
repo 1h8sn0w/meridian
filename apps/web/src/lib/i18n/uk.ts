@@ -338,6 +338,7 @@ export const uk = {
     ingredients: 'Інгредієнти',
     noIngredients: 'Інгредієнти не вказані.',
     portion: 'Готова порція',
+    source: 'Джерело рецепта:',
   },
   forms: {
     notNumber: (label: string) =>

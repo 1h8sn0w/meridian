@@ -341,6 +341,7 @@ export const de: Messages = {
     ingredients: 'Zutaten',
     noIngredients: 'Keine Zutaten angegeben.',
     portion: 'Fertige Portion',
+    source: 'Rezeptquelle:',
   },
   forms: {
     notNumber: (label) =>

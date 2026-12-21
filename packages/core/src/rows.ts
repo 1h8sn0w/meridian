@@ -1,4 +1,4 @@
-import { optionalNumber } from './provenance.ts'
+import { isSourceUrl, optionalNumber } from './provenance.ts'
 import { MEAL_TYPES } from './types.ts'
 import type {
   Ingredient,
@@ -131,6 +131,7 @@ export function mealFromRow(row: Row): Meal {
       .filter((x): x is string => typeof x === 'string')
       .map((x) => x.trim())
       .filter((x) => x.length > 0),
+    sourceUrl: isSourceUrl(row.source_url) ? row.source_url : null,
   }
 }
 

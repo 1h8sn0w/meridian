@@ -21,7 +21,12 @@ import { shareOrCopy } from '../lib/share'
 import { useNow } from '../lib/use-now'
 import { canKeepScreenAwake, keepScreenAwake } from '../lib/wake-lock'
 import { AppShell } from './AppShell'
-import { MealDetails, MealMarks, SourceIssues } from './MealDetails'
+import {
+  MealDetails,
+  MealMarks,
+  SourceIssues,
+  SourceLink,
+} from './MealDetails'
 import {
   CalendarDots,
   CaretLeft,
@@ -113,6 +118,7 @@ export function RecipeScreen({
               steps={recipe?.steps ?? []}
               servings={recipe?.servings ?? null}
             />
+            <SourceLink meal={meal} />
           </Panel>
 
           <Panel>

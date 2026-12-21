@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 
 import {
   dayCalories,
@@ -10,6 +11,7 @@ import {
   formatMealCalories,
   hasMacros,
   hasValue,
+  isSourceUrl,
   numberFromField,
   nutritionChanges,
   optionalNumber,
@@ -263,4 +265,31 @@ test('БЖВ дня: «≈» лише в полі, куди ввійшла пр�
   assert.equal(sum.protein.total, 53.5)
   assert.equal(sum.fat.approx, false)
   assert.equal(sum.fat.known, 1)
+})
+
+test('серверний CHECK meal.source_url пускає рівно те, що isSourceUrl', () => {
+  const sql = readFileSync(
+    new URL('../../db/migrations/0020_meal_source_url.sql', import.meta.url),
+    'utf8',
+  )
+  const match = /~ '([^']+)'/.exec(sql)
+  assert.ok(match, 'у міграції немає шаблону CHECK')
+  const server = new RegExp(match[1])
+  const urls = [
+    'https://www.bbcgoodfood.com/recipes/shakshuka',
+    'https://recipes.example.com/oats?x=1',
+    'https://example.com',
+    'http://example.com/a',
+    'javascript:alert(1)',
+    'https://example',
+    'https://exa mple.com/a',
+    'HTTPS://EXAMPLE.COM/',
+    'https://example.com/a b',
+    '',
+  ]
+  for (const url of urls) {
+    assert.equal(server.test(url), isSourceUrl(url), url)
+  }
+  assert.equal(isSourceUrl('https://example.com/a'), true)
+  assert.equal(isSourceUrl('javascript:alert(1)'), false)
 })
