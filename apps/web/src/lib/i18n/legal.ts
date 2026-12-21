@@ -1,4 +1,4 @@
-export type LegalCopy = {
+type LegalCopy = {
   privacy: string
   terms: string
   license: string

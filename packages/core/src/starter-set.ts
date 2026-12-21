@@ -20,7 +20,7 @@ const STARTER_SET_VERSION = 2
 
 const FLAT_NUTRITION_VERSION = 1
 
-export type StarterRecipe = Pick<Recipe, 'steps' | 'prepTime' | 'servings'> & {
+type StarterRecipe = Pick<Recipe, 'steps' | 'prepTime' | 'servings'> & {
   photoPath: string | null
 }
 
