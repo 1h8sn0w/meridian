@@ -7,7 +7,7 @@ import {
   portionLine,
 } from '../lib/meal-text'
 import { ArrowSquareOut, WarningCircle } from '@phosphor-icons/react'
-import { SectionLabel, Tag } from './ui'
+import { SectionLabel, Tag, LINK_LOOK } from './ui'
 import { useMessages } from '../lib/i18n/use-messages'
 
 export function MealMarks({
@@ -68,7 +68,7 @@ export function SourceLink({ meal }: { meal: Meal }) {
         href={meal.sourceUrl}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex items-center gap-1"
+        className={`inline-flex items-center gap-1 ${LINK_LOOK}`}
       >
         {new URL(meal.sourceUrl).hostname.replace(/^www\./, '')}
         <ArrowSquareOut aria-hidden size={14} />
