@@ -34,6 +34,7 @@ for file in *.sql; do
     -c "INSERT INTO migrations.applied (name) VALUES ('$name')"
 done
 
+psql_ -c "NOTIFY pgrst, 'reload schema'"
 echo 'міграції на місці'
 
 if [ -n "${POSTGRES_PASSWORD:-}" ]; then
