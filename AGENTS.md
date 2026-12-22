@@ -46,7 +46,8 @@ pnpm-воркспейс. Команди — скрипти кореневого 
 | Тека | Що там | Читати |
 |------|--------|--------|
 | `apps/web` | Статичний SPA: Vite + TanStack Router, PWA. Стилі, публічний конфіг, збірка | [`README.md`](apps/web/README.md) |
-| `apps/web/src/components` | Екрани, UI-кіт `ui.tsx`, дизайн «Сонячна дуга» | [`README.md`](apps/web/src/components/README.md) |
+| `apps/web/src/components` | Екрани, UI-кіт `ui.tsx` | [`README.md`](apps/web/src/components/README.md) |
+| `apps/web/src/styles` | Tailwind (`styles.css`, токени `@theme`), шрифти, дизайн «Сонячна дуга» | [`README.md`](apps/web/src/styles/README.md) |
 | `apps/web/src/lib` | Вхід, годинник дня, нагадування, стартовий набір, PDF-текст | [`README.md`](apps/web/src/lib/README.md) |
 | `apps/web/src/lib/data` | Читання й записи локальної бази; карта «фіча → екран → таблиця» | [`README.md`](apps/web/src/lib/data/README.md) |
 | `apps/web/src/lib/powersync` | Синхронізація на пристрої: схема, конектор, `enqueue` | [`README.md`](apps/web/src/lib/powersync/README.md) |
@@ -163,8 +164,8 @@ demo- і seed-дані, README, коміти, PR, задачі й докумен
 Arbitrary variants (`[&.active]`, `[&_input]`) дозволені: це селектори, а не
 значення. Значення, яке не можна округлити без втрати поведінки (safe area,
 колір профілю, точний breakpoint), — семантичний іменований токен у `@theme`
-(`apps/web/src/styles.css`). Решта правил дизайну —
-`apps/web/src/components/README.md`.
+(`apps/web/src/styles/styles.css`). Решта правил стилів і дизайну —
+`apps/web/src/styles/README.md`.
 
 ### Репозиторій
 

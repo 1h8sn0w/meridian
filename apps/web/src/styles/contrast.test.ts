@@ -6,7 +6,7 @@ const read = (path: string) =>
   readFileSync(new URL(path, import.meta.url), 'utf8')
 const styles = read('./styles.css')
 const palette = /PROFILE_COLORS = \[([^\]]*)\]/.exec(
-  read('./lib/active-profile.ts'),
+  read('../lib/active-profile.ts'),
 )?.[1]
 const colors = [...(palette ?? '').matchAll(/'([^']*)'/g)].map((m) => m[1])
 const ink = /--color-button-ink:\s*(#[0-9a-f]{6});/.exec(styles)?.[1]

@@ -111,7 +111,7 @@
 `.5` (`py-1.75`, `ml-2.25`, `pl-3.75`). `pnpm lint` кличе це одразу після
 перевірки розміру README. Повідомлення називає виправлення: найближчий токен
 стандартної шкали (`py-2`, `text-sm`, `rounded-xl`) або іменований токен в
-`@theme` (`apps/web/src/styles.css`). Arbitrary variants (`[&.active]`,
+`@theme` (`apps/web/src/styles/styles.css`). Arbitrary variants (`[&.active]`,
 `[&_input]`, `[&>*]`) — не значення. Крок `.5` (`px-3.5`, `-ml-2.5`)
 лишається: він є в шкалі.
 
