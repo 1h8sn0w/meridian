@@ -2,6 +2,7 @@ import {
   MEAL_TYPES,
   NO_NUTRITION,
   PORTION_LETTERS,
+  isSourceUrl,
   numberFromField,
 } from '@meridian/core'
 import type { Meal, MealType, Nutrition, PortionLetter } from '@meridian/core'
@@ -64,6 +65,7 @@ export type MealDraft = {
   ingredients: string
   portions: string
   source: string
+  sourceUrl: string
   gerd: boolean
   sourceIssues: string
 }
@@ -84,6 +86,10 @@ export function validateMeal(draft: MealDraft): Checked<MealInput> {
       if (error) return { error }
     }
   }
+  const sourceUrl = draft.sourceUrl.trim() || null
+  if (sourceUrl !== null && !isSourceUrl(sourceUrl)) {
+    return { error: t.sourceUrlInvalid }
+  }
   return {
     input: {
       name,
@@ -94,6 +100,7 @@ export function validateMeal(draft: MealDraft): Checked<MealInput> {
       },
       ingredients: ingredientsFromText(draft.ingredients),
       source: draft.source.trim(),
+      sourceUrl,
       portions: portionsFromText(draft.portions),
       gerd: draft.gerd,
       sourceIssues: linesFromText(draft.sourceIssues),
@@ -263,6 +270,7 @@ export function validatePlanEntry(
         },
         ingredients: ingredientsFromText(draft.ingredients),
         source: draft.source.trim(),
+        sourceUrl: null,
         portions: portionsFromText(draft.portions),
         gerd: false,
         sourceIssues: [],

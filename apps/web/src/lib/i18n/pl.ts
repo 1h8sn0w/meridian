@@ -352,6 +352,8 @@ export const pl: Messages = {
     portionField: (label, letter) => label + ' · porcja ' + letter,
     nameRequired: 'Nazwa dania jest wymagana.',
     typeRequired: 'Wybierz rodzaj slotu.',
+    sourceUrlInvalid:
+      'Link do przepisu musi zaczynać się od https:// i prowadzić do strony — albo zostaw pole puste.',
     profileNameRequired: 'Nazwa profilu jest wymagana.',
     targetPositive: 'Dzienny cel kaloryczny musi być liczbą dodatnią.',
     corridorNonNegative: 'Zakres kalorii musi być liczbą nieujemną.',
@@ -843,6 +845,9 @@ export const pl: Messages = {
     source: 'Źródło (plan dietetyka)',
     sourceHint: 'Np. „Tydzień 2” — według tego generator miesza tydzień.',
     sourcePlaceholder: 'Tydzień 2',
+    sourceUrl: 'Link do przepisu',
+    sourceUrlHint:
+      'Strona, z której przepisano przepis. Link pojawi się na stronie przepisu.',
     gerd: 'Refluks — danie z planu, który uwzględnia refluks (GERD)',
     issues: 'Błędy w źródle',
     issuesHint:
