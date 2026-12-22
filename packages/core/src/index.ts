@@ -38,6 +38,7 @@ export {
   formatPortionCalories,
   hasMacros,
   hasValue,
+  isSourceUrl,
   numberFromField,
   nutritionChanges,
 } from './provenance.ts'

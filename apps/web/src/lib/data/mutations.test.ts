@@ -234,7 +234,7 @@ const MEAL_TABLE =
   ' fat REAL, carbs REAL, macros_approx INTEGER, calories_w INTEGER,' +
   ' protein_w REAL, fat_w REAL, carbs_w REAL, ingredients TEXT,' +
   ' source TEXT, portions TEXT, gerd INTEGER, source_issues TEXT,' +
-  ' deleted_at TEXT)'
+  ' source_url TEXT, deleted_at TEXT)'
 
 test('страва зберігає й оновлює цифри порцій Ж і Ч окремо', async () => {
   const { sqlite, db } = sqliteDb(MEAL_TABLE)
@@ -247,6 +247,7 @@ test('страва зберігає й оновлює цифри порцій Ж
     },
     ingredients: [],
     source: '',
+    sourceUrl: null,
     portions: [],
     gerd: false,
     sourceIssues: [],
@@ -272,6 +273,37 @@ test('страва зберігає й оновлює цифри порцій Ж
   assert.equal(read().caloriesApprox, false)
 })
 
+test('посилання на рецепт пишеться, змінюється й стирається з форми', async () => {
+  const { sqlite, db } = sqliteDb(MEAL_TABLE)
+  const input: MealInput = {
+    name: 'Омлет',
+    type: 'breakfast',
+    nutrition: {
+      Ч: { ...NO_NUTRITION, calories: 300 },
+      Ж: { ...NO_NUTRITION },
+    },
+    ingredients: [],
+    source: '',
+    sourceUrl: 'https://recipes.example.com/omelette',
+    portions: [],
+    gerd: false,
+    sourceIssues: [],
+  }
+  const read = () =>
+    mealFromRow({ ...sqlite.prepare('SELECT * FROM meal').get() }).sourceUrl
+  const unchanged = { calories: false, macros: false }
+
+  const id = await insertMeal(db, 'f1', input)
+  assert.equal(read(), 'https://recipes.example.com/omelette')
+
+  const moved = 'https://recipes.example.com/omelette-2'
+  await updateMeal(db, id, { ...input, sourceUrl: moved }, unchanged)
+  assert.equal(read(), moved)
+
+  await updateMeal(db, id, { ...input, sourceUrl: null }, unchanged)
+  assert.equal(read(), null)
+})
+
 test('правка калорій знімає лише «≈» калорій, правка БЖВ — лише «≈» БЖВ', async () => {
   const { sqlite, db } = sqliteDb(MEAL_TABLE)
   const input: MealInput = {
@@ -283,6 +315,7 @@ test('правка калорій знімає лише «≈» калорій, 
     },
     ingredients: [],
     source: '',
+    sourceUrl: null,
     portions: [],
     gerd: false,
     sourceIssues: [],
