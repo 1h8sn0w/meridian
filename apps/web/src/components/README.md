@@ -27,37 +27,6 @@
   (`MealReminders` — такт, `RemindersPanel`), `StarterSet` (`StarterSeed` —
   автозасів, `StarterOffer` — кнопка), `SyncPanel` (стан і черга).
 
-## Дизайн «Сонячна дуга»
-
-Небо змінює колір з активним прийомом: `Sky` ставить `data-phase` на `<html>`
-з вікон `slotAt`, як і картка страви. Токени — `@theme` у
-`src/styles.css` ([README](../../README.md#стилі)).
-
-- **Два шари кольору не змішуються.** Небо (`--sky-*`, `--sun`) — атмосфера,
-  акцент (колір активного профілю) — інтерактив: `text-accent` затемнений для
-  світлої теми, заливка — `bg-accent-fill` з темним текстом. Помилка —
-  `text-warning`; без перекладу `ErrorText` дає оригінал сервера.
-- **Теми — за системою**, без `dark:`.
-- **Заокруглення:** скло (`glass`) — `rounded-3xl`; поля, плитки, рядки в
-  картці — `rounded-2xl`; усе натискне — `rounded-full`.
-- Іконки — `@phosphor-icons/react`, не емодзі; декоративна біля підпису —
-  `aria-hidden`. UI — Fixel Text (self-host `public/fonts/`), wordmark —
-  Nyght Serif через `font-brand`; mono — `@fontsource-variable/geist-mono`.
-  Числа — `font-mono tabular-nums`.
-- **Рух — лише осмислений і під `motion-safe:`**: `stagger`, відгук на натиск,
-  View Transitions між екранами. Анімуються `transform` і `opacity` (крім дуг
-  годинника, `stroke-dashoffset`, і скла шапки за прокруткою), не
-  `transition-all`. `transition-colors` — не рух, без `motion-safe:`; стереже
-  `motion-classes.test.ts`.
-- Рантаймові значення — CSS-змінні чи `style`; прогрес — `scale`, не ширина.
-- На телефоні тип прийому — над назвою страви, не колонкою.
-- `Field` не прибирає нативний фокус: без Preflight обведення браузера —
-  єдиний індикатор із клавіатури.
-- `ScreenHeader` для `AuthShell` і `AppShell`, з `LocaleSwitcher` (вузький —
-  прапор); `AppShell` додає `ProfileMenu`. Скло — лише над вмістом
-  (`header-glass`). Поки `AppGate` читає сесію, видно той самий каркас. Рецепт
-  (`collapsingTitle`): `h1` до 2 рядків — у вмісті, в шапці — `header-title`.
-
 ## Спільні прийоми
 
 - **Екран із запитами — окремий компонент** (`RequireLocalDb`, `SyncDetails`,

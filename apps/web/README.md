@@ -69,18 +69,14 @@ Auth пускає лише `APP_URL`. Cookie входу ставляться н�
 | `public/og-image.png` | Картка прев'ю посилання 1200×630 (`og:image`) |
 | `src/main.tsx` | Вхід: роутер, провайдери входу й синхронізації, реєстрація воркера |
 | `src/routes` | Маршрути: `/`, `/week`, `/calendar`, `/meals`, `/recipe/$mealId`, `/shopping`, `/family`, `/login`; без входу — `/privacy`, `/terms`, `/license` |
-| `src/components` | Екрани й спільні елементи, дизайн «Сонячна дуга» ([README](src/components/README.md)) |
+| `src/components` | Екрани й спільні елементи ([README](src/components/README.md)) |
 | `src/lib` | Логіка пристрою: вхід, годинник дня, нагадування, стартовий набір ([README](src/lib/README.md)) |
 | `src/lib/data` | Читання (`queries.ts`) і записи (`mutations.ts`) локальної бази ([README](src/lib/data/README.md)) |
 | `src/lib/powersync` | Клієнтська схема, конектор до PostgREST, життєвий цикл React ([README](src/lib/powersync/README.md)) |
-| `src/styles.css` | Єдиний Tailwind у репозиторії: токени в `@theme`, без preflight |
+| `src/styles` | Єдиний Tailwind у репозиторії (`styles.css`: токени в `@theme`, без preflight), шрифти, дизайн «Сонячна дуга» ([README](src/styles/README.md)) |
 | `public` | Маніфест, іконки, шрифти (`fonts/`) та service worker — віддаються як є |
 
-## Типографіка
-
-UI — **Fixel Text** (MacPaw); wordmark «Meridian» — **Nyght Serif** Medium
-(Maksym Kobuzan / Tunera, OFL). `woff2` у `public/fonts/` і SHELL-кеші
-воркера; без CDN. Mono — Geist Mono Variable.
+## Каркас
 
 Вкладок у таб-барі п'ять. `main.tsx`: `applySky` до першого кадру, sync
 всередині входу, `defaultViewTransition`. Стан входу — `AppGate`.
@@ -94,45 +90,6 @@ UI — **Fixel Text** (MacPaw); wordmark «Meridian» — **Nyght Serif** Medium
 [`src/lib/data`](src/lib/data/README.md), синхронізація на пристрої —
 [`src/lib/powersync`](src/lib/powersync/README.md), серверні правила —
 [`infra/powersync`](../../infra/powersync/README.md).
-
-## Стилі
-
-**Tailwind у репозиторії рівно один — тут:** плагін `@tailwindcss/vite`, точка
-входу `src/styles.css`, конфігурація в CSS. Не відроджувати CLI-збірку V1,
-Play CDN, PostCSS чи JS-конфіг.
-
-- **Токени — у `@theme`.** Ті, що посилаються на інші змінні (тема, фаза,
-  колір профілю), — у `@theme inline`, інакше utility-клас підставить
-  посилання замість значення. Прозорі варіанти рахує `color-mix`, рантайм
-  задає лише `--accent` / `--profile-color`.
-- **Аватар непрозорий** (`bg-profile-fill`); обвідки стека й пігулки шапки —
-  `app-solid`, непрозорий `bg-app` з неба й сонця: диски, а не прозорі кільця.
-- **Літера аватара — `items-cap-center`:** порожній `::before` ставить базову
-  лінію на `50% + cap / 2` (`--ink-cap` від `centerInk`, без JS — `1cap`:
-  буває хибним у fallback). `text-box-trim` немає у Firefox.
-- **Preflight вимкнено**: шари імпортуються явно без `preflight.css`, щоб
-  лишити нативний вигляд form controls; потрібний reset — у шарі `base`.
-- **`source(none)` і `@source` не потрібні**: автовизначення стартує з
-  `apps/web` і саме ігнорує `node_modules` та ігноване git'ом.
-- Фаза неба — зареєстровані властивості (`@property --phase-*`): переходити
-  браузер уміє лише між значеннями відомого типу. `--phase-top` читає `Sky`
-  для системної смуги; полудень — запасна фаза до першого `applySky`.
-- `stagger` не затримує `<dialog>` усередині `<main>` — модальний аркуш інакше
-  лишався б прозорим. Скло шапки (`header-glass`) дає анімація від прокрутки;
-  без неї скло є одразу. `prefers-reduced-transparency` вимикає прозорість.
-- **Небо й смуга прокрутки** (`Sky`). Небо (`--sky-paint`) —
-  нерухомий `body::before` у `100vw`; на `<html>` лише `--sky-bottom` (iOS без
-  `background-attachment: fixed`). Під смугу зарезервовано місце
-  (`scrollbar-gutter: stable`). Класичну доріжку Chromium і Safari фарбують
-  лише фоном кореня, тож небо — в
-  `html.classic-scrollbar::-webkit-scrollbar-track`, корінь прокручується
-  завжди. Без класу `::-webkit-scrollbar` не стилізується (оверлейна смуга
-  macOS стала б класичною); з класом `scrollbar-color` — `auto`. Під
-  `dialog:modal` доріжка накрита `--ui-overlay`.
-- Правило значень — в `AGENTS.md`, дизайн — у
-  [`src/components/README.md`](src/components/README.md#дизайн-сонячна-дуга).
-  Після заміни typography-токенів перевіряти line-height, переповнення на
-  мобільній ширині й межі breakpoint.
 
 ## PWA і офлайн
 
