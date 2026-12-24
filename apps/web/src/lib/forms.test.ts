@@ -27,6 +27,7 @@ const MEAL: MealDraft = {
   ingredients: '',
   portions: '',
   source: '',
+  sourceUrl: '',
   gerd: false,
   sourceIssues: '',
 }
@@ -166,6 +167,32 @@ test('не число й від’ємне в полі страви — поми
 test('розбіжності в джерелі — по рядку, без порожніх', () => {
   const meal = input(validateMeal({ ...MEAL, sourceIssues: ' а \n\n б ' }))
   assert.deepEqual(meal.sourceIssues, ['а', 'б'])
+})
+
+test('посилання на рецепт: порожнє — null, https — як є, решта — помилка', () => {
+  assert.equal(input(validateMeal(MEAL)).sourceUrl, null)
+  assert.equal(
+    input(validateMeal({ ...MEAL, sourceUrl: '  ' })).sourceUrl,
+    null,
+  )
+  assert.equal(
+    input(
+      validateMeal({ ...MEAL, sourceUrl: ' https://recipes.example.com/a ' }),
+    ).sourceUrl,
+    'https://recipes.example.com/a',
+  )
+  for (const sourceUrl of [
+    'http://recipes.example.com/a',
+    'recipes.example.com/a',
+    'javascript:alert(1)',
+    'https://localhost/a',
+  ]) {
+    assert.match(
+      error(validateMeal({ ...MEAL, sourceUrl })),
+      /https:\/\//,
+      sourceUrl,
+    )
+  }
 })
 
 test('ціль профілю обов’язкова й додатна, коридор — невід’ємний', () => {

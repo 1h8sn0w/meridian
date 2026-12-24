@@ -41,6 +41,7 @@ const meal = new Table({
   portions: column.text,
   gerd: column.integer,
   source_issues: column.text,
+  source_url: column.text,
 })
 
 const recipe = new Table(

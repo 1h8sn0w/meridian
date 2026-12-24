@@ -341,6 +341,7 @@ export const de: Messages = {
     ingredients: 'Zutaten',
     noIngredients: 'Keine Zutaten angegeben.',
     portion: 'Fertige Portion',
+    source: 'Rezeptquelle:',
   },
   forms: {
     notNumber: (label) =>
@@ -355,6 +356,8 @@ export const de: Messages = {
     portionField: (label, letter) => label + ' · Portion ' + letter,
     nameRequired: 'Der Name des Gerichts fehlt.',
     typeRequired: 'Wähle die Art des Slots.',
+    sourceUrlInvalid:
+      'Der Rezeptlink muss mit https:// beginnen und zu einer Website führen — oder lass das Feld leer.',
     profileNameRequired: 'Der Profilname fehlt.',
     targetPositive: 'Das tägliche Kalorienziel muss eine positive Zahl sein.',
     corridorNonNegative:
@@ -871,6 +874,9 @@ export const de: Messages = {
     source: 'Quelle (Plan der Ernährungsberatung)',
     sourceHint: 'Z. B. „Woche 2“ — danach mischt der Generator die Woche.',
     sourcePlaceholder: 'Woche 2',
+    sourceUrl: 'Rezeptlink',
+    sourceUrlHint:
+      'Die Seite, von der das Rezept abgeschrieben wurde. Der Link erscheint auf der Rezeptseite.',
     gerd: 'Reflux — ein Gericht aus einem Plan, der Reflux (GERD) berücksichtigt',
     issues: 'Fehler in der Quelle',
     issuesHint:

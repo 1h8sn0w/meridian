@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useMessages } from '../lib/i18n/use-messages'
 import { installationName, readPublicEnv } from '../lib/public-env'
 
-export const SOURCE_REPO = 'https://github.com/1h8sn0w/meridian'
+const SOURCE_REPO = 'https://github.com/1h8sn0w/meridian'
 
 export function LegalFooter() {
   const t = useMessages().legal

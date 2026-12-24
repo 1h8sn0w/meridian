@@ -241,6 +241,9 @@ function ButtonAnchor({
 
 export const ButtonLink = createLink(ButtonAnchor)
 
+export const LINK_LOOK =
+  'font-medium text-accent underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current'
+
 export function LinkButton({
   children,
   ...button
@@ -249,7 +252,7 @@ export function LinkButton({
     <button
       type="button"
       {...button}
-      className="cursor-pointer border-0 bg-transparent p-0 text-sm font-medium text-accent underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current"
+      className={`cursor-pointer border-0 bg-transparent p-0 text-sm ${LINK_LOOK}`}
     >
       {children}
     </button>

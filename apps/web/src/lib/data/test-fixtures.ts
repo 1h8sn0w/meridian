@@ -48,4 +48,5 @@ export const testMeal = (
   portions: [],
   gerd: false,
   sourceIssues: [],
+  sourceUrl: null,
 })

@@ -1,13 +1,22 @@
 #!/usr/bin/env node
 
 import { randomBytes } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-const DIR = process.env.SECRETS_DIR ?? '/secrets'
-const ENV_FILE = path.join(DIR, 'app.env')
-const PGRST_FILE = path.join(DIR, 'postgrest.conf')
+const ROOT = process.env.SECRETS_ROOT ?? '/'
+const ENV_FILE = path.join(ROOT, 'secrets/app.env')
+const AUTH_FILE = path.join(ROOT, 'auth-secrets/auth.env')
+const PGRST_FILE = path.join(ROOT, 'rest-secrets/postgrest.conf')
+const HEADER =
+  '# Згенеровано автоматично сервісом `init`. Не редагувати руками.'
 
 const parseEnv = (text) =>
   Object.fromEntries(
@@ -20,13 +29,14 @@ const parseEnv = (text) =>
       }),
   )
 
-mkdirSync(DIR, { recursive: true })
+for (const file of [ENV_FILE, AUTH_FILE, PGRST_FILE])
+  mkdirSync(path.dirname(file), { recursive: true })
 
 const RETIRED = /^(JWT_SECRET|ANON_KEY)=/
 
 const storedText = existsSync(ENV_FILE)
   ? readFileSync(ENV_FILE, 'utf8')
-  : '# Згенеровано автоматично сервісом `init`. Не редагувати руками.\n'
+  : `${HEADER}\n`
 const storedLines = storedText.split('\n')
 const removed = storedLines
   .filter((line) => RETIRED.test(line))
@@ -43,6 +53,8 @@ function ensure(name, generate) {
 
 ensure('POSTGRES_PASSWORD', () => randomBytes(24).toString('hex'))
 ensure('BETTER_AUTH_SECRET', () => randomBytes(32).toString('hex'))
+ensure('MERIDIAN_AUTH_PASSWORD', () => randomBytes(24).toString('hex'))
+ensure('AUTHENTICATOR_PASSWORD', () => randomBytes(24).toString('hex'))
 
 if (added.length > 0 || removed.length > 0) {
   writeFileSync(
@@ -55,10 +67,21 @@ if (added.length > 0 || removed.length > 0) {
 }
 
 writeFileSync(
+  AUTH_FILE,
+  [
+    HEADER,
+    `DATABASE_URL=postgresql://meridian_auth:${env.MERIDIAN_AUTH_PASSWORD}@db:5432/postgres`,
+    `BETTER_AUTH_SECRET=${env.BETTER_AUTH_SECRET}`,
+    '',
+  ].join('\n'),
+  { mode: 0o644 },
+)
+
+writeFileSync(
   PGRST_FILE,
   [
-    '# Згенеровано автоматично сервісом `init`. Не редагувати руками.',
-    `db-uri = "postgres://authenticator:${env.POSTGRES_PASSWORD}@db:5432/postgres"`,
+    HEADER,
+    `db-uri = "postgres://authenticator:${env.AUTHENTICATOR_PASSWORD}@db:5432/postgres"`,
     'db-schemas = "public"',
     'db-anon-role = "anon"',
     'db-use-legacy-gucs = false',
@@ -70,10 +93,12 @@ writeFileSync(
   { mode: 0o644 },
 )
 
+rmSync(path.join(ROOT, 'secrets/postgrest.conf'), { force: true })
+
 console.log(
   added.length > 0
     ? `секрети додано: ${added.join(', ')}`
     : `секрети вже є (${ENV_FILE}) — не чіпаємо`,
 )
 if (removed.length > 0) console.log(`прибрано застарілі: ${removed.join(', ')}`)
-console.log(`${PGRST_FILE} переписано`)
+console.log(`${AUTH_FILE} і ${PGRST_FILE} переписано`)

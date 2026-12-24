@@ -23,6 +23,7 @@ function draftOf(meal: Meal | null): MealDraft {
     ingredients: meal ? ingredientsToText(meal.ingredients) : '',
     portions: meal ? portionsToText(meal.portions) : '',
     source: meal?.source ?? '',
+    sourceUrl: meal?.sourceUrl ?? '',
     gerd: meal?.gerd ?? false,
     sourceIssues: meal ? meal.sourceIssues.join('\n') : '',
   }
@@ -159,6 +160,15 @@ export function MealForm({
         value={draft.source}
         placeholder={t.sourcePlaceholder}
         onChange={(e) => patch({ source: e.target.value })}
+      />
+
+      <Field
+        label={t.sourceUrl}
+        hint={t.sourceUrlHint}
+        type="url"
+        placeholder="https://"
+        value={draft.sourceUrl}
+        onChange={(e) => patch({ sourceUrl: e.target.value })}
       />
 
       <label className="my-3 flex items-center gap-2 text-sm text-content">

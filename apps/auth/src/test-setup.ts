@@ -10,7 +10,7 @@ export const CREDENTIALS = {
   password: 'password-123',
 }
 
-export interface StoredKey {
+interface StoredKey {
   id: string
   expiresAt?: Date | null
 }

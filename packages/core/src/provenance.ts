@@ -9,6 +9,12 @@ import type {
   Nutrition,
 } from './types.ts'
 
+const SOURCE_URL = /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/
+
+export function isSourceUrl(value: unknown): value is string {
+  return typeof value === 'string' && SOURCE_URL.test(value)
+}
+
 export function hasValue(value: unknown): boolean {
   if (value === null || value === undefined) return false
   if (typeof value === 'number') return Number.isFinite(value)

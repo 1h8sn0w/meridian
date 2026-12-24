@@ -50,8 +50,6 @@ jobs:
       - uses: actions/checkout@v7
 
       - run: psql "$DATABASE_URL" -X -q -v ON_ERROR_STOP=1 -f infra/db/roles.sql
-        env:
-          POSTGRES_PASSWORD: ci
 
       - run: sh packages/db/migrate.sh
 

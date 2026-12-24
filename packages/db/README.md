@@ -133,13 +133,17 @@ migrate.sh`, без змінної — помилка з прикладом ря
   напівзміненої бази, ні брехливого запису, а сервіс виходить із ненульовим
   кодом.
 - **Порядок — за іменем файлу**, номер на початку обов'язковий.
+- **Наприкінці — `NOTIFY pgrst, 'reload schema'`.** `rest` при оновленні стека
+  не перезапускається, а без нього PostgREST тримає старий кеш схеми й
+  відхиляє записи в нову колонку («column not found»), тож вивантаження
+  синхронізації застрягають.
 - **Ім'я файлу підставляється в SQL рядком, а не через `-v`:** змінні psql
   розгортає лише в тому, що читає сам (`-f`, stdin), а `-c` іде на сервер як
   є.
-- **Пароль `meridian_auth`** ставить `migrate.sh` після міграцій із
-  `POSTGRES_PASSWORD` (як `roles.sql` для `authenticator`): роль заводить
-  міграція `0017`, а `roles.sql` на наявному томі вже не виконується. Без
-  змінної (ручний `pnpm db:migrate`) крок пропускається.
+- **Паролі `meridian_auth` і `authenticator`** ставить `migrate.sh` після
+  міграцій із `MERIDIAN_AUTH_PASSWORD` і `AUTHENTICATOR_PASSWORD`, на кожному
+  старті: `roles.sql` на наявному томі вже не виконується. Без змінних (ручний
+  `pnpm db:migrate`) крок пропускається.
 - **Успадкований журнал drizzle** переноситься раз: N рядків у
   `drizzle.__drizzle_migrations` — N перших файлів застосовано, схема
   `drizzle` зникає. Інакше `0000` і `0002` накотилися б удруге й стек не
@@ -165,7 +169,7 @@ Linux обмежено 128 КБ. Зіпсований JSON стек не зуп�
 ```bash
 docker run -d --name mer-pg -e POSTGRES_PASSWORD=postgres -p 55432:5432 postgres:17
 export DATABASE_URL=postgresql://postgres:postgres@localhost:55432/postgres
-POSTGRES_PASSWORD=x psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f infra/db/roles.sql
+psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f infra/db/roles.sql
 pnpm db:migrate
 psql "$DATABASE_URL" -X -q -v ON_ERROR_STOP=1 -f packages/db/privileges.test.sql
 ```

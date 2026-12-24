@@ -89,6 +89,7 @@ export type MealInput = {
   nutrition: Record<PortionLetter, Nutrition>
   ingredients: Array<Ingredient>
   source: string
+  sourceUrl: string | null
   portions: Array<Portion>
   gerd: boolean
   sourceIssues: Array<string>
@@ -113,12 +114,13 @@ export async function insertMeal(
     JSON.stringify(input.portions),
     flag(input.gerd),
     JSON.stringify(input.sourceIssues),
+    input.sourceUrl,
   ]
   await db.execute(
     'INSERT INTO meal (id, family_id, name, type, calories_approx,' +
       ' macros_approx, ' +
       NUTRITION_COLUMNS.join(', ') +
-      ', ingredients, source, portions, gerd, source_issues)' +
+      ', ingredients, source, portions, gerd, source_issues, source_url)' +
       ` VALUES (${placeholders(values.length)})`,
     values,
   )
@@ -135,7 +137,7 @@ export async function updateMeal(
     'UPDATE meal SET name = ?, type = ?, ' +
       NUTRITION_SET +
       ', ingredients = ?, source = ?, portions = ?, gerd = ?,' +
-      ' source_issues = ?' +
+      ' source_issues = ?, source_url = ?' +
       (changed.calories ? ', calories_approx = 0' : '') +
       (changed.macros ? ', macros_approx = 0' : '') +
       ' WHERE id = ?',
@@ -148,6 +150,7 @@ export async function updateMeal(
       JSON.stringify(input.portions),
       flag(input.gerd),
       JSON.stringify(input.sourceIssues),
+      input.sourceUrl,
       id,
     ],
   )
@@ -213,6 +216,7 @@ export async function seedStarterMeals(
         JSON.stringify(meal.portions),
         flag(meal.gerd),
         JSON.stringify(meal.sourceIssues),
+        meal.sourceUrl,
       ]
       if (existing) {
         await tx.execute(
@@ -220,7 +224,7 @@ export async function seedStarterMeals(
             ' macros_approx = ?, ' +
             NUTRITION_SET +
             ', ingredients = ?, source = ?, portions = ?, gerd = ?,' +
-            ' source_issues = ?, deleted_at = NULL WHERE id = ?',
+            ' source_issues = ?, source_url = ?, deleted_at = NULL WHERE id = ?',
           [...values, id],
         )
       } else {
@@ -228,7 +232,7 @@ export async function seedStarterMeals(
           'INSERT INTO meal (name, type, calories_approx, macros_approx, ' +
             NUTRITION_COLUMNS.join(', ') +
             ', ingredients, source, portions, gerd, source_issues,' +
-            ' id, family_id)' +
+            ' source_url, id, family_id)' +
             ` VALUES (${placeholders(values.length + 2)})`,
           [...values, id, familyId],
         )

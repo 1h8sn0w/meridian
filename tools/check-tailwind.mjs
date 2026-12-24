@@ -81,7 +81,7 @@ export function isScanned(file) {
 }
 
 const FIX =
-  'Найближчий токен стандартної шкали (py-2, text-sm, rounded-xl) або іменований токен в @theme (apps/web/src/styles.css) — safe area, колір профілю, breakpoint. Arbitrary variants ([&.active], [&_input]) лишаються.'
+  'Найближчий токен стандартної шкали (py-2, text-sm, rounded-xl) або іменований токен в @theme (apps/web/src/styles/styles.css) — safe area, колір профілю, breakpoint. Arbitrary variants ([&.active], [&_input]) лишаються.'
 
 if (isMain(import.meta.url)) {
   const found = repoFiles(isScanned).flatMap((file) =>

@@ -34,11 +34,13 @@ for file in *.sql; do
     -c "INSERT INTO migrations.applied (name) VALUES ('$name')"
 done
 
+psql_ -c "NOTIFY pgrst, 'reload schema'"
 echo 'міграції на місці'
 
-if [ -n "${POSTGRES_PASSWORD:-}" ]; then
-  psql_ -v pw="$POSTGRES_PASSWORD" <<'SQL'
-ALTER ROLE meridian_auth WITH PASSWORD :'pw';
+if [ -n "${MERIDIAN_AUTH_PASSWORD:-}" ]; then
+  psql_ -v auth_pw="$MERIDIAN_AUTH_PASSWORD" -v rest_pw="$AUTHENTICATOR_PASSWORD" <<'SQL'
+ALTER ROLE meridian_auth WITH PASSWORD :'auth_pw';
+ALTER ROLE authenticator WITH PASSWORD :'rest_pw';
 SQL
 fi
 

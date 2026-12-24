@@ -20,43 +20,12 @@
   `DayMacroTotals` (БЖВ дня проти цілей профілю), `SlotRow`, `FirstSteps`
   («Профіль → страви → тиждень», дія в першого незробленого), `MealDetails`
   (БЖВ, «≈» — `macrosApprox`; інгредієнти, порції; `MealMarks`,
-  `SourceIssues`), `MealForm`, `MealSearch` (для «Страв» і `SwapDialog`),
+  `SourceIssues`, `SourceLink`), `MealForm`, `MealSearch` (для «Страв» і `SwapDialog`),
   `SwapDialog`, `RecipeLink` (пам'ятає екран-джерело), `RegenerateWeek`.
 - **Імпорт і налаштування:** `PdfImportPanel`, `ProfilesSheet`,
   `MealHours` і `AntiRepeat` (вікна прийомів, антиповтор), `Reminders`
   (`MealReminders` — такт, `RemindersPanel`), `StarterSet` (`StarterSeed` —
   автозасів, `StarterOffer` — кнопка), `SyncPanel` (стан і черга).
-
-## Дизайн «Сонячна дуга»
-
-Небо змінює колір з активним прийомом: `Sky` ставить `data-phase` на `<html>`
-з тих самих вікон `slotAt`, що й картка страви. Токени — `@theme` у
-`src/styles.css` ([README](../../README.md#стилі)).
-
-- **Два шари кольору не змішуються.** Небо (`--sky-*`, `--sun`) — атмосфера,
-  акцент (колір активного профілю) — інтерактив: `text-accent` затемнений для
-  світлої теми, заливка — `bg-accent-fill` з темним текстом. Помилка —
-  `text-warning`; без перекладу `ErrorText` дає оригінал сервера.
-- **Теми — за системою**, без `dark:`.
-- **Заокруглення:** скло (`glass`) — `rounded-3xl`; поля, плитки, рядки в
-  картці — `rounded-2xl`; усе натискне — `rounded-full`.
-- Іконки — `@phosphor-icons/react`, не емодзі; декоративна біля підпису —
-  `aria-hidden`. UI — Fixel Text (self-host `public/fonts/`), wordmark —
-  Nyght Serif через `font-brand`; mono — `@fontsource-variable/geist-mono`.
-  Числа — `font-mono tabular-nums`.
-- **Рух — лише осмислений і під `motion-safe:`**: `stagger`, відгук на натиск,
-  View Transitions між екранами. Анімуються `transform` і `opacity` (крім дуг
-  годинника, `stroke-dashoffset`, і скла шапки за прокруткою), не
-  `transition-all`. `transition-colors` — не рух, без `motion-safe:`; стереже
-  `motion-classes.test.ts`.
-- Рантаймові значення — CSS-змінні чи `style`; прогрес — `scale`, не ширина.
-- На телефоні тип прийому — над назвою страви, не колонкою.
-- `Field` не прибирає нативний фокус: без Preflight обведення браузера —
-  єдиний індикатор із клавіатури.
-- `ScreenHeader` для `AuthShell` і `AppShell`, з `LocaleSwitcher` (вузький —
-  прапор); `AppShell` додає `ProfileMenu`. Скло — лише над вмістом
-  (`header-glass`). Поки `AppGate` читає сесію, видно той самий каркас. Рецепт
-  (`collapsingTitle`): `h1` до 2 рядків — у вмісті, в шапці — `header-title`.
 
 ## Спільні прийоми
 
@@ -76,7 +45,7 @@
 - `<input type="file">` після читання скидає `value`: той самий файл знову.
 - Ряд дій — `flex-wrap`: три кнопки ширші за 390 px.
 - **Перехід — `ButtonLink`, а не `<Button>` у `<Link>`** (дві зупинки Tab на
-  одну дію). `LinkButton` — навпаки: дія з виглядом посилання.
+  одну дію). `LinkButton` — навпаки: дія з виглядом посилання (`LINK_LOOK`).
 
 ### AppShell
 
@@ -112,10 +81,10 @@
 
 - **Запит пошуку — локальний стан, адреса (`q`) — копія**: з `useSearch`
   значення відставало б на навігацію, і курсор стрибав би в кінець.
-- **`q` не обрізається:** пробіл у кінці — початок наступного слова.
+- **`q` не обрізається:** кінцевий пробіл — початок слова.
 - Підсумок і порожній стан — в одному `role="status"`, завжди в DOM.
-- «Лише ГЕРХ» — перемикач, а не значення `filter`: їх поєднують.
-- Чип вибраного фільтра лишається й без страв.
+- «Лише ГЕРХ» — перемикач, не значення `filter`: їх поєднують.
+- Чип вибраного фільтра є й без страв.
 - `StarterOffer` є й у непорожньому пулі — додати решту набору; без набору на
   сервері кнопки немає.
 

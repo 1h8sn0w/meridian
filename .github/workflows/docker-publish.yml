@@ -10,13 +10,15 @@ on:
 
 jobs:
   publish:
+    name: publish (${{ matrix.image.name }}, ${{ matrix.ref }})
     runs-on: ubuntu-latest
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
-        include:
+        ref: ${{ fromJSON(github.event_name == 'push' && format('["{0}"]', github.ref_name) || '["staging","main"]') }}
+        image:
           - name: meridian
             context: .
             file: infra/web.Dockerfile
@@ -35,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event_name == 'push' && github.ref || 'staging' }}
+          ref: ${{ matrix.ref }}
 
       - uses: docker/setup-buildx-action@v4
 
@@ -48,29 +50,29 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           context: ${{ github.event_name == 'push' && 'workflow' || 'git' }}
-          images: ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.name }}
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.image.name }}
           tags: |
-            type=raw,value=latest,enable=${{ github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+            type=raw,value=latest,enable=${{ matrix.ref == 'main' }}
             type=ref,event=branch,enable=${{ github.event_name == 'push' }}
             type=sha,format=short,enable=${{ github.event_name == 'push' }}
             type=semver,pattern={{version}}
-            type=raw,value=staging,enable=${{ github.event_name != 'push' }}
+            type=raw,value=staging,enable=${{ github.event_name != 'push' && matrix.ref == 'staging' }}
 
       - uses: docker/build-push-action@v7
         with:
-          context: ${{ matrix.context }}
-          file: ${{ matrix.file }}
+          context: ${{ matrix.image.context }}
+          file: ${{ matrix.image.file }}
           load: true
           provenance: false
-          tags: ${{ matrix.name }}:scan
-          cache-from: type=gha,scope=${{ matrix.name }}
-          cache-to: type=gha,scope=${{ matrix.name }},mode=max
+          tags: ${{ matrix.image.name }}:scan
+          cache-from: type=gha,scope=${{ matrix.image.name }}-${{ matrix.ref }}
+          cache-to: type=gha,scope=${{ matrix.image.name }}-${{ matrix.ref }},mode=max
           no-cache-filters: runtime
 
       - uses: docker/scout-action@v1
         with:
           command: cves
-          image: local://${{ matrix.name }}:scan
+          image: local://${{ matrix.image.name }}:scan
           only-severities: critical,high
           exit-code: true
           summary: true
@@ -79,8 +81,8 @@ jobs:
 
       - uses: docker/build-push-action@v7
         with:
-          context: ${{ matrix.context }}
-          file: ${{ matrix.file }}
+          context: ${{ matrix.image.context }}
+          file: ${{ matrix.image.file }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

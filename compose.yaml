@@ -12,6 +12,8 @@ services:
     volumes:
       - ./infra/init:/init:ro
       - secrets:/secrets
+      - auth-secrets:/auth-secrets
+      - rest-secrets:/rest-secrets
       - caddy-data:/caddy-data
       - caddy-config:/caddy-config
     restart: 'no'
@@ -87,8 +89,7 @@ services:
       - /bin/sh
       - -c
       - |
-        set -a; . /secrets/app.env; set +a
-        export DATABASE_URL="postgresql://meridian_auth:$$POSTGRES_PASSWORD@db:5432/postgres"
+        set -a; . /secrets/auth.env; set +a
         exec "$$@"
       - sh
     command:
@@ -116,7 +117,7 @@ services:
       timeout: 2s
       retries: 20
     volumes:
-      - secrets:/secrets:ro
+      - auth-secrets:/secrets:ro
     depends_on:
       init:
         condition: service_completed_successfully
@@ -128,7 +129,7 @@ services:
     restart: unless-stopped
     command: ['/bin/postgrest', '/secrets/postgrest.conf']
     volumes:
-      - secrets:/secrets:ro
+      - rest-secrets:/secrets:ro
     depends_on:
       init:
         condition: service_completed_successfully
@@ -221,6 +222,8 @@ services:
 
 volumes:
   secrets:
+  auth-secrets:
+  rest-secrets:
   db-data:
   caddy-data:
   caddy-config:

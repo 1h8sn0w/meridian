@@ -1,6 +1,6 @@
-export const DEFAULT_APP_NAME = 'Meridian'
+const DEFAULT_APP_NAME = 'Meridian'
 
-export type PublicEnv = {
+type PublicEnv = {
   releaseAt: string
   appName: string
   legalContact: string

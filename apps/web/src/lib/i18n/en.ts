@@ -321,6 +321,7 @@ export const en: Messages = {
     ingredients: 'Ingredients',
     noIngredients: 'No ingredients given.',
     portion: 'Ready portion',
+    source: 'Recipe source:',
   },
   forms: {
     notNumber: (label) =>
@@ -335,6 +336,8 @@ export const en: Messages = {
     portionField: (label, letter) => label + ' · portion ' + letter,
     nameRequired: 'The meal name is required.',
     typeRequired: 'Choose the slot type.',
+    sourceUrlInvalid:
+      'The recipe link must start with https:// and lead to a website — or leave the field empty.',
     profileNameRequired: 'The profile name is required.',
     targetPositive: 'The daily calorie target must be a positive number.',
     corridorNonNegative: 'The calorie range must be a non-negative number.',
@@ -829,6 +832,9 @@ export const en: Messages = {
     source: 'Source (dietitian’s plan)',
     sourceHint: 'E.g. “Week 2” — the generator mixes the week by it.',
     sourcePlaceholder: 'Week 2',
+    sourceUrl: 'Recipe link',
+    sourceUrlHint:
+      'The page the recipe was copied from. The link will appear on the recipe page.',
     gerd: 'GERD — a meal from a plan that accounts for GERD',
     issues: 'Errors in the source',
     issuesHint:

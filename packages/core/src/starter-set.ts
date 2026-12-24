@@ -1,4 +1,4 @@
-import { hasMacros } from './provenance.ts'
+import { hasMacros, isSourceUrl } from './provenance.ts'
 import {
   DEFAULT_PORTION,
   MEAL_TYPES,
@@ -20,13 +20,12 @@ const STARTER_SET_VERSION = 2
 
 const FLAT_NUTRITION_VERSION = 1
 
-export type StarterRecipe = Pick<Recipe, 'steps' | 'prepTime' | 'servings'> & {
+type StarterRecipe = Pick<Recipe, 'steps' | 'prepTime' | 'servings'> & {
   photoPath: string | null
 }
 
 export type StarterMeal = Omit<Meal, 'id'> & {
   key: string
-  sourceUrl: string | null
   recipe: StarterRecipe | null
 }
 
@@ -62,8 +61,6 @@ const RECIPE_FIELDS = ['steps', 'prepTime', 'servings'] as const
 const OPTIONAL_RECIPE_FIELDS = ['photoPath'] as const
 
 const PHOTO_PATH = /^(\/[a-z0-9][a-z0-9-]*)+\.(jpg|png|webp)$/
-
-const SOURCE_URL = /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/
 
 const MAX_ERRORS = 30
 
@@ -328,10 +325,7 @@ function checkMeal(
     errors.push(at + ': gerd — true або false.')
   }
   const sourceUrl = raw.sourceUrl ?? null
-  if (
-    sourceUrl !== null &&
-    !(typeof sourceUrl === 'string' && SOURCE_URL.test(sourceUrl))
-  ) {
+  if (sourceUrl !== null && !isSourceUrl(sourceUrl)) {
     errors.push(at + ': sourceUrl — посилання https:// або null.')
   }
   if (typeof raw.source !== 'string') {
@@ -351,7 +345,7 @@ function checkMeal(
 
   return {
     key: String(raw.key ?? '').trim(),
-    sourceUrl: typeof sourceUrl === 'string' ? sourceUrl : null,
+    sourceUrl: isSourceUrl(sourceUrl) ? sourceUrl : null,
     name: String(raw.name ?? '').trim(),
     type: raw.type as MealType,
     ...nutrition[DEFAULT_PORTION],
