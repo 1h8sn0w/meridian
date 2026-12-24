@@ -33,3 +33,4 @@
 | `0018_drop_gotrue_leftovers.sql` | Без залишків GoTrue — `DROP` хука `custom_access_token_hook` з `0004`, `current_family_id()` читає лише claim `family_id` верхнього рівня (без `app_metadata`) |
 | `0019_family_membership_read_only.sql` | `family_member` і `family_invite` для `authenticated` лише на читання (`REVOKE INSERT, UPDATE`) — членство й запрошення змінюють тільки три RPC з `0004` |
 | `0020_meal_source_url.sql` | `meal.source_url` — посилання на опублікований рецепт-джерело, `text`; лише `https://…` (`meal_source_url_https`, шаблон як `isSourceUrl` ядра) або `NULL` |
+| `0021_clear_provider_tokens.sql` | Стирає збережені токени провайдерів в `authn.account` (`accessToken`, `refreshToken`, `idToken` і строки дії → `NULL`); нових `apps/auth` не пише. Решту колонок не чіпає, повтор безпечний |

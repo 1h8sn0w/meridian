@@ -45,7 +45,7 @@ export const legalUk: LegalCopy = {
     appName +
     '» — застосунок, у якому сім\u2019я складає раціон на тиждень. Цей текст про дані саме цієї інсталяції, а не про сторонній сервіс.',
   privacyData:
-    'Інсталяція отримує адресу електронної пошти від способу входу (пошта й пароль, GitHub, Discord або інший увімкнений провайдер), профілі сім\u2019ї, які ви створюєте, і плани та страви сім\u2019ї. Пароль, якщо ви входите ним, зберігається лише як хеш на сервері цієї інсталяції.',
+    'Щоб ви могли увійти, інсталяція отримує адресу вашої електронної пошти. Увійти можна з поштою й паролем або через Google, Discord, GitHub чи інший увімкнений провайдер. Провайдер також передає ваше ім\u2019я або нік, посилання на аватар, ідентифікатор вашого акаунта в цьому сервісі й технічні токени входу. Токени потрібні лише для самого входу й не зберігаються. Решта цих даних зберігається на сервері цієї інсталяції. За поштою та ідентифікатором застосунок упізнає вас під час входу. Вашу пошту також бачать члени вашої сім\u2019ї в застосунку. Ім\u2019я й аватар від провайдера застосунок не показує. Дані від провайдера не продаються і не передаються рекламодавцям. Пароль, якщо ви входите ним, зберігається лише як хеш. Також інсталяція зберігає профілі сім\u2019ї, які ви створюєте, і плани та страви сім\u2019ї.',
   privacyWhere:
     'Копія даних лежить на вашому пристрої, щоб застосунок працював без мережі, і на сервері цієї інсталяції, щоб пристрої сім\u2019ї бачили одне й те саме. Дані не продаються і не передаються рекламним чи аналітичним службам.',
   privacyCookies:
@@ -93,7 +93,7 @@ export const legalEn: LegalCopy = {
     appName +
     ' is an app a family uses to lay out a week of meals. This text is about the data of this installation, not a separate service.',
   privacyData:
-    'The installation receives the email address from the sign-in method (email and password, GitHub, Discord, or another enabled provider), the family profiles you create, and the family\u2019s plans and meals. A password, if you sign in with one, is stored on this installation\u2019s server only as a hash.',
+    'To sign you in, the installation receives your email address. You can sign in with email and password, or through Google, Discord, GitHub, or another enabled provider. A provider also sends your name or username, a link to your avatar, the ID of your account with that service, and technical sign-in tokens. The tokens are needed only for the sign-in itself and are not stored. The rest of this data is stored on this installation\u2019s server. The app uses the email address and the ID to recognize you when you sign in. Members of your family also see your email address in the app. The app does not show the name and avatar from the provider. Data from the provider is not sold and is not passed to advertisers. A password, if you sign in with one, is stored only as a hash. The installation also stores the family profiles you create, and the family\u2019s plans and meals.',
   privacyWhere:
     'A copy of the data stays on your device so the app works offline, and on this installation\u2019s server so the family\u2019s devices see the same thing. The data is not sold and is not sent to advertising or analytics services.',
   privacyCookies:
@@ -143,7 +143,7 @@ export const legalPl: LegalCopy = {
     appName +
     '” to aplikacja, w której rodzina układa jadłospis na tydzień. Ten tekst dotyczy danych tej instalacji, a nie osobnej usługi.',
   privacyData:
-    'Instalacja otrzymuje adres e-mail ze sposobu logowania (e-mail i hasło, GitHub, Discord albo inny włączony dostawca), profile rodziny, które tworzysz, oraz plany i posiłki rodziny. Hasło, jeśli logujesz się hasłem, jest na serwerze tej instalacji tylko jako skrót.',
+    'Aby umożliwić ci logowanie, instalacja otrzymuje twój adres e-mail. Możesz zalogować się e-mailem i hasłem albo przez Google, Discord, GitHub lub innego włączonego dostawcę. Dostawca przekazuje też twoje imię i nazwisko lub nick, link do awatara, identyfikator twojego konta w tym serwisie i techniczne tokeny logowania. Tokeny są potrzebne tylko do samego logowania i nie są przechowywane. Pozostałe dane są przechowywane na serwerze tej instalacji. Po adresie e-mail i identyfikatorze aplikacja rozpoznaje cię przy logowaniu. Twój adres e-mail widzą też w aplikacji członkowie twojej rodziny. Imienia, nazwiska i awatara od dostawcy aplikacja nie pokazuje. Dane od dostawcy nie są sprzedawane ani przekazywane reklamodawcom. Hasło, jeśli logujesz się hasłem, jest przechowywane tylko jako skrót. Instalacja przechowuje też profile rodziny, które tworzysz, oraz plany i posiłki rodziny.',
   privacyWhere:
     'Kopia danych jest na twoim urządzeniu, żeby aplikacja działała bez sieci, i na serwerze tej instalacji, żeby urządzenia rodziny widziały to samo. Danych nie sprzedajemy i nie przekazujemy ich usługom reklamowym ani analitycznym.',
   privacyCookies:
@@ -192,7 +192,7 @@ export const legalDe: LegalCopy = {
     appName +
     '“ ist eine Anwendung, mit der eine Familie den Speiseplan für die Woche legt. Dieser Text gilt für die Daten dieser Installation, nicht für einen fremden Dienst.',
   privacyData:
-    'Die Installation erhält die E-Mail-Adresse aus der Anmeldeart (E-Mail und Passwort, GitHub, Discord oder ein anderer eingeschalteter Anbieter), die Familienprofile, die du anlegst, und die Pläne und Gerichte der Familie. Ein Passwort liegt auf dem Server dieser Installation nur als Hash.',
+    'Damit du dich anmelden kannst, erhält die Installation deine E-Mail-Adresse. Du kannst dich mit E-Mail und Passwort anmelden oder über Google, Discord, GitHub oder einen anderen eingeschalteten Anbieter. Ein Anbieter übermittelt außerdem deinen Namen oder Benutzernamen, einen Link zu deinem Avatar, die ID deines Kontos bei diesem Dienst und technische Anmelde-Tokens. Die Tokens werden nur für die Anmeldung selbst gebraucht und nicht gespeichert. Die übrigen Daten werden auf dem Server dieser Installation gespeichert. An E-Mail-Adresse und ID erkennt dich die Anwendung bei der Anmeldung. Deine E-Mail-Adresse sehen in der Anwendung auch die Mitglieder deiner Familie. Name und Avatar vom Anbieter zeigt die Anwendung nicht an. Daten vom Anbieter werden nicht verkauft und nicht an Werbetreibende weitergegeben. Ein Passwort, falls du dich damit anmeldest, wird nur als Hash gespeichert. Die Installation speichert außerdem die Familienprofile, die du anlegst, und die Pläne und Gerichte der Familie.',
   privacyWhere:
     'Eine Kopie der Daten liegt auf deinem Gerät, damit die Anwendung ohne Netz läuft, und auf dem Server dieser Installation, damit die Geräte der Familie dasselbe sehen. Die Daten werden nicht verkauft und nicht an Werbe- oder Analysedienste weitergegeben.',
   privacyCookies:

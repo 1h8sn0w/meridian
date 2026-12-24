@@ -96,8 +96,9 @@ Dockerfile офіційного образу (`caddyserver/caddy-docker`). Ін�
   помилка дії), і до `setup-node` з `cache: pnpm`, бо той кличе
   `pnpm store path`. Node 22, як в образі. `--frozen-lockfile`: розбіжність
   лок-файлу валить збірку. Job `db` — чистий `postgres:17` сервісом:
-  `infra/db/roles.sql`, `migrate.sh` і `packages/db/privileges.test.sql`
-  (права на таблиці й RPC сім'ї); `psql` — з образу раннера.
+  `infra/db/roles.sql`, `migrate.sh`, `packages/db/privileges.test.sql`
+  (права на таблиці й RPC сім'ї) і `provider-tokens.test.sql` (стирання токенів
+  провайдерів); `psql` — з образу раннера.
 - `docker-publish.yml` на пуш у гілку чи тег `v*` матрицею збирає п'ять
   образів — `meridian` (`web.Dockerfile`, контекст — корінь),
   `meridian-auth` (`images/auth.Dockerfile`, контекст — корінь) і

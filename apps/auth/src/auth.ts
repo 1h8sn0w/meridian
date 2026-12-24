@@ -127,6 +127,16 @@ function providersRoute(socialProviders: SocialProviders) {
   } satisfies BetterAuthPlugin
 }
 
+const dropProviderTokens = async () => ({
+  data: {
+    accessToken: null,
+    refreshToken: null,
+    idToken: null,
+    accessTokenExpiresAt: null,
+    refreshTokenExpiresAt: null,
+  },
+})
+
 export function authOptions(
   env: Pick<AuthEnv, 'appUrl' | 'secret' | 'signUp' | 'socialProviders'>,
   database: NonNullable<BetterAuthOptions['database']>,
@@ -177,6 +187,10 @@ export function authOptions(
             }
           },
         },
+      },
+      account: {
+        create: { before: dropProviderTokens },
+        update: { before: dropProviderTokens },
       },
     },
     session: { expiresIn: SESSION_LIFETIME_SECONDS },
