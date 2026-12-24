@@ -12,10 +12,13 @@ import {
   setup,
 } from './test-setup.ts'
 
-const BOTH = {
+const PROVIDERS = {
+  google: { clientId: 'google-id', clientSecret: 'google-secret' },
   discord: { clientId: 'discord-id', clientSecret: 'discord-secret' },
   github: { clientId: 'github-id', clientSecret: 'github-secret' },
 }
+
+type Provider = keyof typeof PROVIDERS
 
 interface ProviderUser {
   id: string
@@ -23,7 +26,8 @@ interface ProviderUser {
   verified: boolean
 }
 
-const providerUser: Record<'discord' | 'github', ProviderUser> = {
+const providerUser: Record<Provider, ProviderUser> = {
+  google: { id: '', email: null, verified: false },
   discord: { id: '', email: null, verified: false },
   github: { id: '', email: null, verified: false },
 }
@@ -34,12 +38,27 @@ function json(body: unknown): Response {
   })
 }
 
+function idToken({ id, email, verified }: ProviderUser): string {
+  const encode = (part: object) =>
+    Buffer.from(JSON.stringify(part)).toString('base64url')
+  const claims = { sub: id, email, email_verified: verified, name: 'user1' }
+  return `${encode({ alg: 'RS256' })}.${encode(claims)}.signature`
+}
+
 function fakeProvider(url: string): Response | null {
-  const { discord, github } = providerUser
+  const { google, discord, github } = providerUser
   switch (url) {
+    case 'https://oauth2.googleapis.com/token':
     case 'https://discord.com/api/oauth2/token':
     case 'https://github.com/login/oauth/access_token':
-      return json({ access_token: 'access', token_type: 'Bearer' })
+      return json({
+        access_token: 'access',
+        refresh_token: 'refresh',
+        id_token: idToken(google),
+        expires_in: 3600,
+        refresh_token_expires_in: 7200,
+        token_type: 'Bearer',
+      })
     case 'https://discord.com/api/users/@me':
       return json({
         id: discord.id,
@@ -66,6 +85,7 @@ function fakeProvider(url: string): Response | null {
 const realFetch = globalThis.fetch
 
 beforeEach(() => {
+  providerUser.google = { id: '300', email: 'user@example.com', verified: true }
   providerUser.discord = {
     id: '100',
     email: 'user@example.com',
@@ -84,7 +104,7 @@ afterEach(() => {
 
 async function finishAtProvider(
   auth: Auth,
-  provider: 'discord' | 'github',
+  provider: Provider,
   started: Response,
   cookie: string,
 ): Promise<{ location: string; cookie: string }> {
@@ -102,7 +122,7 @@ async function finishAtProvider(
   }
 }
 
-async function signInWith(auth: Auth, provider: 'discord' | 'github') {
+async function signInWith(auth: Auth, provider: Provider) {
   const started = await post(auth, '/sign-in/social', {
     provider,
     callbackURL: `${APP_URL}/`,
@@ -112,11 +132,7 @@ async function signInWith(auth: Auth, provider: 'discord' | 'github') {
   return finishAtProvider(auth, provider, started, '')
 }
 
-async function linkWith(
-  auth: Auth,
-  provider: 'discord' | 'github',
-  cookie: string,
-) {
+async function linkWith(auth: Auth, provider: Provider, cookie: string) {
   const started = await request(auth, '/link-social', {
     cookie,
     body: {
@@ -153,7 +169,23 @@ async function accountsOf(auth: Auth, cookie: string) {
 }
 
 function oauthSetup(mode: SignUpMode = 'open') {
-  return setup({ mode, socialProviders: BOTH })
+  return setup({ mode, socialProviders: PROVIDERS })
+}
+
+type StoredAccount = ReturnType<typeof setup>['db']['account'][number]
+
+const TOKENS = {
+  accessToken: 'old-access',
+  refreshToken: 'old-refresh',
+  idToken: 'old-id',
+  accessTokenExpiresAt: new Date(0),
+  refreshTokenExpiresAt: new Date(0),
+}
+
+function assertNoTokens(account: StoredAccount) {
+  for (const column of Object.keys(TOKENS) as Array<keyof typeof TOKENS>) {
+    assert.equal(account[column], null, column)
+  }
 }
 
 test('GET /auth/providers повертає лише провайдери, для яких задано і client id, і secret', async () => {
@@ -328,6 +360,58 @@ test('відв’язка працює, а останній спосіб вхо�
   })
   assert.equal(last.status, 400)
   assert.equal(await errorCode(last), 'FAILED_TO_UNLINK_LAST_ACCOUNT')
+})
+
+for (const provider of Object.keys(PROVIDERS) as Provider[]) {
+  test(`${provider}: перший вхід не зберігає токенів, а повторний стирає збережені раніше`, async () => {
+    const { auth, db } = oauthSetup()
+    const first = await signInWith(auth, provider)
+    assert.equal(db.account.length, 1)
+    assertNoTokens(db.account[0]!)
+
+    Object.assign(db.account[0]!, TOKENS)
+    const second = await signInWith(auth, provider)
+    assertNoTokens(db.account[0]!)
+    assert.equal(db.account.length, 1)
+    assert.equal(
+      await sessionUserId(auth, second.cookie),
+      await sessionUserId(auth, first.cookie),
+    )
+  })
+
+  test(`${provider}: прив’язка й повторна прив’язка не зберігають токенів, пароль лишається`, async () => {
+    const { auth, db } = oauthSetup()
+    const cookie = await signUpEmail(auth)
+    const password = db.account[0]!.password
+    assert.ok(password)
+
+    await linkWith(auth, provider, cookie)
+    assert.deepEqual(
+      db.account.map((account) => account.providerId),
+      ['credential', provider],
+    )
+    assertNoTokens(db.account[1]!)
+
+    Object.assign(db.account[1]!, TOKENS)
+    await linkWith(auth, provider, cookie)
+    assert.equal(db.account.length, 2)
+    assertNoTokens(db.account[1]!)
+    assert.equal(db.account[0]!.password, password)
+  })
+}
+
+test('зміна пароля працює: вхід — з новим паролем, а не зі старим', async () => {
+  const { auth } = oauthSetup()
+  const cookie = await signUpEmail(auth)
+  const changed = await request(auth, '/change-password', {
+    cookie,
+    body: { currentPassword: CREDENTIALS.password, newPassword: 'password-456' },
+  })
+  assert.equal(changed.status, 200)
+  const signIn = (password: string) =>
+    post(auth, '/sign-in/email', { email: CREDENTIALS.email, password })
+  assert.equal((await signIn(CREDENTIALS.password)).status, 401)
+  assert.equal((await signIn('password-456')).status, 200)
 })
 
 test('повернення без state веде в застосунок з ?error=, а не на сторінку помилки Better Auth', async () => {

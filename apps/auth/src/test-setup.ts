@@ -10,6 +10,17 @@ export const CREDENTIALS = {
   password: 'password-123',
 }
 
+interface StoredAccount {
+  userId: string
+  providerId: string
+  password?: string | null
+  accessToken?: string | null
+  refreshToken?: string | null
+  idToken?: string | null
+  accessTokenExpiresAt?: Date | null
+  refreshTokenExpiresAt?: Date | null
+}
+
 interface StoredKey {
   id: string
   expiresAt?: Date | null
@@ -29,7 +40,7 @@ export function setup({
   const db = {
     user: [] as Array<{ id: string; email: string; emailVerified: boolean }>,
     session: [],
-    account: [] as Array<{ userId: string; providerId: string }>,
+    account: [] as StoredAccount[],
     verification: [],
     jwks: [] as StoredKey[],
   }

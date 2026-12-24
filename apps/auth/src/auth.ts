@@ -127,6 +127,18 @@ function providersRoute(socialProviders: SocialProviders) {
   } satisfies BetterAuthPlugin
 }
 
+const NO_PROVIDER_TOKENS = {
+  accessToken: null,
+  refreshToken: null,
+  idToken: null,
+  accessTokenExpiresAt: null,
+  refreshTokenExpiresAt: null,
+}
+
+async function dropProviderTokens() {
+  return { data: NO_PROVIDER_TOKENS }
+}
+
 export function authOptions(
   env: Pick<AuthEnv, 'appUrl' | 'secret' | 'signUp' | 'socialProviders'>,
   database: NonNullable<BetterAuthOptions['database']>,
@@ -177,6 +189,10 @@ export function authOptions(
             }
           },
         },
+      },
+      account: {
+        create: { before: dropProviderTokens },
+        update: { before: dropProviderTokens },
       },
     },
     session: { expiresIn: SESSION_LIFETIME_SECONDS },
