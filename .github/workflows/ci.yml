@@ -54,3 +54,5 @@ jobs:
       - run: sh packages/db/migrate.sh
 
       - run: psql "$DATABASE_URL" -X -q -v ON_ERROR_STOP=1 -f packages/db/privileges.test.sql
+
+      - run: psql "$DATABASE_URL" -X -q -v ON_ERROR_STOP=1 -f packages/db/provider-tokens.test.sql

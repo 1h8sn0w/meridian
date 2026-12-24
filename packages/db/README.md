@@ -172,14 +172,19 @@ export DATABASE_URL=postgresql://postgres:postgres@localhost:55432/postgres
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f infra/db/roles.sql
 pnpm db:migrate
 psql "$DATABASE_URL" -X -q -v ON_ERROR_STOP=1 -f packages/db/privileges.test.sql
+psql "$DATABASE_URL" -X -q -v ON_ERROR_STOP=1 -f packages/db/provider-tokens.test.sql
 ```
 
-**`privileges.test.sql`** — те саме робить job `db` у `ci.yml`.
-Звіряє права `anon`, `authenticated`, `authenticator`, `powersync_role` і
-`meridian_auth` на кожну таблицю `public` з очікуваним списком і проходить
-сім'ю, код і вступ через RPC під `authenticated`; прямий запис у
-`family_member` і `family_invite` має впасти з `insufficient_privilege`.
-Усе — в `ROLLBACK`.
+Те саме робить job `db` у `ci.yml`. Обидва тести — в `ROLLBACK`.
+
+**`provider-tokens.test.sql`** двічі виконує `0021` на вигаданих акаунтах:
+токенів немає, решта колонок `authn.account` та сама.
+
+**`privileges.test.sql`** звіряє права `anon`, `authenticated`,
+`authenticator`, `powersync_role` і `meridian_auth` на кожну таблицю
+`public` з очікуваним списком і проходить сім'ю, код і вступ через RPC під
+`authenticated`; прямий запис у `family_member` і `family_invite` має впасти
+з `insufficient_privilege`.
 
 RLS: `SET ROLE authenticated`, `select set_config('request.jwt.claims',
 '{"family_id":"…"}', false)` — видно рівно рядки своєї сім'ї. Функції `0004_auth.sql` —

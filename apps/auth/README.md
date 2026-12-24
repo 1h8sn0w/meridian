@@ -16,7 +16,7 @@ TypeScript виконує сам Node (type stripping), як `node --test` у р
   для нової міграції.
 - `test-setup.ts` — спільне для тестів: екземпляр на `memoryAdapter`, запити
   через `auth.handler`, банка cookie (`cookiesOf`). `oauth.test.ts` підміняє
-  `fetch` фейковими Discord і GitHub і проходить справжній callback.
+  `fetch` фейковими Google, Discord і GitHub і проходить справжній callback.
 - `add-user.ts` — `docker compose run --rm --no-deps auth node src/add-user.ts
   <email>`: акаунт при закритій реєстрації (`addUser`). `run`, а не `exec`:
   змінні оточення збирає entrypoint сервісу (`compose.yaml`).
@@ -76,6 +76,17 @@ Better Auth відв'язати не дає (`FAILED_TO_UNLINK_LAST_ACCOUNT`).
 непідтвердженою поштою (`email_not_verified`) до запису в базу: пошти в стеку
 немає, тож чужу адресу підтвердити нікому. Без пошти взагалі (Discord без
 дозволу) Better Auth відмовляє сам (`email_not_found`).
+
+Токени провайдера (`accessToken`, `refreshToken`, `idToken` і строки їхньої
+дії) у базу не потрапляють: `dropProviderTokens` у
+`databaseHooks.account.create.before` і `update.before` пише `NULL`. Через ці
+два хуки Better Auth 1.7 проводить кожен запис `account`: перший і повторний
+вхід, прив'язку, зміну пароля. Після callback токени не потрібні: сесія своя,
+відв'язка дивиться лише на рядок, а `idToken` при виході беруть провайдери з
+`createEndSessionURL`, яких серед увімкнених немає. Тому `/get-access-token`,
+`/refresh-token` і `/account-info` токенів не мають; застосунок їх не кличе.
+`scope` лишається. При бампі Better Auth перевірити, чи немає запису `account`
+повз `with-hooks`.
 
 Помилки повернення йдуть на `errorCallbackURL` клієнта, а без нього (немає
 state) — на `APP_URL/` (`onAPIError.errorURL`), не на сторінку Better Auth:
@@ -148,6 +159,10 @@ healthcheck, а `rest` і `powersync` чекають на `auth: service_healthy
 
 ## Відомі стелі (ponytail)
 
+- **Токени від старої версії сервісу.** Старий `auth`, що працює між міграцією
+  `0021` і своїм перезапуском або після відкату, знову пише токени. Стирає їх
+  наступний вхід цим провайдером; апгрейд — ще раз виконати `UPDATE` з `0021`,
+  він безпечний для повтору.
 - **Ротація ключа — лінива.** Новий ключ з'являється на першому `/auth/token`
   після спливу старого; запит із цим токеном може випередити перечитування
   PostgREST і отримати один 401 (клієнт повторює). PowerSync перечитує JWKS із
