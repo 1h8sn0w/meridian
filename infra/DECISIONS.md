@@ -262,8 +262,14 @@ PID 1 лишається за `sh` і сигнал зупинки не дохо�
 
 > **Відкат на стек зі спільним паролем.** Старий `init` пише в
 > `postgrest.conf` `POSTGRES_PASSWORD`, а в базі `authenticator` уже має свій.
-> Після відкату: `ALTER ROLE authenticator PASSWORD '<POSTGRES_PASSWORD>'` і
-> перезапуск `rest`. Пароль `meridian_auth` старий `migrate` повертає сам.
+> Доки їх не звести, `rest` не стартує і `/rest` відповідає 502. Після відкату:
+>
+> ```sh
+> docker compose exec db sh -c '. /secrets/app.env; echo "ALTER ROLE authenticator PASSWORD '"'"'$POSTGRES_PASSWORD'"'"'" | psql -U postgres'
+> docker compose restart rest
+> ```
+>
+> Пароль `meridian_auth` старий `migrate` повертає сам.
 
 **`generate-secrets.mjs`:** `app.env` читає `sh`, тож рядки `KEY=VALUE` без
 пробілів і лапок (значення — hex і base64url). Наявні ключі не чіпає, а
