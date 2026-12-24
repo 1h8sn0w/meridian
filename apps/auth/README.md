@@ -23,9 +23,9 @@ TypeScript виконує сам Node (type stripping), як `node --test` у р
 
 ## Оточення
 
-`APP_URL` (з `compose.yaml`), `DATABASE_URL` (роль `meridian_auth`, збирає
-оболонка сервісу з `POSTGRES_PASSWORD`), `BETTER_AUTH_SECRET` (`app.env`, сервіс
-`init`). Бракує будь-якої — вихід до старту з переліком усіх відсутніх.
+`APP_URL` (з `compose.yaml`), `DATABASE_URL` (роль `meridian_auth` з власним
+паролем) і `BETTER_AUTH_SECRET` — з `auth.env`, який пише сервіс `init`. Пароля
+`postgres` сервіс не бачить. Бракує будь-якої — вихід до старту з переліком усіх відсутніх.
 
 `DISABLE_SIGNUP`, `DISABLE_EMAIL_SIGNUP` (`.env`, типово `false`) —
 `SignUpMode`: `closed` сильніший за `oauth-only`. Значення не `true`/`false`
