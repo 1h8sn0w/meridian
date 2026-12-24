@@ -32,7 +32,12 @@ RUN cd /app && for p in node_modules/.pnpm/node_modules/mongodb \
       libs/lib-mongodb modules/module-mongodb modules/module-mongodb-storage \
       node_modules/.pnpm/node_modules/mssql node_modules/.pnpm/mssql@12.2.1 \
       node_modules/.pnpm/node_modules/tedious node_modules/.pnpm/tedious@19.2.1 \
-      modules/module-mssql; do \
+      modules/module-mssql \
+      node_modules/.pnpm/node_modules/mysql2 node_modules/.pnpm/mysql2@3.24.5_@types+node@25.5.0 \
+      node_modules/.pnpm/node_modules/node-sql-parser node_modules/.pnpm/node-sql-parser@5.3.9 \
+      node_modules/.pnpm/node_modules/@powersync/mysql-zongji node_modules/.pnpm/@powersync+mysql-zongji@0.6.2 \
+      node_modules/.pnpm/@vlasky+mysql@2.18.6 \
+      modules/module-mysql; do \
       test -L "$p" || test -d "$p" || exit 1; rm -rf "$p"; done
 COPY --from=npm /ws $WS_DIR
 COPY --from=npm /semver /tmp/semver
