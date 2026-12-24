@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
+import { OAUTH_PROVIDERS } from '../lib/auth-api.ts'
 import { legalDe, legalEn, legalPl, legalUk } from '../lib/i18n/legal.ts'
 import { isLegalPath, LEGAL_PATHS } from '../lib/legal-path.ts'
 import { installationName } from '../lib/public-env.ts'
@@ -54,6 +55,14 @@ test('українська політика називає пошту, cookie, �
     assert.equal(copy.copyright(2026, 'Meridian'), '© 2026 Meridian')
     assert.match(copy.privacyIntro('Meridian'), /Meridian/)
     assert.match(copy.operator('Meridian', 'a@example.com'), /a@example.com/)
+  }
+})
+
+test('політика чотирма мовами називає кожного провайдера входу', () => {
+  for (const copy of [legalUk, legalEn, legalPl, legalDe]) {
+    for (const provider of OAUTH_PROVIDERS) {
+      assert.match(copy.privacyData, new RegExp(provider, 'i'))
+    }
   }
 })
 
