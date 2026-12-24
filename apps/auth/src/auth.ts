@@ -127,17 +127,15 @@ function providersRoute(socialProviders: SocialProviders) {
   } satisfies BetterAuthPlugin
 }
 
-const NO_PROVIDER_TOKENS = {
-  accessToken: null,
-  refreshToken: null,
-  idToken: null,
-  accessTokenExpiresAt: null,
-  refreshTokenExpiresAt: null,
-}
-
-async function dropProviderTokens() {
-  return { data: NO_PROVIDER_TOKENS }
-}
+const dropProviderTokens = async () => ({
+  data: {
+    accessToken: null,
+    refreshToken: null,
+    idToken: null,
+    accessTokenExpiresAt: null,
+    refreshTokenExpiresAt: null,
+  },
+})
 
 export function authOptions(
   env: Pick<AuthEnv, 'appUrl' | 'secret' | 'signUp' | 'socialProviders'>,

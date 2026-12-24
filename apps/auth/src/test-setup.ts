@@ -10,7 +10,7 @@ export const CREDENTIALS = {
   password: 'password-123',
 }
 
-interface StoredAccount {
+export interface StoredAccount {
   userId: string
   providerId: string
   password?: string | null

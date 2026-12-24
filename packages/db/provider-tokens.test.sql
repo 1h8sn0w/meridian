@@ -9,7 +9,7 @@ VALUES
   ('1', 'google', '00000000-0000-4000-8000-000000000001', 'a', 'r', 'i', now(), now(), 'openid', NULL, now()),
   ('2', 'github', '00000000-0000-4000-8000-000000000001', 'a', NULL, NULL, NULL, NULL, 'read:user', NULL, now()),
   ('00000000-0000-4000-8000-000000000001', 'credential', '00000000-0000-4000-8000-000000000001',
-   NULL, NULL, NULL, NULL, NULL, NULL, 'hash', now());
+   'a', NULL, NULL, NULL, NULL, NULL, 'hash', now());
 
 CREATE TEMP VIEW account_without_tokens AS
 SELECT to_jsonb(a) - ARRAY['accessToken', 'refreshToken', 'idToken', 'accessTokenExpiresAt', 'refreshTokenExpiresAt'] AS data

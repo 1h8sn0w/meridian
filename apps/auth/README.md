@@ -16,7 +16,7 @@ TypeScript виконує сам Node (type stripping), як `node --test` у р
   для нової міграції.
 - `test-setup.ts` — спільне для тестів: екземпляр на `memoryAdapter`, запити
   через `auth.handler`, банка cookie (`cookiesOf`). `oauth.test.ts` підміняє
-  `fetch` фейковими Discord і GitHub і проходить справжній callback.
+  `fetch` фейковими Google, Discord і GitHub і проходить справжній callback.
 - `add-user.ts` — `docker compose run --rm --no-deps auth node src/add-user.ts
   <email>`: акаунт при закритій реєстрації (`addUser`). `run`, а не `exec`:
   змінні оточення збирає entrypoint сервісу (`compose.yaml`).

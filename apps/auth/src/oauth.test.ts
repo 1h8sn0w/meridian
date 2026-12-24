@@ -11,6 +11,7 @@ import {
   request,
   setup,
 } from './test-setup.ts'
+import type { StoredAccount } from './test-setup.ts'
 
 const PROVIDERS = {
   google: { clientId: 'google-id', clientSecret: 'google-secret' },
@@ -171,8 +172,6 @@ async function accountsOf(auth: Auth, cookie: string) {
 function oauthSetup(mode: SignUpMode = 'open') {
   return setup({ mode, socialProviders: PROVIDERS })
 }
-
-type StoredAccount = ReturnType<typeof setup>['db']['account'][number]
 
 const TOKENS = {
   accessToken: 'old-access',
