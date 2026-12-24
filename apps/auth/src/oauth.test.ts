@@ -404,7 +404,10 @@ test('зміна пароля працює: вхід — з новим паро�
   const cookie = await signUpEmail(auth)
   const changed = await request(auth, '/change-password', {
     cookie,
-    body: { currentPassword: CREDENTIALS.password, newPassword: 'password-456' },
+    body: {
+      currentPassword: CREDENTIALS.password,
+      newPassword: 'password-456',
+    },
   })
   assert.equal(changed.status, 200)
   const signIn = (password: string) =>
