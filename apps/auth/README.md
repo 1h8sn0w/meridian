@@ -69,7 +69,11 @@ state він тримає сам (`verification` + cookie). `GET /auth/providers
 `accountLinking`: `disableImplicitLinking` — вхід через неприв'язаного
 провайдера з поштою наявного акаунта дає `account_not_linked`, а не другий
 акаунт і не тиху прив'язку; прив'язка — лише `link-social` із сесії,
-`allowDifferentEmails` — з будь-якою поштою провайдера. Останній спосіб входу
+`allowDifferentEmails` — з будь-якою поштою провайдера. Акаунт із
+непідтвердженою поштою Better Auth не прив'язав би й без цього
+(`requireLocalEmailVerified`, типово `true`), тому тест відмови ставить
+`emailVerified: true`: інакше він не помітив би зникнення
+`disableImplicitLinking`. Останній спосіб входу
 Better Auth відв'язати не дає (`FAILED_TO_UNLINK_LAST_ACCOUNT`).
 
 `user.validateUserInfo` відмовляє новому користувачу через провайдера з
