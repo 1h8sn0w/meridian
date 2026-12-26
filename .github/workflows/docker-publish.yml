@@ -58,11 +58,20 @@ jobs:
             type=semver,pattern={{version}}
             type=raw,value=staging,enable=${{ github.event_name != 'push' && matrix.ref == 'staging' }}
 
+      - id: build
+        run: |
+          git fetch --quiet --depth=1 origin '+refs/tags/v*:refs/tags/v*'
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "version=$(git tag --points-at HEAD 'v*' | sort -V | tail -n 1)" >> "$GITHUB_OUTPUT"
+
       - uses: docker/build-push-action@v7
         with:
           context: ${{ matrix.image.context }}
           file: ${{ matrix.image.file }}
           load: true
+          build-args: |
+            BUILD_COMMIT=${{ steps.build.outputs.commit }}
+            BUILD_VERSION=${{ steps.build.outputs.version }}
           provenance: false
           tags: ${{ matrix.image.name }}:scan
           cache-from: type=gha,scope=${{ matrix.image.name }}-${{ matrix.ref }}
@@ -84,5 +93,8 @@ jobs:
           context: ${{ matrix.image.context }}
           file: ${{ matrix.image.file }}
           push: true
+          build-args: |
+            BUILD_COMMIT=${{ steps.build.outputs.commit }}
+            BUILD_VERSION=${{ steps.build.outputs.version }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

@@ -3,7 +3,8 @@ type LegalCopy = {
   terms: string
   license: string
   github: string
-  copyright: (year: number, appName: string) => string
+  copyright: (year: number) => string
+  buildToggle: (appName: string) => string
   back: string
   privacyTitle: string
   termsTitle: string
@@ -28,7 +29,7 @@ type LegalCopy = {
   licenseUnknown: string
 }
 
-const copyright = (year: number, appName: string) => '© ' + year + ' ' + appName
+const copyright = (year: number) => '© ' + year + ' {appName}'
 
 export const legalUk: LegalCopy = {
   privacy: 'Конфіденційність',
@@ -36,6 +37,7 @@ export const legalUk: LegalCopy = {
   license: 'Ліцензія',
   github: 'GitHub',
   copyright,
+  buildToggle: (appName) => appName + ': версія збірки',
   back: 'Назад',
   privacyTitle: 'Політика конфіденційності',
   termsTitle: 'Умови використання',
@@ -85,6 +87,7 @@ export const legalEn: LegalCopy = {
   license: 'License',
   github: 'GitHub',
   copyright,
+  buildToggle: (appName) => appName + ': build version',
   back: 'Back',
   privacyTitle: 'Privacy policy',
   termsTitle: 'Terms of use',
@@ -134,6 +137,7 @@ export const legalPl: LegalCopy = {
   license: 'Licencja',
   github: 'GitHub',
   copyright,
+  buildToggle: (appName) => appName + ': wersja kompilacji',
   back: 'Wstecz',
   privacyTitle: 'Polityka prywatności',
   termsTitle: 'Warunki korzystania',
@@ -183,6 +187,7 @@ export const legalDe: LegalCopy = {
   license: 'Lizenz',
   github: 'GitHub',
   copyright,
+  buildToggle: (appName) => appName + ': Build-Version',
   back: 'Zurück',
   privacyTitle: 'Datenschutzerklärung',
   termsTitle: 'Nutzungsbedingungen',

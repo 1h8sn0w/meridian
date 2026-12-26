@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
+import { buildVersion } from '../lib/build-version'
+import { RichText } from '../lib/i18n/rich-text'
 import { useMessages } from '../lib/i18n/use-messages'
 import { installationName, readPublicEnv } from '../lib/public-env'
 
@@ -8,6 +11,7 @@ export function LegalFooter() {
   const t = useMessages().legal
   const appName = installationName(readPublicEnv().appName)
   const year = new Date().getFullYear()
+  const [buildShown, setBuildShown] = useState(false)
   return (
     <footer className="mt-6 text-center text-xs leading-relaxed text-muted">
       <nav className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
@@ -32,7 +36,32 @@ export function LegalFooter() {
           {t.github}
         </a>
       </nav>
-      <p className="m-0 mt-2">{t.copyright(year, appName)}</p>
+      <p className="m-0 mt-2">
+        <RichText
+          text={t.copyright(year)}
+          parts={{
+            appName: (
+              <button
+                type="button"
+                className="cursor-pointer border-0 bg-transparent p-0 text-inherit"
+                aria-label={t.buildToggle(appName)}
+                aria-expanded={buildShown}
+                onClick={() => setBuildShown(!buildShown)}
+              >
+                {appName}
+              </button>
+            ),
+          }}
+        />
+      </p>
+      {buildShown ? (
+        <p className="m-0 mt-1 select-all font-mono">
+          {buildVersion(
+            import.meta.env.BUILD_COMMIT,
+            import.meta.env.BUILD_VERSION,
+          )}
+        </p>
+      ) : null}
     </footer>
   )
 }
