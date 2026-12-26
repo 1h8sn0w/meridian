@@ -38,6 +38,10 @@ services:
       - max_wal_senders=10
       - -c
       - max_replication_slots=10
+      - -c
+      - jit=off
+      - -c
+      - shared_buffers=64MB
     environment:
       POSTGRES_DB: postgres
     volumes:
@@ -158,7 +162,7 @@ services:
       - secrets:/secrets:ro
     environment:
       POWERSYNC_CONFIG_PATH: /config/service.yaml
-      NODE_OPTIONS: --max-old-space-size=1000
+      NODE_OPTIONS: --max-old-space-size=512
       PS_PORT: 8080
     healthcheck:
       test:
