@@ -52,7 +52,8 @@ test('українська політика називає пошту, cookie, �
   assert.match(legalUk.termsNotMedical, /не медична порада/)
   assert.match(legalUk.licenseIntro('Meridian'), /MIT/)
   for (const copy of [legalUk, legalEn, legalPl, legalDe]) {
-    assert.equal(copy.copyright(2026, 'Meridian'), '© 2026 Meridian')
+    assert.equal(copy.copyright(2026), '© 2026 {appName}')
+    assert.match(copy.buildToggle('Meridian'), /^Meridian: ./)
     assert.match(copy.privacyIntro('Meridian'), /Meridian/)
     assert.match(copy.operator('Meridian', 'a@example.com'), /a@example.com/)
   }

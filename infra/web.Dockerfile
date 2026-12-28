@@ -13,6 +13,8 @@ RUN pnpm install --frozen-lockfile
 COPY tsconfig.base.json ./
 COPY packages ./packages
 COPY apps ./apps
+ARG BUILD_COMMIT
+ARG BUILD_VERSION
 RUN pnpm --filter @meridian/web build
 
 FROM golang:1.26-alpine AS caddy-build
