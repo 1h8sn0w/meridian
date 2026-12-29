@@ -121,7 +121,7 @@ test("антиповтор сім'ї: NULL — стандартний, 1–7 —
   for (const broken of [0, 8, 2.5, '3']) {
     assert.throws(
       () => antiRepeatDaysFromRow({ anti_repeat_days: broken }),
-      /Антиповтор/,
+      /повтори страв збережено з помилкою/,
       String(broken),
     )
   }
