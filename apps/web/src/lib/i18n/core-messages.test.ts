@@ -147,7 +147,7 @@ test('український текст називає поле, кнопку ч
     [week.noPlan, week.generate],
     [week.poolShortage([], 3), antiRepeat.title],
     [uk.today.noWindows, mealHours.title],
-    [uk.errors.auth.account_not_linked ?? '', uk.family.signInMethods],
+    [uk.errors.auth.account_not_linked, uk.family.signInMethods],
     [pdf.archiveFailed(''), pdf.archive],
   ]
   for (const [text, label] of quotes) {
