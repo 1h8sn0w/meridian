@@ -5,9 +5,8 @@ import type {
   PowerSyncBackendConnector,
   PowerSyncCredentials,
 } from '@powersync/web'
-import type { PostgrestError } from '@supabase/postgrest-js'
 import { AuthApiError } from '../auth-api.ts'
-import type { Rest } from '../rest.ts'
+import type { Rest, RestError } from '../rest.ts'
 import type { TokenSource } from '../token.ts'
 import { BOOLEAN_COLUMNS, JSON_COLUMNS } from './schema.ts'
 
@@ -57,7 +56,7 @@ function forServer(
 }
 
 function fatalCode(error: unknown): string | null {
-  const code = (error as PostgrestError | null)?.code
+  const code = (error as RestError | null)?.code
   return typeof code === 'string' &&
     FATAL_RESPONSE_CODES.some((r) => r.test(code))
     ? code
@@ -67,19 +66,22 @@ function fatalCode(error: unknown): string | null {
 export async function applyCrudEntry(
   rest: Rest,
   entry: CrudEntry,
-): Promise<{ error: PostgrestError | null }> {
-  const table = rest.from(entry.table)
+): Promise<{ error: RestError | null }> {
   const data = forServer(entry.table, entry.opData ?? {})
 
   switch (entry.op) {
     case UpdateType.PUT:
-      return await table.upsert({ deleted_at: null, ...data, id: entry.id })
+      return await rest.upsert(entry.table, {
+        deleted_at: null,
+        ...data,
+        id: entry.id,
+      })
     case UpdateType.PATCH:
-      return await table.update(data).eq('id', entry.id)
+      return await rest.update(entry.table, entry.id, data)
     case UpdateType.DELETE:
-      return await table
-        .update({ deleted_at: new Date().toISOString() })
-        .eq('id', entry.id)
+      return await rest.update(entry.table, entry.id, {
+        deleted_at: new Date().toISOString(),
+      })
   }
 }
 
@@ -134,7 +136,7 @@ export function createConnector(
             table: lastEntry.table,
             op: lastEntry.op,
             code,
-            message: (error as PostgrestError).message,
+            message: (error as RestError).message,
           })
         }
       }

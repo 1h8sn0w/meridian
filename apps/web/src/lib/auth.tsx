@@ -152,27 +152,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const load = async (): Promise<boolean> => {
       try {
         const [familyRows, memberRows, inviteRows] = await Promise.all([
-          rest
-            .from('family')
-            .select('id,name')
-            .is('deleted_at', null)
-            .limit(1)
-            .returns<Array<FamilyRow>>(),
-          rest
-            .from('family_member')
-            .select('id,user_id,email')
-            .is('deleted_at', null)
-            .order('created_at')
-            .returns<Array<MemberRow>>(),
-          rest
-            .from('family_invite')
-            .select('code,expires_at')
-            .is('deleted_at', null)
-            .is('accepted_at', null)
-            .gt('expires_at', new Date().toISOString())
-            .order('created_at', { ascending: false })
-            .limit(1)
-            .returns<Array<InviteRow>>(),
+          rest.select<FamilyRow>('family', {
+            select: 'id,name',
+            deleted_at: 'is.null',
+            limit: '1',
+          }),
+          rest.select<MemberRow>('family_member', {
+            select: 'id,user_id,email',
+            deleted_at: 'is.null',
+            order: 'created_at.asc',
+          }),
+          rest.select<InviteRow>('family_invite', {
+            select: 'code,expires_at',
+            deleted_at: 'is.null',
+            accepted_at: 'is.null',
+            expires_at: 'gt.' + new Date().toISOString(),
+            order: 'created_at.desc',
+            limit: '1',
+          }),
         ])
         if (stale.signal.aborted) return true
 
@@ -342,12 +339,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { data, error } = await rest.rpc('create_family_invite')
         if (error) return { ok: false, failure: rpcFailure(error) }
         const code = String(data)
-        const row = await rest
-          .from('family_invite')
-          .select('code,expires_at')
-          .eq('code', code)
-          .single()
-          .returns<InviteRow>()
+        const row = await rest.selectOne<InviteRow>('family_invite', {
+          select: 'code,expires_at',
+          code: 'eq.' + code,
+        })
         if (row.error) return { ok: false, failure: rpcFailure(row.error) }
         const fresh = { code: row.data.code, expiresAt: row.data.expires_at }
         setInvite(fresh)

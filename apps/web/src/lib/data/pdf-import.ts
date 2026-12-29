@@ -6,7 +6,7 @@ export async function archivePlanSource(
   fileName: string | null,
   sourceText: string,
 ): Promise<void> {
-  const { error } = await rest.from('pdf_import').insert({
+  const { error } = await rest.insert('pdf_import', {
     family_id: familyId,
     file_name: fileName,
     source_text: sourceText,

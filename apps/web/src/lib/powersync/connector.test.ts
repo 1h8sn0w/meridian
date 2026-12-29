@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { UpdateType } from '@powersync/web'
 import type { CommonPowerSyncDatabase, CrudEntry } from '@powersync/web'
 import { AuthApiError } from '../auth-api.ts'
+import { createRest } from '../rest.ts'
 import type { Rest } from '../rest.ts'
 import type { IssuedToken } from '../token.ts'
 
@@ -12,25 +13,21 @@ type Call = {
   method: 'upsert' | 'update'
   table: string
   row: unknown
-  id?: unknown
+  id?: string
 }
 
 function fakeRest(code?: string) {
   const calls: Array<Call> = []
   const result = { error: code ? { code, message: code } : null }
   const rest = {
-    from: (table: string) => ({
-      upsert: (row: unknown) => {
-        calls.push({ method: 'upsert', table, row })
-        return Promise.resolve(result)
-      },
-      update: (row: unknown) => ({
-        eq: (_column: string, id: unknown) => {
-          calls.push({ method: 'update', table, row, id })
-          return Promise.resolve(result)
-        },
-      }),
-    }),
+    upsert: (table: string, row: unknown) => {
+      calls.push({ method: 'upsert', table, row })
+      return Promise.resolve(result)
+    },
+    update: (table: string, id: string, row: unknown) => {
+      calls.push({ method: 'update', table, row, id })
+      return Promise.resolve(result)
+    },
   } as unknown as Rest
   return { rest, calls }
 }
@@ -177,6 +174,62 @@ test('тимчасова помилка лишає транзакцію в че�
   )
   assert.equal(complete.mock.callCount(), 0)
   assert.equal(rejected.mock.callCount(), 0)
+})
+
+function restAnswering(reply: () => Promise<Response>) {
+  const source = {
+    get: () =>
+      Promise.resolve({
+        token: 'jwt',
+        claims: { sub: null, email: null, familyId: null, expiresAt: null },
+      }),
+    invalidate: ignore,
+  }
+  return createRest('https://app.example.com', source, reply)
+}
+
+const answer = (status: number, body: string) => () =>
+  Promise.resolve(new Response(body, { status }))
+
+test('мережа, 5xx і відповідь без JSON лишають зміну в черзі, навіть з кодом 23xxx у тілі', async () => {
+  const replies = [
+    () => Promise.reject(new TypeError('Failed to fetch')),
+    answer(500, '{"code":"23505","message":"збій"}'),
+    answer(502, '<html>23505</html>'),
+    answer(502, ''),
+    answer(500, 'null'),
+    answer(404, ''),
+    answer(200, '<!doctype html>'),
+  ]
+  for (const reply of replies) {
+    const { database, complete } = fakeDatabase([
+      entry(UpdateType.PATCH, 'meal'),
+    ])
+    const rejected = mock.fn()
+    await assert.rejects(
+      createConnector(restAnswering(reply), noToken, '', rejected).uploadData(
+        database,
+      ),
+    )
+    assert.equal(complete.mock.callCount(), 0)
+    assert.equal(rejected.mock.callCount(), 0)
+  }
+})
+
+test('відмова PostgREST з кодом обмеження знімає зміну з черги', async (t) => {
+  t.mock.method(console, 'error', ignore)
+  const { database, complete } = fakeDatabase([entry(UpdateType.PUT, 'meal')])
+  const rejected = mock.fn()
+  await createConnector(
+    restAnswering(answer(409, '{"code":"23505","message":"дубль"}')),
+    noToken,
+    '',
+    rejected,
+  ).uploadData(database)
+  assert.equal(complete.mock.callCount(), 1)
+  assert.deepEqual(rejected.mock.calls[0]?.arguments, [
+    { table: 'meal', op: UpdateType.PUT, code: '23505', message: 'дубль' },
+  ])
 })
 
 const issued = (token: IssuedToken) => ({ get: () => Promise.resolve(token) })
