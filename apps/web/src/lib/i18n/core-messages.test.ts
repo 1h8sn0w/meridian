@@ -132,6 +132,29 @@ test('кожна позначка розбору PDF має свій украї�
   }
 })
 
+test('український текст називає поле, кнопку чи розділ так, як вони підписані', () => {
+  const { antiRepeat, common, forms, mealHours, pdf, profiles, recipe, week } =
+    uk
+  const quotes: ReadonlyArray<[string, string]> = [
+    [forms.targetPositive, profiles.target],
+    [forms.corridorNonNegative, profiles.corridorField],
+    [forms.notNumber(forms.goalProtein), common.macroFields.protein],
+    [forms.notNumber(forms.goalFat), common.macroFields.fat],
+    [forms.notNumber(forms.goalCarbs), common.macroFields.carbs],
+    [forms.notNumber(forms.prepTime), recipe.prepTime],
+    [forms.servingsNumber, recipe.servingsField],
+    [forms.servingsWhole, pdf.servings],
+    [week.noPlan, week.generate],
+    [week.poolShortage([], 3), antiRepeat.title],
+    [uk.today.noWindows, mealHours.title],
+    [uk.errors.auth.account_not_linked ?? '', uk.family.signInMethods],
+    [pdf.archiveFailed(''), pdf.archive],
+  ]
+  for (const [text, label] of quotes) {
+    assert.ok(text.includes('«' + label + '»'), label + ' ← ' + text)
+  }
+})
+
 test('кожен переклад має текст без кирилиці для кожного коду ядра', () => {
   for (const t of [en, pl, de]) {
     const texts = [
