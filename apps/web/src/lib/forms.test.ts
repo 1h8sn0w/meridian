@@ -155,13 +155,13 @@ test('калорійність страви округлюється, БЖВ —
 test('не число й від’ємне в полі страви — помилка з назвою поля', () => {
   assert.match(
     error(validateMeal(withPortion('Ж', { fat: 'багато' }))),
-    /Поле «Жири · порція Ж» має бути числом/,
+    /У полі «Жири · порція Ж» має бути число/,
   )
   assert.match(
     error(validateMeal(withPortion('Ч', { calories: '-1' }))),
-    /«Калорійність · порція Ч» має бути невід'ємним/,
+    /«Калорійність · порція Ч» має бути число, не менше за 0/,
   )
-  assert.match(error(validateMeal({ ...MEAL, name: '  ' })), /Назва/)
+  assert.match(error(validateMeal({ ...MEAL, name: '  ' })), /назву страви/)
 })
 
 test('розбіжності в джерелі — по рядку, без порожніх', () => {
@@ -201,12 +201,12 @@ test('ціль профілю обов’язкова й додатна, кор�
   for (const targetCalories of ['', '0', 'багато']) {
     assert.match(
       error(validateProfile({ ...PROFILE, targetCalories }, [])),
-      /додатним/,
+      /«Ціль, ккал\/день» має бути число, більше за 0/,
     )
   }
   assert.match(
     error(validateProfile({ ...PROFILE, corridor: '' }, [])),
-    /Коридор/,
+    /«Відхилення, ±ккал» має бути число, не менше за 0/,
   )
 })
 
@@ -216,7 +216,7 @@ test('порожня ціль БЖВ профілю — «не задано», �
   assert.equal(ok.goalFat, 0)
   assert.match(
     error(validateProfile({ ...PROFILE, goalCarbs: 'x' }, [])),
-    /Поле «Ціль: вуглеводи» має бути числом/,
+    /У полі «Вуглеводи, г» має бути число/,
   )
 })
 
@@ -226,11 +226,11 @@ test('спільний план: не з собою, не з профілем, �
     error(
       validateProfile({ ...PROFILE, id: 'a', sharedPlanWith: 'a' }, profiles),
     ),
-    /сам із собою/,
+    /із самим собою/,
   )
   assert.match(
     error(validateProfile({ ...PROFILE, sharedPlanWith: 'b' }, profiles)),
-    /оберіть профіль-власник/,
+    /Виберіть профіль, який має власний план/,
   )
   assert.equal(
     input(validateProfile({ ...PROFILE, sharedPlanWith: 'a' }, profiles))
@@ -252,7 +252,7 @@ test('власник спільного плану не може сам стат
         profiles,
       ),
     ),
-    /уже є власником спільного плану для: «Б»/,
+    /Планом профілю «А» уже користуються: «Б»/,
   )
 })
 
@@ -277,10 +277,16 @@ test('межі рецепта — ті самі, що CHECK-и схеми: ча�
   assert.equal(input(validateRecipe({ ...RECIPE, prepTime: '0' })).prepTime, 0)
   assert.match(
     error(validateRecipe({ ...RECIPE, prepTime: '-5' })),
-    /невід'ємним/,
+    /«Час приготування, хв» має бути число, не менше за 0/,
   )
-  assert.match(error(validateRecipe({ ...RECIPE, servings: '0' })), /додатним/)
-  assert.match(error(validateRecipe({ ...RECIPE, servings: 'дві' })), /числом/)
+  assert.match(
+    error(validateRecipe({ ...RECIPE, servings: '0' })),
+    /більше за 0/,
+  )
+  assert.match(
+    error(validateRecipe({ ...RECIPE, servings: 'дві' })),
+    /має бути число/,
+  )
   const empty = input(validateRecipe({ ...RECIPE, steps: ' крок 1 \n\n' }))
   assert.deepEqual(empty, {
     steps: ['крок 1'],
@@ -303,7 +309,7 @@ test('страва з PDF без калорійності в пул не йде:
   )
   assert.match(
     error(validatePlanEntry({ ...ENTRY, calories: { Ж: '-5', Ч: '320' } })),
-    /порції Ж має бути невід'ємним/,
+    /порції Ж не може бути меншою за 0/,
   )
   assert.match(error(validatePlanEntry({ ...ENTRY, servings: '0' })), /Порції/)
 })
