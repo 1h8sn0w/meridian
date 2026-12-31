@@ -1,15 +1,10 @@
 import { useState } from 'react'
 import {
-  addDays,
   dateKey,
   dayInCorridor,
   formatCalories,
   formatDayCalories,
-  poolForProfile,
-  poolShortageFor,
   portionOf,
-  precedingMealIds,
-  precedingWindow,
 } from '@meridian/core'
 import type {
   MealType,
@@ -17,16 +12,7 @@ import type {
   Profile,
   TastePrefs,
 } from '@meridian/core'
-import { useActiveProfile } from '../lib/active-profile'
-import {
-  prefOf,
-  useAntiRepeatDays,
-  useMeals,
-  usePrecedingSlots,
-  useProfiles,
-  useTastePrefs,
-  useWeek,
-} from '../lib/data/queries'
+import { prefOf } from '../lib/data/queries'
 import { snackSettingDrift } from '../lib/data/model'
 import type { DayView, WeekView } from '../lib/data/model'
 import { formatDayTitle, formatMoment } from '../lib/format'
@@ -35,14 +21,10 @@ import { shareOrCopy } from '../lib/share'
 import { useNow } from '../lib/use-now'
 import { weekMenuText } from '../lib/week-share'
 import { AppShell } from './AppShell'
-import {
-  RegenerateButton,
-  RegenerateConfirm,
-  useRegenerateWeek,
-} from './RegenerateWeek'
+import { RegenerateButton, RegenerateConfirm } from './RegenerateWeek'
 import { SlotRow } from './SlotRow'
 import { SwapDialog } from './SwapDialog'
-import { TasteMark } from './TodayScreen'
+import { TasteMark } from './TasteMark'
 import {
   ArrowsLeftRight,
   CookingPot,
@@ -61,31 +43,11 @@ import {
   Tag,
   Warn,
 } from './ui'
+import { usePlanState } from './use-plan-state'
 
 export function WeekScreen({ familyId }: { familyId: string }) {
   const messages = useMessages()
   const t = messages.week
-  const todayKey = dateKey(useNow())
-
-  const profilesRead = useProfiles()
-  const {
-    profile,
-    planOwnerId: ownerId,
-    planOwner: owner,
-    ownerCorridorApplies,
-  } = useActiveProfile(profilesRead.data)
-  const mealsRead = useMeals(profile?.portion)
-  const prefsRead = useTastePrefs()
-  const week = useWeek(ownerId, mealsRead.data, todayKey)
-
-  const antiRepeat = useAntiRepeatDays()
-  const antiRepeatDays = antiRepeat.data
-  const windowSize = precedingWindow(antiRepeatDays)
-  const preceding = usePrecedingSlots(
-    ownerId,
-    addDays(todayKey, -windowSize),
-    todayKey,
-  )
 
   const [error, setError] = useState<string | null>(null)
   const [swapping, setSwapping] = useState<{
@@ -94,25 +56,19 @@ export function WeekScreen({ familyId }: { familyId: string }) {
   } | null>(null)
   const [copied, setCopied] = useState(false)
 
-  const sharedNote =
-    profile && profile.sharedPlanWith ? t.sharedNote(owner?.name ?? '—') : null
-
-  const view = week.data
-  const regeneration = useRegenerateWeek({
+  const plan = usePlanState({
     familyId,
-    ownerId,
-    owner,
-    meals: mealsRead.data,
-    prefs: prefsRead.data,
-    antiRepeatDays,
-    precedingDays: precedingMealIds(preceding, todayKey, windowSize),
-    view,
-    todayKey,
-    onStart: () => {
+    todayKey: dateKey(useNow()),
+    onRegenerate: () => {
       setError(null)
       setCopied(false)
     },
   })
+  const { profile, owner, ownerCorridorApplies, view, regeneration } = plan
+
+  const sharedNote =
+    profile && profile.sharedPlanWith ? t.sharedNote(owner?.name ?? '—') : null
+
   const menuText = view ? weekMenuText(view.days) : ''
 
   const shareMenu = async () => {
@@ -126,21 +82,7 @@ export function WeekScreen({ familyId }: { familyId: string }) {
     if (outcome === 'failed') setError(messages.common.shareFailed)
   }
 
-  const loading =
-    profilesRead.isLoading ||
-    mealsRead.isLoading ||
-    week.isLoading ||
-    antiRepeat.isLoading
-  const shortage =
-    loading || sharedNote
-      ? []
-      : poolShortageFor(mealsRead.data, owner, antiRepeatDays)
-  const problems = [
-    mealsRead.problems,
-    profilesRead.problems,
-    prefsRead.problems,
-    week.problems,
-  ]
+  const shortage = plan.isLoading || sharedNote ? [] : plan.shortage
 
   return (
     <AppShell
@@ -151,9 +93,9 @@ export function WeekScreen({ familyId }: { familyId: string }) {
           : t.sevenDays
       }
     >
-      <Problems of={problems} />
+      <Problems of={plan.problems} />
 
-      {loading ? null : !profile ? (
+      {plan.isLoading ? null : !profile ? (
         <Panel title={messages.common.profileFirst}>
           <Hint>{t.profileFirstHint}</Hint>
         </Panel>
@@ -184,7 +126,7 @@ export function WeekScreen({ familyId }: { familyId: string }) {
 
           {shortage.length ? (
             <>
-              <Warn>{t.poolShortage(shortage, antiRepeatDays)}</Warn>
+              <Warn>{t.poolShortage(shortage, plan.antiRepeatDays)}</Warn>
               <ButtonLink to="/meals" block className="mt-2">
                 <CookingPot aria-hidden size={18} />
                 {t.addMeals}
@@ -219,7 +161,7 @@ export function WeekScreen({ familyId }: { familyId: string }) {
                 }
               : null
           }
-          prefs={prefsRead.data}
+          prefs={plan.prefs}
           onSwap={(slot) => setSwapping({ dayIndex, slot })}
         />
       ))}
@@ -232,16 +174,10 @@ export function WeekScreen({ familyId }: { familyId: string }) {
 
       <RegenerateConfirm week={regeneration} />
 
-      {swapping && view ? (
+      {swapping && plan.swapInput ? (
         <SwapDialog
-          view={view}
-          dayIndex={swapping.dayIndex}
-          slot={swapping.slot}
-          pool={poolForProfile(mealsRead.data, owner)}
-          ownerPortion={owner?.portion ?? null}
-          prefs={prefsRead.data}
-          antiRepeatDays={antiRepeatDays}
-          precedingDays={precedingMealIds(preceding, todayKey, windowSize)}
+          {...plan.swapInput}
+          {...swapping}
           onClose={() => setSwapping(null)}
         />
       ) : null}
