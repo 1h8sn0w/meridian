@@ -7,13 +7,16 @@ import {
   familyLookup,
   readAuthEnv,
 } from './auth.ts'
+import { createMailer, smtpDelivery } from './mailer.ts'
 import { assertSchema, ensureSigningKey } from './startup.ts'
 
 const PORT = 3000
 
 const env = readAuthEnv()
 const pool = createPool(env.databaseUrl)
-const options = authOptions(env, pool, familyLookup(pool))
+const mailer =
+  env.mail && createMailer(env.mail.from, smtpDelivery(env.mail.smtpUrl))
+const options = authOptions(env, pool, familyLookup(pool), mailer)
 const auth = createAuth(options)
 
 try {
@@ -26,7 +29,9 @@ try {
 }
 
 const server = http.createServer(toNodeHandler(auth)).listen(PORT, () => {
-  console.log(`auth слухає :${PORT}`)
+  console.log(
+    `auth слухає :${PORT}, листи ${mailer ? 'увімкнено' : 'вимкнено'}`,
+  )
 })
 
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {

@@ -4,6 +4,8 @@ import type { BetterAuthOptions, BetterAuthPlugin } from 'better-auth'
 import { APIError, createAuthEndpoint } from 'better-auth/api'
 import { jwt } from 'better-auth/plugins'
 import pg from 'pg'
+import { mailAuth } from './mail-auth.ts'
+import type { Mailer } from './mailer.ts'
 
 const AUTH_SCHEMA = 'authn'
 export const AUDIENCE = 'meridian'
@@ -24,14 +26,22 @@ export type SocialProviders = Partial<
   Record<OAuthProvider, { clientId: string; clientSecret: string }>
 >
 
+interface MailEnv {
+  smtpUrl: string
+  from: string
+}
+
 interface AuthEnv {
   appUrl: string
   databaseUrl: string
   secret: string
   signUp: SignUpMode
   socialProviders: SocialProviders
+  mail: MailEnv | null
 }
 
+const MAIL_VARS = ['SMTP_URL', 'MAIL_FROM']
+const SMTP_URL_SHAPE = /^smtps?:\/\/[^/]/
 const FLAG_VALUES = ['', 'true', 'false']
 
 function credentialVars(provider: OAuthProvider) {
@@ -48,6 +58,7 @@ export function readAuthEnv(env: NodeJS.ProcessEnv = process.env): AuthEnv {
     'DATABASE_URL',
     'BETTER_AUTH_SECRET',
     ...configured.flatMap(credentialVars),
+    ...(MAIL_VARS.some((name) => env[name]) ? MAIL_VARS : []),
   ].filter((name) => !env[name])
   if (missing.length > 0) {
     throw new Error(`не задано змінні середовища: ${missing.join(', ')}`)
@@ -57,6 +68,9 @@ export function readAuthEnv(env: NodeJS.ProcessEnv = process.env): AuthEnv {
   )
   if (invalid.length > 0) {
     throw new Error(`очікується true або false: ${invalid.join(', ')}`)
+  }
+  if (env.SMTP_URL && !SMTP_URL_SHAPE.test(env.SMTP_URL)) {
+    throw new Error('SMTP_URL має починатися з smtp:// або smtps://')
   }
   return {
     appUrl: env.APP_URL!,
@@ -77,6 +91,7 @@ export function readAuthEnv(env: NodeJS.ProcessEnv = process.env): AuthEnv {
         ]
       }),
     ),
+    mail: env.SMTP_URL ? { smtpUrl: env.SMTP_URL, from: env.MAIL_FROM! } : null,
   }
 }
 
@@ -127,6 +142,19 @@ function providersRoute(socialProviders: SocialProviders) {
   } satisfies BetterAuthPlugin
 }
 
+function featuresRoute(features: { mail: boolean }) {
+  return {
+    id: 'features',
+    endpoints: {
+      features: createAuthEndpoint(
+        '/features',
+        { method: 'GET' },
+        async (ctx) => ctx.json(features),
+      ),
+    },
+  } satisfies BetterAuthPlugin
+}
+
 const dropProviderTokens = async () => ({
   data: {
     accessToken: null,
@@ -141,7 +169,9 @@ export function authOptions(
   env: Pick<AuthEnv, 'appUrl' | 'secret' | 'signUp' | 'socialProviders'>,
   database: NonNullable<BetterAuthOptions['database']>,
   lookupFamily: FamilyLookup,
+  mailer: Mailer | null = null,
 ) {
+  const mail = mailer && mailAuth(env.appUrl, mailer)
   return {
     database,
     baseURL: env.appUrl,
@@ -168,8 +198,11 @@ export function authOptions(
               errorDescription: 'Provider email is not verified',
             }
           : undefined,
+      changeEmail: mail?.changeEmail,
     },
+    emailVerification: mail?.emailVerification,
     emailAndPassword: {
+      ...mail?.emailAndPassword,
       enabled: true,
       disableSignUp: env.signUp !== 'open',
       minPasswordLength: 10,
@@ -194,13 +227,15 @@ export function authOptions(
       },
     },
     session: { expiresIn: SESSION_LIFETIME_SECONDS },
-    rateLimit: { enabled: true },
+    rateLimit: { enabled: true, customRules: mail?.rateLimitRules },
     advanced: {
       database: { generateId: 'uuid' },
       ipAddress: { ipAddressHeaders: ['x-real-ip'] },
     },
     plugins: [
       providersRoute(env.socialProviders),
+      featuresRoute({ mail: mail !== null }),
+      ...(mail?.plugins ?? []),
       jwt({
         jwks: {
           keyPairConfig: { alg: 'EdDSA', crv: 'Ed25519' },

@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { memoryAdapter } from 'better-auth/adapters/memory'
 import { authOptions, createAuth } from './auth.ts'
 import type { Auth, SignUpMode, SocialProviders } from './auth.ts'
+import type { Mailer } from './mailer.ts'
 
 export const APP_URL = 'https://meridian.example'
 
@@ -31,26 +32,29 @@ export function setup({
   mode = 'open',
   appUrl = APP_URL,
   socialProviders = {},
+  mailer = null,
 }: {
   familyId?: string | null
   mode?: SignUpMode
   appUrl?: string
   socialProviders?: SocialProviders
+  mailer?: Mailer | null
 } = {}) {
   const db = {
     user: [] as Array<{ id: string; email: string; emailVerified: boolean }>,
-    session: [],
+    session: [] as Array<{ userId: string }>,
     account: [] as StoredAccount[],
     verification: [],
     jwks: [] as StoredKey[],
   }
   const secret = randomBytes(32).toString('hex')
-  const withMode = (signUpMode: SignUpMode) =>
+  const withMode = (signUpMode: SignUpMode, letters = mailer) =>
     createAuth(
       authOptions(
         { appUrl, secret, signUp: signUpMode, socialProviders },
         memoryAdapter(db),
         async () => familyId,
+        letters,
       ),
     )
   return { auth: withMode(mode), withMode, db }
@@ -72,12 +76,14 @@ export function request(
     ip = clientIp(),
     appUrl = APP_URL,
     origin = appUrl,
+    locale = 'uk',
   }: {
     body?: object
     cookie?: string
     ip?: string
     appUrl?: string
     origin?: string
+    locale?: string
   } = {},
 ): Promise<Response> {
   return auth.handler(
@@ -88,6 +94,7 @@ export function request(
         ...(cookie === '' ? {} : { cookie }),
         origin,
         'x-real-ip': ip,
+        'accept-language': locale,
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     }),
@@ -98,7 +105,12 @@ export function post(
   auth: Auth,
   path: string,
   body: object,
-  options: { ip?: string; appUrl?: string; origin?: string } = {},
+  options: {
+    ip?: string
+    appUrl?: string
+    origin?: string
+    locale?: string
+  } = {},
 ): Promise<Response> {
   return request(auth, path, { ...options, body })
 }
