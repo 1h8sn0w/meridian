@@ -1,13 +1,11 @@
-import { setTimeout as sleep } from 'node:timers/promises'
 import type { BetterAuthOptions, BetterAuthPlugin } from 'better-auth'
-import { createAuthMiddleware } from 'better-auth/api'
+import { createAuthMiddleware, requestPasswordReset } from 'better-auth/api'
 import type { Mailer } from './mailer.ts'
 
 const HOUR_SECONDS = 60 * 60
 export const RESET_LINK_SECONDS = HOUR_SECONDS
 export const CONFIRM_LINK_SECONDS = 24 * HOUR_SECONDS
 export const MAIL_REQUESTS_PER_HOUR = 10
-export const EVEN_ANSWER_MS = 500
 
 const MAIL_PATHS = [
   '/sign-up/email',
@@ -15,33 +13,27 @@ const MAIL_PATHS = [
   '/request-password-reset',
   '/change-email',
 ]
-const EVEN_ANSWER_PATHS = ['/sign-up/email', '/request-password-reset']
 
 function changesEmail(token: string): boolean {
   const payload = token.split('.')[1]!
   return 'updateTo' in JSON.parse(Buffer.from(payload, 'base64url').toString())
 }
 
-function evenAnswers() {
-  const floors = new WeakMap<Request, Promise<void>>()
-  const matcher = ({ path }: { path?: string }) =>
-    EVEN_ANSWER_PATHS.includes(path ?? '')
+function answerResetFirst() {
   return {
-    id: 'even-answers',
+    id: 'answer-reset-first',
     hooks: {
       before: [
         {
-          matcher,
-          handler: createAuthMiddleware(async ({ request }) => {
-            if (request) floors.set(request, sleep(EVEN_ANSWER_MS))
-          }),
-        },
-      ],
-      after: [
-        {
-          matcher,
-          handler: createAuthMiddleware(async ({ request }) => {
-            if (request) await floors.get(request)
+          matcher: ({ path }) => path === '/request-password-reset',
+          handler: createAuthMiddleware(async (ctx) => {
+            const { body, headers, request, context } = ctx
+            requestPasswordReset({ body, headers, request, context }).catch(
+              () => {
+                console.error('запит на новий пароль не виконано')
+              },
+            )
+            return ctx.json({ status: true })
           }),
         },
       ],
@@ -129,7 +121,7 @@ export function mailAuth(appUrl: string, mailer: Mailer) {
         { window: HOUR_SECONDS, max: MAIL_REQUESTS_PER_HOUR },
       ]),
     ),
-    plugins: [evenAnswers(), resetConfirmsEmail()],
+    plugins: [answerResetFirst(), resetConfirmsEmail()],
   } satisfies {
     emailAndPassword: Partial<BetterAuthOptions['emailAndPassword']>
     emailVerification: BetterAuthOptions['emailVerification']

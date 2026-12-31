@@ -5,7 +5,6 @@ import { readAuthEnv } from './auth.ts'
 import type { Auth } from './auth.ts'
 import {
   CONFIRM_LINK_SECONDS,
-  EVEN_ANSWER_MS,
   MAIL_REQUESTS_PER_HOUR,
   RESET_LINK_SECONDS,
 } from './mail-auth.ts'
@@ -69,8 +68,21 @@ async function confirmedUser(auth: Auth, letters: OutgoingLetter[]) {
   return cookie
 }
 
-async function requestReset(auth: Auth, email = CREDENTIALS.email) {
-  return post(auth, '/request-password-reset', { email })
+const askReset = (auth: Auth, email = CREDENTIALS.email) =>
+  post(auth, '/request-password-reset', { email })
+
+async function until(done: () => boolean) {
+  for (let turn = 0; turn < 1000 && !done(); turn += 1) {
+    await new Promise((resolve) => setImmediate(resolve))
+  }
+  assert.ok(done(), 'не дочекалися')
+}
+
+async function resetLink(auth: Auth, letters: OutgoingLetter[]) {
+  const before = letters.length
+  assert.equal((await askReset(auth)).status, 200)
+  await until(() => letters.length > before)
+  return linkIn(letters.at(-1))
 }
 
 function passTime(t: TestContext, seconds: number) {
@@ -130,10 +142,7 @@ test('без пошти все як раніше: реєстрація одра�
     await errorCode(await post(auth, '/sign-up/email', SIGN_UP)),
     'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL',
   )
-  assert.equal(
-    await errorCode(await requestReset(auth)),
-    'RESET_PASSWORD_DISABLED',
-  )
+  assert.equal(await errorCode(await askReset(auth)), 'RESET_PASSWORD_DISABLED')
   assert.equal(
     await errorCode(
       await post(auth, '/send-verification-email', {
@@ -241,8 +250,7 @@ test('скидання пароля: новий пароль діє, стари�
   const laptop = cookiesOf(await signIn(auth))
   assert.equal(db.session.length, 2)
 
-  assert.equal((await requestReset(auth)).status, 200)
-  const link = linkIn(letters.at(-1))
+  const link = await resetLink(auth, letters)
   const { location } = await open(auth, link)
   const page = new URL(location)
   assert.equal(page.origin + page.pathname, `${APP_URL}/reset-password`)
@@ -269,8 +277,7 @@ test('скидання пароля: новий пароль діє, стари�
 test('скидання пароля підтверджує й пошту: лист прийшов на неї, тож другого не треба', async () => {
   const { auth, db, letters } = mailSetup()
   await post(auth, '/sign-up/email', SIGN_UP)
-  await requestReset(auth)
-  const { location } = await open(auth, linkIn(letters.at(-1)))
+  const { location } = await open(auth, await resetLink(auth, letters))
   const token = new URL(location).searchParams.get('token')!
   await post(auth, '/reset-password', { token, newPassword: NEW_PASSWORD })
   assert.equal(db.user[0]!.emailVerified, true)
@@ -280,8 +287,7 @@ test('скидання пароля підтверджує й пошту: лис
 test('посилання скидання через годину не діє', async (t) => {
   const { auth, letters } = mailSetup()
   await confirmedUser(auth, letters)
-  await requestReset(auth)
-  const link = linkIn(letters.at(-1))
+  const link = await resetLink(auth, letters)
   const { location } = await open(auth, link)
   const token = new URL(location).searchParams.get('token')!
 
@@ -297,30 +303,24 @@ test('посилання скидання через годину не діє', 
   assert.equal(await errorCode(late), 'INVALID_TOKEN')
 })
 
-test('«забув пароль» відповідає однаково й не раніше EVEN_ANSWER_MS для наявної та невідомої адреси, навіть коли SMTP висить', async () => {
-  const sent: OutgoingLetter[] = []
-  const { auth, db } = mailSetup((letter) => {
-    sent.push(letter)
+test('«забув пароль» відповідає однаково для наявної та невідомої адреси й не чекає ні бази, ні SMTP', async () => {
+  const { auth, letters } = mailSetup()
+  await confirmedUser(auth, letters)
+  const { internalAdapter } = await auth.$context
+  let writes = 0
+  internalAdapter.createVerificationValue = () => {
+    writes += 1
     return new Promise(() => {})
-  })
-  await post(auth, '/sign-up/email', SIGN_UP)
-  db.user[0]!.emailVerified = true
-
-  const ask = async (email: string) => {
-    const started = performance.now()
-    const response = await requestReset(auth, email)
-    const ms = performance.now() - started
-    return { ms, answer: [response.status, await response.text()] }
   }
-  const known = await ask(CREDENTIALS.email)
-  const unknown = await ask('nobody@example.com')
-  assert.deepEqual(known.answer, unknown.answer)
-  assert.ok(known.ms >= EVEN_ANSWER_MS - 5, `наявна: ${known.ms} мс`)
-  assert.ok(unknown.ms >= EVEN_ANSWER_MS - 5, `невідома: ${unknown.ms} мс`)
+  const answer = async (email: string) => {
+    const response = await askReset(auth, email)
+    return [response.status, await response.text()]
+  }
   assert.deepEqual(
-    sent.map(({ to }) => to),
-    [CREDENTIALS.email, CREDENTIALS.email],
+    await answer(CREDENTIALS.email),
+    await answer('nobody@example.com'),
   )
+  await until(() => writes === 1)
 })
 
 test('реєстрація на зайняту адресу відповідає як нова, пароль не міняє, а власнику йде лист без токена', async () => {
@@ -431,8 +431,8 @@ test('журнал без адрес, посилань і токенів про�
   const cookie = await confirmedUser(auth, letters)
   await post(auth, '/sign-up/email', SIGN_UP)
   await signIn(auth, 'wrong-password')
-  for (let i = 0; i < 4; i += 1) await requestReset(auth)
-  await requestReset(auth, 'nobody@example.com')
+  for (let i = 0; i < 4; i += 1) await askReset(auth)
+  await askReset(auth, 'nobody@example.com')
   await request(auth, '/change-email', {
     cookie,
     body: { newEmail: 'new@example.com' },
