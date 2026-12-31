@@ -8,7 +8,7 @@ export default defineConfig(({ mode }) => {
   const stack =
     loadEnv(mode, process.cwd(), 'STACK_').STACK_URL || 'http://localhost'
   return {
-    envPrefix: ['PUBLIC_'],
+    envPrefix: ['PUBLIC_', 'BUILD_COMMIT', 'BUILD_VERSION'],
     optimizeDeps: { exclude: ['@powersync/web'] },
     worker: { format: 'es' },
     server: {

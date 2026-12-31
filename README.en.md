@@ -67,7 +67,7 @@ Then open <http://localhost>, sign up, create a family and a profile, add meals 
 
 ### Environment variables
 
-You only need `.env` to change something: `cp .env.example .env`. After a change, run `docker compose up -d`. The stack's secrets never go into `.env`; it only holds OAuth keys if you turn on provider sign-in.
+You only need `.env` to change something: `cp .env.example .env`. After a change, run `docker compose up -d`. The stack's secrets never go into `.env`; it only holds OAuth keys and the SMTP password if you turn on provider sign-in or messages.
 
 | Variable | Default | What it does |
 |----------|---------|--------------|
@@ -76,6 +76,7 @@ You only need `.env` to change something: `cp .env.example .env`. After a change
 | `DISABLE_SIGNUP` | `false` | `true` closes sign-up (see "Security") |
 | `DISABLE_EMAIL_SIGNUP` | `false` | `true` closes email sign-up only: new people sign in through a provider |
 | `<PROVIDER>_CLIENT_ID`, `<PROVIDER>_CLIENT_SECRET` | empty | Sign-in with Google, Discord, GitHub (below) |
+| `SMTP_URL`, `MAIL_FROM` | empty | Messages: email confirmation, new password, email change ([`infra/README.md`](infra/README.md)). Without them these features are off |
 | `STARTER_SET_FILE` | demo set | Starter meal set JSON; defaults to `infra/demo-set.json`, `/dev/null` means no set |
 | `RELEASE_AT` | empty | Launch moment: until then a signed-out visitor sees a countdown, sign-in is at `/login` |
 | `SEARCH_INDEXING` | `false` | `true` opens the public page to search engines; by default the site is closed (`noindex`) |

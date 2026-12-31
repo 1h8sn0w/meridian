@@ -133,6 +133,7 @@ test('readAuthEnv називає всі відсутні змінні одраз
       secret: 's',
       signUp: 'open',
       socialProviders: {},
+      mail: null,
     },
   )
 })

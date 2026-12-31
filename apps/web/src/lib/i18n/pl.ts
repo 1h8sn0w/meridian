@@ -245,6 +245,46 @@ export const pl: Messages = {
     continueWith: (provider: string) => 'Kontynuuj z ' + provider,
     signOut: 'Wyloguj się',
   },
+  mail: {
+    forgot: 'Nie pamiętasz hasła?',
+    forgotHint:
+      'Podaj e-mail swojego konta. Wyślemy link do ustawienia nowego hasła.',
+    sendLetter: 'Wyślij wiadomość',
+    forgotSent:
+      'Jeśli istnieje konto z tym adresem, wysłaliśmy na niego wiadomość. Link działa 1 godzinę. Nie ma wiadomości? Sprawdź spam.',
+    confirmTitle: 'Potwierdź e-mail',
+    confirmHint: (email) =>
+      'Wysłaliśmy wiadomość na ' +
+      email +
+      '. Otwórz link z niej, aby się zalogować. Działa 24 godziny.',
+    confirmNoLetter:
+      'Nie ma wiadomości? Sprawdź spam i czy adres jest poprawny.',
+    resend: 'Wyślij ponownie',
+    resent:
+      'Wysłaliśmy wiadomość ponownie. Na jeden adres wysyłamy najwyżej 3 takie wiadomości na godzinę.',
+    backToSignIn: 'Wróć do logowania',
+    newPassword: 'Nowe hasło',
+    newPasswordHint:
+      'Po zapisaniu hasła wylogujemy cię na wszystkich urządzeniach. Zaloguj się tam nowym hasłem.',
+    savePassword: 'Zapisz hasło',
+    done: {
+      confirmed: 'E-mail potwierdzony. Teraz się zaloguj.',
+      approved:
+        'Zmiana dozwolona. Teraz otwórz wiadomość wysłaną na nowy adres.',
+      changed: 'E-mail zmieniony. Teraz loguj się nowym.',
+      reset: 'Hasło zmienione. Zaloguj się nowym hasłem.',
+    },
+    failed: {
+      confirmed:
+        'Link nie zadziałał: wygasł albo jest uszkodzony. Zaloguj się e-mailem i hasłem, a wyślemy nową wiadomość.',
+      approved:
+        'Link nie zadziałał: wygasł albo e-mail już zmieniono. Aby zmienić e-mail, poproś o nową wiadomość: „Rodzina” → „Sposoby logowania”.',
+      changed:
+        'Link nie zadziałał: wygasł, e-mail już zmieniono albo w tej przeglądarce otwarte jest inne konto. Jeśli e-mail jest nadal stary, poproś o nową wiadomość: „Rodzina” → „Sposoby logowania”.',
+      reset:
+        'Link został już użyty albo wygasł. Wróć do logowania, wybierz „Nie pamiętasz hasła?” i poproś o nową wiadomość.',
+    },
+  },
   release: {
     title: 'Wkrótce start',
     about:
@@ -297,6 +337,16 @@ export const pl: Messages = {
     createCode: 'Utwórz kod',
     signInMethods: 'Sposoby logowania',
     signInMethodsHint: 'Każdy z nich otwiera to samo konto i tę samą rodzinę.',
+    changeEmail: 'Zmień',
+    changeEmailLabel: 'Zmień e-mail',
+    newEmail: 'Nowy e-mail',
+    changeEmailHint:
+      'E-mail zmieni się, gdy otworzysz linki z dwóch wiadomości: najpierw na obecnym adresie, potem na nowym.',
+    sameEmail: 'To twój obecny e-mail. Podaj inny.',
+    changeEmailSent: (current) =>
+      'Otwórz wiadomość na ' +
+      current +
+      ', a potem wiadomość na nowym adresie. Jeśli obecny e-mail nie jest jeszcze potwierdzony, wiadomość przyjdzie od razu na nowy. Nie ma wiadomości? Sprawdź spam. Możliwe też, że nowy e-mail należy już do innego konta.',
     signInMethodsLoading: 'Wczytujemy sposoby logowania…',
     emailMethod: 'E-mail i hasło',
     notLinked: 'nie powiązano',
@@ -437,6 +487,8 @@ export const pl: Messages = {
       VALIDATION_ERROR: 'Sprawdź e-mail i hasło.',
       INVALID_EMAIL: 'Sprawdź e-mail i hasło.',
       TOO_MANY_REQUESTS: 'Za dużo prób. Spróbuj ponownie za minutę.',
+      TOO_MANY_LETTERS:
+        'Za dużo próśb z twojej sieci. Spróbuj ponownie za godzinę.',
       EMAIL_PASSWORD_SIGN_UP_DISABLED:
         'Rejestracja na tym serwerze jest wyłączona.',
       account_already_linked_to_different_user:

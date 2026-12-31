@@ -34,3 +34,4 @@
 | `0019_family_membership_read_only.sql` | `family_member` і `family_invite` для `authenticated` лише на читання (`REVOKE INSERT, UPDATE`) — членство й запрошення змінюють тільки три RPC з `0004` |
 | `0020_meal_source_url.sql` | `meal.source_url` — посилання на опублікований рецепт-джерело, `text`; лише `https://…` (`meal_source_url_https`, шаблон як `isSourceUrl` ядра) або `NULL` |
 | `0021_clear_provider_tokens.sql` | Стирає збережені токени провайдерів в `authn.account` (`accessToken`, `refreshToken`, `idToken` і строки дії → `NULL`); нових `apps/auth` не пише. Решту колонок не чіпає, повтор безпечний |
+| `0022_member_email.sql` | Тригер на `authn."user"`: нова пошта акаунта — і в `family_member.email` (`SECURITY DEFINER`, бо `meridian_auth` до `public` доступу не має) |

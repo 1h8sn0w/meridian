@@ -66,6 +66,38 @@ test('ліміт запитів без коду в тілі отримує вл�
   )
 })
 
+test('годинний ліміт листів має власний код: «через хвилину» було б неправдою', async () => {
+  const { api } = replying(
+    new Response('{"message":"Too many requests."}', {
+      status: 429,
+      headers: { 'X-Retry-After': '3400' },
+    }),
+  )
+  await assert.rejects(
+    api.requestPasswordReset('user@example.com'),
+    (error: unknown) =>
+      error instanceof AuthApiError && error.code === 'TOO_MANY_LETTERS',
+  )
+})
+
+test('запити несуть мову інтерфейсу: нею приходять листи', async () => {
+  const { api, calls } = replying(new Response('{"status":true}'))
+  await api.requestPasswordReset('user@example.com')
+  assert.equal(calls[0]?.url, '/auth/request-password-reset')
+  assert.equal(
+    new Headers(calls[0]?.init?.headers).get('Accept-Language'),
+    'uk',
+  )
+})
+
+test('листові функції є лише тоді, коли сервер сказав mail: true', async () => {
+  const mail = (response: Response) => replying(response).api.mailEnabled()
+  assert.equal(await mail(new Response('{"mail":true}')), true)
+  assert.equal(await mail(new Response('{"mail":false}')), false)
+  assert.equal(await mail(new Response('null')), false)
+  assert.equal(await mail(new Response('{}', { status: 404 })), false)
+})
+
 test('відповідь не JSON — помилка зі статусом, а не збій розбору', async () => {
   const { api } = replying(new Response('Bad Gateway', { status: 502 }))
   await assert.rejects(

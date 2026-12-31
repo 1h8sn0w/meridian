@@ -22,13 +22,13 @@
 | Рецепт | `RecipeScreen` | `useRecipe`, `useMealDates` | `saveRecipe` | `recipe`, `plan_slot` | — |
 | Профілі | `ProfilesSheet` | `useProfiles` | `insertProfile`, `updateProfile`, `deleteProfile` | `profile` | `profile.ts` |
 | Тиждень | `WeekScreen`, `TodayScreen` | `useWeek`, `usePrecedingSlots` | `saveWeek` | `week_plan`, `plan_slot` | `generator.ts`, `calendar.ts` |
-| Ручна заміна | `SwapDialog` | план від `WeekScreen` | `replaceSlotMeal` | `plan_slot` | `replace.ts` |
+| Ручна заміна | `SwapDialog` | `usePlanState` (`swapInput`) | `replaceSlotMeal` | `plan_slot` | `replace.ts` |
 | Календар | `CalendarScreen` | `useCalendarDays`, `useDayPlan`, `usePlannedDayCount` | — | `plan_slot` | `calendar.ts` |
 | Покупки | `ShoppingScreen` | `useOwnerWeeks`, `useShoppingChecks`, `useShoppingExtras` | `setShoppingCheck`, `clearStaleChecks`, `saveWeek`, `addShoppingExtra`, `setShoppingExtraChecked`, `removeShoppingExtra`, `removeBoughtShoppingExtras` | `shopping_check`, `shopping_extra` | `shopping.ts` |
 | Стартовий набір | `StarterSet` | — | `seedStarterMeals` | `meal`, `recipe` | `starter-set.ts` |
 | Імпорт PDF | `PdfImportPanel` | `useMeals` | `insertMeal`, `saveRecipe`, `archivePlanSource` | `meal`, `recipe`, `pdf_import` | `parse-plan.ts` |
 | Час прийомів | `TodayScreen` → `MealHoursPanel` | `useMealHours` через `lib/meal-windows.tsx` | `saveMealHours` | `family_settings` | — |
-| Антиповтор | `TodayScreen` → `AntiRepeatPanel`; `WeekScreen`, `SwapDialog` | `useAntiRepeatDays` | `saveAntiRepeatDays` | `family_settings` | `generator.ts`, `replace.ts` |
+| Антиповтор | `TodayScreen` → `AntiRepeatPanel`; `usePlanState` | `useAntiRepeatDays` | `saveAntiRepeatDays` | `family_settings` | `generator.ts`, `replace.ts` |
 
 Охоплення й період покупок і активний профіль — стан пристрою
 ([`lib`](../README.md#вибір-пристрою)).
@@ -80,8 +80,8 @@ id; перегенерація знімає `swapped`. План — від сь�
 
 **Страву з живого слота плану видалити не можна.** Sync віддає лише живі
 рядки: м'яко видалена страва зникла б із пристрою, а посилання з `plan_slot`
-лишилося б. «Страви» це блокують (`useMealUsage`); «Очистити всі» лишає такі
-страви й каже скільки. Смаки й рецепти йдуть зі стравою; пакет
+лишилося б. «Страви» це блокують (`useMealUsage`); «Видалити всі страви» лишає
+такі страви й каже скільки. Смаки й рецепти йдуть зі стравою; пакет
 `clearMeals` позначено одним моментом, за ним їх і знаходять.
 
 ### seedStarterMeals

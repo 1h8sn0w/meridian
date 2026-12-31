@@ -47,6 +47,12 @@ Auth пускає лише `APP_URL`. Cookie входу ставляться н�
 задавати.** Запечене значення перебило б те, що прийшло рантаймом;
 докер-контекст `.env` і так не бачить (`.dockerignore`).
 
+**Версія збірки — навпаки, запечена.** `BUILD_COMMIT` і `BUILD_VERSION` Vite
+вписує в бандл, тож футер (`LegalFooter`) показує збірку, відкриту на
+пристрої, навіть стару з кешу воркера; `/env.js` описував би сервер. Їх
+передає Docker Publish (`infra/DECISIONS.md`), без них — `dev`. В `envPrefix`
+— повні імена: чужа змінна `BUILD_*` у бандл не потрапить.
+
 ## Прев'ю посилання й пошук
 
 Мети в `index.html` статичні: краулери JS не виконують.
@@ -68,7 +74,7 @@ Auth пускає лише `APP_URL`. Cookie входу ставляться н�
 | `public/env.js` | Шаблон публічного конфігу; воркер бере його з мережі, офлайн — із кешу |
 | `public/og-image.png` | Картка прев'ю посилання 1200×630 (`og:image`) |
 | `src/main.tsx` | Вхід: роутер, провайдери входу й синхронізації, реєстрація воркера |
-| `src/routes` | Маршрути: `/`, `/week`, `/calendar`, `/meals`, `/recipe/$mealId`, `/shopping`, `/family`, `/login`; без входу — `/privacy`, `/terms`, `/license` |
+| `src/routes` | Маршрути: `/`, `/week`, `/calendar`, `/meals`, `/recipe/$mealId`, `/shopping`, `/family`, `/login`; без входу — `/reset-password`, `/privacy`, `/terms`, `/license` |
 | `src/components` | Екрани й спільні елементи ([README](src/components/README.md)) |
 | `src/lib` | Логіка пристрою: вхід, годинник дня, нагадування, стартовий набір ([README](src/lib/README.md)) |
 | `src/lib/data` | Читання (`queries.ts`) і записи (`mutations.ts`) локальної бази ([README](src/lib/data/README.md)) |

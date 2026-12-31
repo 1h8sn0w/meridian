@@ -102,28 +102,24 @@ compose монтує `infra/caddy`. Стадія `build` спершу копію
   (`nobadger,nomysql,nopgx` з `.goreleaser.yml` Caddy), статично
   (`CGO_ENABLED=0`: C-компілятора в `golang:alpine` немає), і піднімає модулі,
   яких бракує в go.mod релізу. Підняті — лише ті, без яких скан червоний
-  (на v2.11.9 — `x/net` 0.62.0 і `klauspost/compress` 1.20.2,
-  CVE-2026-116591; `otel/sdk/log` 1.47.0, CVE-2026-128085 (Medium),
-  `smallstep/certificates` — нижче), точною
-  версією й тим самим `go get`, що й Caddy: якщо новий реліз вимагає вищої
-  версії, `go get`
+  (на v2.11.9 — `smallstep/certificates`, нижче; він сам приносить виправлені
+  `x/net` 0.65.0 і `klauspost/compress` 1.20.2, CVE-2026-116591), і
+  `otel/sdk/log` 1.47.0 (CVE-2026-128085, Medium) — точною версією й тим самим
+  `go get`, що й Caddy: якщо новий реліз вимагає вищої версії, `go get`
   падає («requires …, not …»), а не понижує мовчки. Не `@latest`: у
   `golang:alpine` `GOTOOLCHAIN=local`, і щойно модуль вимагатиме новішого Go,
   збірка зламається без жодної зміни в репозиторії. `caddy-build/main.go` —
   те, що згенерував би xcaddy без плагінів: `caddycmd.Main()` і імпорт
   `modules/standard`, без якого бінарник не знає `file_server`,
   `reverse_proxy` і `templates`. Свого коду там бути не повинно.
-- **`smallstep/certificates` — коміт master, а не реліз.**
-  CVE-2026-116587 (High) у `go-jose/v3` не виправлено ніколи, а v3 тягнув
-  `caddypki` (`certificates` v0.30.2 → `go.step.sm/crypto/jose` v0.91.1).
+- **`smallstep/certificates` новіший, ніж просить Caddy.**
+  CVE-2026-116587 (High) у `go-jose/v3` не виправлено ніколи, а v3 тягне
+  `caddypki` через `certificates` v0.30.2 з go.mod Caddy v2.11.9.
   Прибрати `caddypki` не можна: на ньому внутрішній центр, що видає сертифікат
-  для `https://<IP>`. `go.step.sm/crypto` v0.92.0 перейшов на `go-jose/v4`, а
-  `certificates` — лише в master (smallstep/certificates#2848, 2026-11-05),
-  без релізу, тому в `go get` псевдоверсія коміту master. Вийде реліз
-  `certificates` новіший за цей коміт — поставити його тег. Перевірка, що v3
-  не повернувся: `go mod why -m github.com/go-jose/go-jose/v3` у
-  `caddy-build` — «main module does not need». Винятків у скані немає й не
-  буде.
+  для `https://<IP>`. `certificates` v0.31.0 — перший реліз на `go-jose/v4`.
+  Перевірка, що v3 не повернувся:
+  `go mod why -m github.com/go-jose/go-jose/v3` у `caddy-build` —
+  «main module does not need». Винятків у скані немає й не буде.
 - **Рантайм без офіційного образу Caddy.** Доки рантайм був `FROM
   caddy:2-alpine` із підміною `/usr/bin/caddy`, старий бінарник лишався в
   нижньому шарі, і Scout знаходив його CVE. Тепер база — `alpine` тієї

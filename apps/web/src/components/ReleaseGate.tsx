@@ -18,12 +18,13 @@ import { AuthShell, Panel } from './ui'
 const RELEASE_AT = parseReleaseAt(readPublicEnv().releaseAt)
 
 export function ReleaseGate({ children }: { children: ReactNode }) {
-  const { redirectFailure } = useAuth()
+  const { redirectFailure, mailReturn } = useAuth()
   const matchRoute = useMatchRoute()
   const left = useTimeLeft(RELEASE_AT)
 
   if (RELEASE_AT === null || left === null) return children
-  if (matchRoute({ to: '/login' }) || redirectFailure) return children
+  if (matchRoute({ to: '/login' }) || redirectFailure || mailReturn)
+    return children
   return <ReleaseCountdown releaseAt={RELEASE_AT} left={left} />
 }
 

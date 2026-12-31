@@ -1,23 +1,7 @@
 import { useState } from 'react'
-import {
-  addDays,
-  dateKey,
-  formatMealCalories,
-  poolShortageFor,
-  precedingMealIds,
-  precedingWindow,
-} from '@meridian/core'
+import { dateKey, formatMealCalories } from '@meridian/core'
 import type { MealType, PortionLetter, TastePrefs } from '@meridian/core'
-import { useActiveProfile } from '../lib/active-profile'
-import {
-  prefOf,
-  useAntiRepeatDays,
-  useMeals,
-  usePrecedingSlots,
-  useProfiles,
-  useTastePrefs,
-  useWeek,
-} from '../lib/data/queries'
+import { prefOf } from '../lib/data/queries'
 import { windowsInPlan } from '../lib/data/model'
 import type { DayView, WeekView } from '../lib/data/model'
 import { formatToday } from '../lib/format'
@@ -36,41 +20,16 @@ import { MealDetails, MealMarks } from './MealDetails'
 import { MealHoursPanel } from './MealHours'
 import { ProfilesSheet } from './ProfilesSheet'
 import { RecipeLink } from './RecipeLink'
-import {
-  RegenerateButton,
-  RegenerateConfirm,
-  useRegenerateWeek,
-} from './RegenerateWeek'
+import { RegenerateButton, RegenerateConfirm } from './RegenerateWeek'
 import type { RegenerateWeek } from './RegenerateWeek'
 import { RemindersPanel } from './Reminders'
 import { MealPhoto, SlotRow } from './SlotRow'
 import { SwapDialog } from './SwapDialog'
-import { ArrowsLeftRight, Heart, Prohibit } from '@phosphor-icons/react'
+import { TasteMark } from './TasteMark'
+import { ArrowsLeftRight } from '@phosphor-icons/react'
 import { Button, Hint, Meta, Panel, Problems, Tag, Warn } from './ui'
+import { usePlanState } from './use-plan-state'
 import { useMessages } from '../lib/i18n/use-messages'
-
-export function TasteMark({
-  value,
-}: {
-  value: 'favorite' | 'disliked' | null
-}) {
-  const t = useMessages()
-  if (!value) return null
-  return value === 'favorite' ? (
-    <Tag tone="accent">
-      <Heart weight="fill" size={12} role="img" aria-label={t.taste.favorite} />
-    </Tag>
-  ) : (
-    <Tag tone="warn">
-      <Prohibit
-        weight="bold"
-        size={12}
-        role="img"
-        aria-label={t.taste.disliked}
-      />
-    </Tag>
-  )
-}
 
 export function TodayScreen({ familyId }: { familyId: string }) {
   const now = useNow()
@@ -78,36 +37,9 @@ export function TodayScreen({ familyId }: { familyId: string }) {
   const minutes = minutesOf(now)
   const todayKey = dateKey(now)
 
-  const profilesRead = useProfiles()
-  const {
-    profile,
-    planOwnerId: ownerId,
-    planOwner: owner,
-    ownerCorridorApplies,
-  } = useActiveProfile(profilesRead.data)
-  const mealsRead = useMeals(profile?.portion)
-  const prefsRead = useTastePrefs()
-  const antiRepeatDays = useAntiRepeatDays().data
-  const week = useWeek(ownerId, mealsRead.data, todayKey)
-  const windowSize = precedingWindow(antiRepeatDays)
-  const preceding = usePrecedingSlots(
-    ownerId,
-    addDays(todayKey, -windowSize),
-    todayKey,
-  )
+  const plan = usePlanState({ familyId, todayKey })
+  const { profile, view } = plan
   const { problems: windowProblems } = useMealWindows()
-  const precedingDays = precedingMealIds(preceding, todayKey, windowSize)
-  const regeneration = useRegenerateWeek({
-    familyId,
-    ownerId,
-    owner,
-    meals: mealsRead.data,
-    prefs: prefsRead.data,
-    antiRepeatDays,
-    precedingDays,
-    view: week.data,
-    todayKey,
-  })
 
   const [managing, setManaging] = useState(false)
   const [swapping, setSwapping] = useState<{
@@ -115,78 +47,62 @@ export function TodayScreen({ familyId }: { familyId: string }) {
     slot: MealType
   } | null>(null)
 
-  const problems = [
-    mealsRead.problems,
-    profilesRead.problems,
-    prefsRead.problems,
-    week.problems,
-    windowProblems,
-  ]
-  const loading =
-    profilesRead.isLoading || mealsRead.isLoading || week.isLoading
-
   return (
     <AppShell title={t.titles.today} subtitle={formatToday(now)}>
-      <Problems of={problems} />
+      <Problems of={[...plan.problems, windowProblems]} />
 
       <div className="clock-hero mb-4 px-2">
         <DayClock minutes={minutes} full />
       </div>
 
-      {loading ? null : (
+      {plan.isLoading ? null : (
         <>
-          {profile && week.data ? (
+          {profile && view ? (
             <CurrentMeal
               minutes={minutes}
-              week={week.data}
+              week={view}
               profileName={profile.name}
               portion={profile.portion}
               goals={profile}
-              ownerCorridorApplies={ownerCorridorApplies}
-              showProfileName={profilesRead.data.length > 1}
-              prefs={prefsRead.data}
-              regeneration={profile.sharedPlanWith ? null : regeneration}
-              sharedNote={t.week.sharedNote(owner?.name ?? '—')}
+              ownerCorridorApplies={plan.ownerCorridorApplies}
+              showProfileName={plan.profiles.length > 1}
+              prefs={plan.prefs}
+              regeneration={profile.sharedPlanWith ? null : plan.regeneration}
+              sharedNote={t.week.sharedNote(plan.owner?.name ?? '—')}
               onSwap={(dayIndex, slot) => setSwapping({ dayIndex, slot })}
             />
           ) : (
             <FirstSteps
               hasProfile={Boolean(profile)}
-              mealCount={mealsRead.data.length}
-              shortage={poolShortageFor(mealsRead.data, owner, antiRepeatDays)}
+              mealCount={plan.meals.length}
+              shortage={plan.shortage}
               onCreateProfile={() => setManaging(true)}
             />
           )}
           <MealHoursPanel familyId={familyId} />
           <AntiRepeatPanel familyId={familyId} />
-          <RemindersPanel week={week.data} />
+          <RemindersPanel week={view} />
         </>
       )}
 
       {managing ? (
         <ProfilesSheet
-          profiles={profilesRead.data}
-          meals={mealsRead.data}
+          profiles={plan.profiles}
+          meals={plan.meals}
           familyId={familyId}
           onClose={() => setManaging(false)}
         />
       ) : null}
 
-      {swapping && week.data ? (
+      {swapping && plan.swapInput ? (
         <SwapDialog
-          view={week.data}
-          dayIndex={swapping.dayIndex}
-          slot={swapping.slot}
-          pool={mealsRead.data}
-          ownerPortion={owner?.portion ?? null}
-          prefs={prefsRead.data}
-          antiRepeatDays={antiRepeatDays}
-          precedingDays={precedingDays}
+          {...plan.swapInput}
+          {...swapping}
           onClose={() => setSwapping(null)}
         />
       ) : null}
 
-      <RegenerateConfirm week={regeneration} />
+      <RegenerateConfirm week={plan.regeneration} />
     </AppShell>
   )
 }

@@ -247,6 +247,47 @@ export const de: Messages = {
     continueWith: (provider: string) => 'Weiter mit ' + provider,
     signOut: 'Abmelden',
   },
+  mail: {
+    forgot: 'Passwort vergessen?',
+    forgotHint:
+      'Gib die E-Mail deines Kontos ein. Wir schicken dir einen Link, um ein neues Passwort festzulegen.',
+    sendLetter: 'Nachricht senden',
+    forgotSent:
+      'Wenn es ein Konto mit dieser E-Mail gibt, haben wir eine Nachricht geschickt. Der Link darin gilt 1 Stunde. Keine Nachricht? Sieh im Spam-Ordner nach.',
+    confirmTitle: 'E-Mail bestätigen',
+    confirmHint: (email) =>
+      'Wir haben eine Nachricht an ' +
+      email +
+      ' geschickt. Öffne den Link darin, um dich anzumelden. Er gilt 24 Stunden.',
+    confirmNoLetter:
+      'Keine Nachricht? Sieh im Spam-Ordner nach und prüfe, ob die E-Mail stimmt.',
+    resend: 'Noch einmal senden',
+    resent:
+      'Wir haben die Nachricht noch einmal geschickt. Eine E-Mail bekommt höchstens 3 solche Nachrichten pro Stunde.',
+    backToSignIn: 'Zurück zur Anmeldung',
+    newPassword: 'Neues Passwort',
+    newPasswordHint:
+      'Wenn du das Passwort speicherst, wirst du auf allen Geräten abgemeldet. Melde dich dort mit dem neuen Passwort an.',
+    savePassword: 'Passwort speichern',
+    done: {
+      confirmed: 'Deine E-Mail ist bestätigt. Melde dich jetzt an.',
+      approved:
+        'Die Änderung ist erlaubt. Öffne jetzt die Nachricht an deine neue E-Mail.',
+      changed:
+        'Deine E-Mail ist geändert. Melde dich ab jetzt mit der neuen an.',
+      reset: 'Dein Passwort ist geändert. Melde dich mit dem neuen an.',
+    },
+    failed: {
+      confirmed:
+        'Der Link hat nicht funktioniert: Er ist abgelaufen oder beschädigt. Melde dich mit E-Mail und Passwort an, dann schicken wir eine neue Nachricht.',
+      approved:
+        'Der Link hat nicht funktioniert: Er ist abgelaufen oder die E-Mail ist schon geändert. Fordere für die Änderung eine neue Nachricht an: „Familie“ → „Anmeldemethoden“.',
+      changed:
+        'Der Link hat nicht funktioniert: Er ist abgelaufen, die E-Mail ist schon geändert oder in diesem Browser ist ein anderes Konto offen. Wenn noch die alte E-Mail gilt, fordere eine neue Nachricht an: „Familie“ → „Anmeldemethoden“.',
+      reset:
+        'Der Link wurde schon benutzt oder ist abgelaufen. Geh zurück zur Anmeldung, wähle „Passwort vergessen?“ und fordere eine neue Nachricht an.',
+    },
+  },
   release: {
     title: 'Bald geht es los',
     about:
@@ -300,6 +341,16 @@ export const de: Messages = {
     createCode: 'Code erstellen',
     signInMethods: 'Anmeldemethoden',
     signInMethodsHint: 'Jede öffnet dasselbe Konto und dieselbe Familie.',
+    changeEmail: 'Ändern',
+    changeEmailLabel: 'E-Mail ändern',
+    newEmail: 'Neue E-Mail',
+    changeEmailHint:
+      'Die E-Mail ändert sich, wenn du die Links aus zwei Nachrichten öffnest: zuerst an die aktuelle, dann an die neue E-Mail.',
+    sameEmail: 'Das ist deine aktuelle E-Mail. Gib eine andere ein.',
+    changeEmailSent: (current) =>
+      'Öffne die Nachricht an ' +
+      current +
+      ' und danach die an deine neue E-Mail. Ist deine aktuelle E-Mail noch nicht bestätigt, geht die Nachricht direkt an die neue. Keine Nachricht? Sieh im Spam-Ordner nach. Vielleicht gehört die neue E-Mail auch schon zu einem anderen Konto.',
     signInMethodsLoading: 'Anmeldemethoden werden geladen…',
     emailMethod: 'E-Mail und Passwort',
     notLinked: 'nicht verknüpft',
@@ -448,6 +499,8 @@ export const de: Messages = {
       INVALID_EMAIL: 'Prüfe E-Mail und Passwort.',
       TOO_MANY_REQUESTS:
         'Zu viele Versuche. Versuche es in einer Minute erneut.',
+      TOO_MANY_LETTERS:
+        'Zu viele Anfragen aus deinem Netzwerk. Versuche es in einer Stunde erneut.',
       EMAIL_PASSWORD_SIGN_UP_DISABLED:
         'Die Registrierung ist auf diesem Server deaktiviert.',
       account_already_linked_to_different_user:
