@@ -92,7 +92,7 @@ claim, і клієнт не бачить нічого: це нормальний
 **Один акаунт — одна сім'я:** у JWT один `family_id`, інакше RLS
 недетермінована.
 
-**Запрошення кодом, а не листом** (без SMTP листа не буде): 12 hex (48 біт) із
+**Запрошення кодом, а не листом** (SMTP у стеку необов'язковий): 12 hex (48 біт) із
 `gen_random_uuid()`, одноразовий, живе тиждень.
 
 **FK з `family_member` на таблицю акаунтів немає:** `0004` старша за схему
@@ -173,12 +173,16 @@ psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f infra/db/roles.sql
 pnpm db:migrate
 psql "$DATABASE_URL" -X -q -v ON_ERROR_STOP=1 -f packages/db/privileges.test.sql
 psql "$DATABASE_URL" -X -q -v ON_ERROR_STOP=1 -f packages/db/provider-tokens.test.sql
+psql "$DATABASE_URL" -X -q -v ON_ERROR_STOP=1 -f packages/db/member-email.test.sql
 ```
 
-Те саме робить job `db` у `ci.yml`. Обидва тести — в `ROLLBACK`.
+Те саме робить job `db` у `ci.yml`. Усі тести — в `ROLLBACK`.
 
 **`provider-tokens.test.sql`** двічі виконує `0021` на вигаданих акаунтах:
 токенів немає, решта колонок `authn.account` та сама.
+
+**`member-email.test.sql`** міняє пошту акаунта під `meridian_auth` і чекає її в
+`family_member`, а в інших членів — без змін.
 
 **`privileges.test.sql`** звіряє права `anon`, `authenticated`,
 `authenticator`, `powersync_role` і `meridian_auth` на кожну таблицю
