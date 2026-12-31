@@ -4,6 +4,7 @@ Disallow: /auth/
 Disallow: /rest/
 Disallow: /sync/
 Disallow: /login
+Disallow: /reset-password
 Disallow: /week
 Disallow: /calendar
 Disallow: /meals

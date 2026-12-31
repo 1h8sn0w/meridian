@@ -22,7 +22,7 @@ export function AppGate() {
     dismissReturnNotices()
   }, [path, dismissReturnNotices])
 
-  if (isLegalPath(path)) return <Outlet />
+  if (isLegalPath(path) || path === '/reset-password') return <Outlet />
 
   switch (status) {
     case 'loading':

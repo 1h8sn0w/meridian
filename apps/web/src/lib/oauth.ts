@@ -81,7 +81,7 @@ export function signInMethods(
   )
 }
 
-const REDIRECT_ERROR_PARAMS = ['error', 'error_description']
+const RETURN_PARAMS = ['error', 'error_description', 'mail']
 
 export function redirectErrorCode(href: string): string | null {
   return new URL(href).searchParams.get('error')
@@ -89,8 +89,7 @@ export function redirectErrorCode(href: string): string | null {
 
 export function withoutRedirectError(href: string): string | null {
   const url = new URL(href)
-  if (!REDIRECT_ERROR_PARAMS.some((key) => url.searchParams.has(key)))
-    return null
-  for (const key of REDIRECT_ERROR_PARAMS) url.searchParams.delete(key)
+  if (!RETURN_PARAMS.some((key) => url.searchParams.has(key))) return null
+  for (const key of RETURN_PARAMS) url.searchParams.delete(key)
   return url.toString()
 }

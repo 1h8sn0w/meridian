@@ -230,6 +230,46 @@ export const en: Messages = {
     continueWith: (provider: string) => 'Continue with ' + provider,
     signOut: 'Sign out',
   },
+  mail: {
+    forgot: 'Forgot password?',
+    forgotHint:
+      'Enter the email of your account. We will send a link to set a new password.',
+    sendLetter: 'Send email',
+    forgotSent:
+      'If there is an account with this email, we have sent it a message. The link in it works for 1 hour. No message? Check your spam folder.',
+    confirmTitle: 'Confirm your email',
+    confirmHint: (email) =>
+      'We sent a message to ' +
+      email +
+      '. Open the link in it to sign in. It works for 24 hours.',
+    confirmNoLetter:
+      'No message? Check your spam folder and whether the email is spelled correctly.',
+    resend: 'Send again',
+    resent:
+      'We have sent the message again. One email gets at most 3 of these messages an hour.',
+    backToSignIn: 'Back to sign in',
+    newPassword: 'New password',
+    newPasswordHint:
+      'When you save the password, you will be signed out on all devices. Sign in there with the new password.',
+    savePassword: 'Save password',
+    done: {
+      confirmed: 'Your email is confirmed. Now sign in.',
+      approved:
+        'The change is allowed. Now open the message sent to your new email.',
+      changed: 'Your email is changed. Use the new one to sign in.',
+      reset: 'Your password is changed. Sign in with the new one.',
+    },
+    failed: {
+      confirmed:
+        'The link did not work: it has expired or is damaged. Sign in with your email and password, and we will send a new message.',
+      approved:
+        'The link did not work: it has expired or the email is already changed. To change the email, request a new message: “Family” → “Sign-in methods”.',
+      changed:
+        'The link did not work: it has expired, the email is already changed, or another account is open in this browser. If the email is still the old one, request a new message: “Family” → “Sign-in methods”.',
+      reset:
+        'The link has already been used or has expired. Go back to sign in, choose “Forgot password?” and request a new message.',
+    },
+  },
   release: {
     title: 'Launching soon',
     about:
@@ -282,6 +322,16 @@ export const en: Messages = {
     createCode: 'Create code',
     signInMethods: 'Sign-in methods',
     signInMethodsHint: 'Each of them opens this same account and family.',
+    changeEmail: 'Change',
+    changeEmailLabel: 'Change email',
+    newEmail: 'New email',
+    changeEmailHint:
+      'The email changes after you open the links in two messages: first at your current email, then at the new one.',
+    sameEmail: 'This is your current email. Enter another one.',
+    changeEmailSent: (current) =>
+      'Open the message at ' +
+      current +
+      ', then the one at your new email. If your current email is not confirmed yet, the message goes straight to the new one. No message? Check your spam folder. The new email may also belong to another account.',
     signInMethodsLoading: 'Loading sign-in methods…',
     emailMethod: 'Email and password',
     notLinked: 'not linked',
@@ -422,6 +472,8 @@ export const en: Messages = {
       VALIDATION_ERROR: 'Check the email and password.',
       INVALID_EMAIL: 'Check the email and password.',
       TOO_MANY_REQUESTS: 'Too many attempts. Try again in a minute.',
+      TOO_MANY_LETTERS:
+        'Too many requests from your network. Try again in an hour.',
       EMAIL_PASSWORD_SIGN_UP_DISABLED: 'Sign-up is disabled on this server.',
       account_already_linked_to_different_user:
         'This provider account is already linked to another user. The app cannot merge accounts — sign in with the account it is linked to.',

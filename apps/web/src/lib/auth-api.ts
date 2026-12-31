@@ -1,3 +1,5 @@
+import { getLocale } from './i18n/locale.ts'
+
 const AUTH_BASE = '/auth'
 
 export const OAUTH_PROVIDERS = ['google', 'discord', 'github'] as const
@@ -22,10 +24,13 @@ export class AuthApiError extends Error {
   }
 }
 
-function codeOf(status: number, body: unknown): string | undefined {
+function codeOf(response: Response, body: unknown): string | undefined {
   const code: unknown = (body as { code?: unknown } | null)?.code
   if (typeof code === 'string' && code !== '') return code
-  return status === 429 ? 'TOO_MANY_REQUESTS' : undefined
+  if (response.status !== 429) return undefined
+  return Number(response.headers.get('X-Retry-After')) > 60
+    ? 'TOO_MANY_LETTERS'
+    : 'TOO_MANY_REQUESTS'
 }
 
 function messageOf(status: number, body: unknown): string {
@@ -46,7 +51,10 @@ export function createAuthApi(fetchImpl: typeof fetch = fetch) {
       headers:
         init.body === undefined
           ? undefined
-          : { 'Content-Type': 'application/json' },
+          : {
+              'Content-Type': 'application/json',
+              'Accept-Language': getLocale(),
+            },
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
     })
     const text = await response.text()
@@ -59,7 +67,7 @@ export function createAuthApi(fetchImpl: typeof fetch = fetch) {
     if (!response.ok) {
       throw new AuthApiError(
         response.status,
-        codeOf(response.status, body),
+        codeOf(response, body),
         messageOf(response.status, body),
       )
     }
@@ -68,16 +76,37 @@ export function createAuthApi(fetchImpl: typeof fetch = fetch) {
 
   return {
     signInEmail: (email: string, password: string) =>
-      call<unknown>('/sign-in/email', {
+      call<{ token: string | null }>('/sign-in/email', {
         method: 'POST',
         body: { email, password },
       }),
 
     signUpEmail: (email: string, password: string) =>
-      call<unknown>('/sign-up/email', {
+      call<{ token: string | null }>('/sign-up/email', {
         method: 'POST',
         body: { email, password, name: '' },
       }),
+
+    resendConfirmation: (email: string) =>
+      call<unknown>('/send-verification-email', {
+        method: 'POST',
+        body: { email },
+      }),
+
+    requestPasswordReset: (email: string) =>
+      call<unknown>('/request-password-reset', {
+        method: 'POST',
+        body: { email },
+      }),
+
+    resetPassword: (token: string, newPassword: string) =>
+      call<unknown>('/reset-password', {
+        method: 'POST',
+        body: { token, newPassword },
+      }),
+
+    changeEmail: (newEmail: string) =>
+      call<unknown>('/change-email', { method: 'POST', body: { newEmail } }),
 
     signOut: () => call<unknown>('/sign-out', { method: 'POST', body: {} }),
 
@@ -91,6 +120,15 @@ export function createAuthApi(fetchImpl: typeof fetch = fetch) {
           : []
       } catch {
         return []
+      }
+    },
+
+    mailEnabled: async (): Promise<boolean> => {
+      try {
+        const features = await call<{ mail?: unknown } | null>('/features')
+        return features?.mail === true
+      } catch {
+        return false
       }
     },
 

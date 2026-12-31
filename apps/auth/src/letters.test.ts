@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { LETTER_LOCALES, letterLocale, renderLetter } from './letters.ts'
 import type { LetterKind } from './letters.ts'
@@ -30,6 +31,21 @@ test('кожен лист кожною мовою має власну тему, 
     }
   }
   assert.equal(subjects.size, LETTER_LOCALES.length * KINDS.length)
+})
+
+test('листи називають «Забули пароль?» так само, як кнопка на екрані входу цією мовою', () => {
+  for (const locale of LETTER_LOCALES) {
+    const dictionary = readFileSync(
+      new URL(`../../web/src/lib/i18n/${locale}.ts`, import.meta.url),
+      'utf8',
+    )
+    const label = dictionary.match(/^ {4}forgot: '(.+)',$/m)?.[1]
+    assert.ok(label, `mail.forgot у ${locale}.ts`)
+    for (const kind of ['account-exists', 'change-approve'] as const) {
+      const { text } = renderLetter(kind, locale, URL_WITH_QUERY)
+      assert.ok(text.includes(label), `${locale} ${kind}`)
+    }
+  }
 })
 
 test('адреса в HTML екранується', () => {
