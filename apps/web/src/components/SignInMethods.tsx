@@ -8,9 +8,11 @@ import type { Failure } from '../lib/messages'
 import { signInMethods } from '../lib/oauth'
 import type { OAuthProvider, SignInMethod } from '../lib/oauth'
 import { useMessages } from '../lib/i18n/use-messages'
+import { useLetter } from './MailPanels'
 import {
   Button,
   ErrorText,
+  Field,
   Hint,
   InfoText,
   Meta,
@@ -19,14 +21,15 @@ import {
 } from './ui'
 
 export function SignInMethodsPanel() {
-  const { email, providers, linkReturn, linkWith } = useAuth()
+  const { email, providers, mailEnabled, linkReturn, linkWith } = useAuth()
   const messages = useMessages()
   const t = messages.family
   const [accounts, setAccounts] = useState<Array<AuthAccount> | null>(null)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<Failure | null>(null)
+  const [changingEmail, setChangingEmail] = useState(false)
   const lastMethodId = useId()
-  const anyEnabled = providers.length > 0
+  const anyEnabled = providers.length > 0 || mailEnabled
 
   useEffect(() => {
     if (!anyEnabled) return
@@ -86,12 +89,17 @@ export function SignInMethodsPanel() {
               lastMethodId={lastMethodId}
               onLink={(provider) => void link(provider)}
               onUnlink={(account) => void unlink(account)}
+              onChangeEmail={
+                mailEnabled ? () => setChangingEmail(!changingEmail) : undefined
+              }
+              changingEmail={changingEmail}
             />
           ))}
         </ul>
       ) : failure ? null : (
         <Meta>{t.signInMethodsLoading}</Meta>
       )}
+      {changingEmail && email ? <ChangeEmailForm current={email} /> : null}
       {lastMethodLocked ? <Meta id={lastMethodId}>{t.lastMethod}</Meta> : null}
       {linkReturn?.failure ? <ErrorText failure={linkReturn.failure} /> : null}
       {linkReturn && !linkReturn.failure ? (
@@ -102,18 +110,56 @@ export function SignInMethodsPanel() {
   )
 }
 
+function ChangeEmailForm({ current }: { current: string }) {
+  const messages = useMessages()
+  const t = messages.family
+  const [next, setNext] = useState('')
+  const address = next.trim()
+  const same = address.toLowerCase() === current.toLowerCase()
+  const letter = useLetter(() => authApi.changeEmail(address))
+
+  return (
+    <form
+      className="mt-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        void letter.request()
+      }}
+    >
+      <Field
+        label={t.newEmail}
+        hint={same ? t.sameEmail : t.changeEmailHint}
+        type="email"
+        autoComplete="email"
+        required
+        value={next}
+        onChange={(e) => setNext(e.target.value)}
+      />
+      <Button type="submit" block disabled={letter.busy || same}>
+        {letter.busy ? messages.gate.loading : messages.mail.sendLetter}
+      </Button>
+      {letter.sent ? <InfoText>{t.changeEmailSent(current)}</InfoText> : null}
+      {letter.failure ? <ErrorText failure={letter.failure} /> : null}
+    </form>
+  )
+}
+
 function MethodRow({
   method,
   busy,
   lastMethodId,
   onLink,
   onUnlink,
+  onChangeEmail,
+  changingEmail,
 }: {
   method: SignInMethod
   busy: boolean
   lastMethodId: string
   onLink: (provider: OAuthProvider) => void
   onUnlink: (account: AuthAccount) => void
+  onChangeEmail: (() => void) | undefined
+  changingEmail: boolean
 }) {
   const t = useMessages().family
   const { name, icon: Logo } =
@@ -142,7 +188,17 @@ function MethodRow({
         >
           {t.link}
         </Button>
-      ) : method.unlink === 'never' ? null : (
+      ) : method.provider === 'email' ? (
+        onChangeEmail ? (
+          <Button
+            aria-label={t.changeEmailLabel}
+            aria-expanded={changingEmail}
+            onClick={onChangeEmail}
+          >
+            {t.changeEmail}
+          </Button>
+        ) : null
+      ) : (
         <Button
           disabled={busy || method.unlink === 'last-method'}
           aria-label={t.unlinkLabel(name)}

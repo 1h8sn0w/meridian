@@ -16,6 +16,7 @@ import { Route as LicenseRouteImport } from './routes/license'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MealsRouteImport } from './routes/meals'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ShoppingRouteImport } from './routes/shopping'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WeekRouteImport } from './routes/week'
@@ -56,6 +57,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShoppingRoute = ShoppingRouteImport.update({
   id: '/shopping',
   path: '/shopping',
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/meals': typeof MealsRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/shopping': typeof ShoppingRoute
   '/terms': typeof TermsRoute
   '/week': typeof WeekRoute
@@ -98,6 +105,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/meals': typeof MealsRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/shopping': typeof ShoppingRoute
   '/terms': typeof TermsRoute
   '/week': typeof WeekRoute
@@ -112,6 +120,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/meals': typeof MealsRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/shopping': typeof ShoppingRoute
   '/terms': typeof TermsRoute
   '/week': typeof WeekRoute
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/meals'
     | '/privacy'
+    | '/reset-password'
     | '/shopping'
     | '/terms'
     | '/week'
@@ -140,6 +150,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/meals'
     | '/privacy'
+    | '/reset-password'
     | '/shopping'
     | '/terms'
     | '/week'
@@ -153,6 +164,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/meals'
     | '/privacy'
+    | '/reset-password'
     | '/shopping'
     | '/terms'
     | '/week'
@@ -167,6 +179,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   MealsRoute: typeof MealsRoute
   PrivacyRoute: typeof PrivacyRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ShoppingRoute: typeof ShoppingRoute
   TermsRoute: typeof TermsRoute
   WeekRoute: typeof WeekRoute
@@ -224,6 +237,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shopping': {
       id: '/shopping'
       path: '/shopping'
@@ -263,6 +283,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   MealsRoute: MealsRoute,
   PrivacyRoute: PrivacyRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ShoppingRoute: ShoppingRoute,
   TermsRoute: TermsRoute,
   WeekRoute: WeekRoute,

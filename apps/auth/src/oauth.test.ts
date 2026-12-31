@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { afterEach, beforeEach, test } from 'node:test'
 import { readAuthEnv } from './auth.ts'
 import type { Auth, SignUpMode } from './auth.ts'
+import { createMailer } from './mailer.ts'
 import {
   APP_URL,
   cookiesOf,
@@ -310,6 +311,61 @@ for (const provider of PROVIDER_IDS) {
     assert.equal(await sessionUserId(auth, opened.cookie), userId)
   })
 }
+
+for (const provider of PROVIDER_IDS) {
+  test(`${provider}: пошта, підтверджена листом, не прив’язує провайдера сама — account_not_linked`, async () => {
+    const links: string[] = []
+    const mailer = createMailer('no-reply@meridian.example', async (letter) =>
+      links.push(letter.text.match(/https:\S+/)![0]),
+    )
+    const { auth, db } = setup({ socialProviders: PROVIDERS, mailer })
+    await post(auth, '/sign-up/email', { ...CREDENTIALS, name: '' })
+    const confirmed = await request(
+      auth,
+      links[0]!.slice(`${APP_URL}/auth`.length),
+    )
+    assert.equal(db.user[0]!.emailVerified, true)
+
+    const refused = await signInWith(auth, provider)
+    assert.equal(refused.location, `${APP_URL}/?error=account_not_linked`)
+    assert.equal(db.account.length, 1)
+
+    await linkWith(auth, provider, cookiesOf(confirmed))
+    const opened = await signInWith(auth, provider)
+    assert.equal(await sessionUserId(auth, opened.cookie), db.user[0]!.id)
+  })
+
+  test(`${provider}: прив’язаний до акаунта без підтвердженої пошти впускає без листа, а збіг пошти її підтверджує`, async () => {
+    const letters: string[] = []
+    const mailer = createMailer('no-reply@meridian.example', async (letter) =>
+      letters.push(letter.subject),
+    )
+    const { auth, db, withMode } = setup({ socialProviders: PROVIDERS })
+    await linkWith(auth, provider, await signUpEmail(auth))
+    assert.equal(db.user[0]!.emailVerified, false)
+
+    const withMail = withMode('open', mailer)
+    const opened = await signInWith(withMail, provider)
+    assert.equal(opened.location, `${APP_URL}/`)
+    assert.equal(await sessionUserId(withMail, opened.cookie), db.user[0]!.id)
+    assert.equal(db.user[0]!.emailVerified, true)
+    assert.equal(letters.length, 0)
+  })
+}
+
+test('з увімкненою поштою провайдер із непідтвердженою поштою все одно не заводить акаунт', async () => {
+  const mailer = createMailer('no-reply@meridian.example', async () => {
+    assert.fail('листа не має бути')
+  })
+  const { auth, db } = setup({ socialProviders: PROVIDERS, mailer })
+  providerUser.discord.verified = false
+  const { location } = await signInWith(auth, 'discord')
+  assert.equal(
+    new URL(location).searchParams.get('error'),
+    'email_not_verified',
+  )
+  assert.equal(db.user.length, 0)
+})
 
 test('та сама підтверджена пошта через другого провайдера — account_not_linked: акаунт із Discord не прив’язує GitHub сам', async () => {
   const { auth, db } = oauthSetup()

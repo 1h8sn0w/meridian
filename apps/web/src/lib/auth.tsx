@@ -7,7 +7,9 @@ import {
   useState,
 } from 'react'
 import type { ReactNode } from 'react'
-import { authApi } from './auth-api'
+import { AuthApiError, authApi } from './auth-api'
+import { readMailReturn } from './mail-return'
+import type { MailReturn } from './mail-return'
 import { getRest } from './rest'
 import type { Rest } from './rest'
 import { tokens } from './token'
@@ -34,6 +36,7 @@ type FamilyRow = { id: string; name: string }
 type MemberRow = { id: string; user_id: string; email: string | null }
 type InviteRow = { code: string; expires_at: string }
 type LinkReturn = { provider: OAuthProvider; failure: Failure | null }
+type SignInResult = 'signed-in' | 'confirm-email'
 
 type AuthValue = {
   status: Status
@@ -46,11 +49,13 @@ type AuthValue = {
   familyLoadError: Failure | null
   retryFamilyLoad: () => void
   providers: Array<OAuthProvider>
+  mailEnabled: boolean
   redirectFailure: Failure | null
   linkReturn: LinkReturn | null
+  mailReturn: MailReturn | null
   dismissReturnNotices: () => void
-  signIn: (email: string, password: string) => Promise<Outcome<null>>
-  signUp: (email: string, password: string) => Promise<Outcome<null>>
+  signIn: (email: string, password: string) => Promise<Outcome<SignInResult>>
+  signUp: (email: string, password: string) => Promise<Outcome<SignInResult>>
   signInWith: (provider: OAuthProvider) => Promise<Outcome<null>>
   linkWith: (provider: OAuthProvider) => Promise<Outcome<null>>
   signOut: () => Promise<void>
@@ -89,9 +94,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [providers, setProviders] = useState<Array<OAuthProvider>>([])
   const [redirectFailure, setRedirectFailure] = useState<Failure | null>(null)
   const [linkReturn, setLinkReturn] = useState<LinkReturn | null>(null)
+  const [mailEnabled, setMailEnabled] = useState(false)
+  const [mailReturn, setMailReturn] = useState<MailReturn | null>(null)
   const dismissReturnNotices = useCallback(() => {
     setRedirectFailure(null)
     setLinkReturn(null)
+    setMailReturn(null)
   }, [])
   const retryFamilyLoad = useCallback(() => {
     setFamilyReload((n) => n + 1)
@@ -122,11 +130,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (cleaned) window.history.replaceState(window.history.state, '', cleaned)
     const failure = code ? authFailure({ code, message: code }) : null
     const provider = takePendingLink(window.sessionStorage)
+    const fromLetter = readMailReturn(href)
 
     const stale = new AbortController()
     void restoreIdentity(tokens, window.localStorage).then((restored) => {
       if (stale.signal.aborted) return
-      if (provider) setLinkReturn({ provider, failure })
+      if (fromLetter) setMailReturn(fromLetter)
+      else if (provider) setLinkReturn({ provider, failure })
       else if (failure && !restored) setRedirectFailure(failure)
       setIdentity(restored)
       setResolved(true)
@@ -138,6 +148,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const stale = new AbortController()
     void authApi.providers().then((enabled) => {
       if (!stale.signal.aborted) setProviders(enabled)
+    })
+    void authApi.mailEnabled().then((enabled) => {
+      if (!stale.signal.aborted) setMailEnabled(enabled)
     })
     return () => stale.abort()
   }, [])
@@ -245,13 +258,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           : 'no-family'
 
     const signInThen = async (
-      request: () => Promise<unknown>,
-    ): Promise<Outcome<null>> => {
+      request: () => Promise<{ token: string | null }>,
+    ): Promise<Outcome<SignInResult>> => {
       try {
-        await request()
+        const { token } = await request()
+        if (token === null) return { ok: true, value: 'confirm-email' }
         await refreshIdentity()
-        return { ok: true, value: null }
+        return { ok: true, value: 'signed-in' }
       } catch (error) {
+        if (
+          error instanceof AuthApiError &&
+          error.code === 'EMAIL_NOT_VERIFIED'
+        ) {
+          return { ok: true, value: 'confirm-email' }
+        }
         return { ok: false, failure: failureOf(error) }
       }
     }
@@ -292,8 +312,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       familyLoadError,
       retryFamilyLoad,
       providers,
+      mailEnabled,
       redirectFailure,
       linkReturn,
+      mailReturn,
       dismissReturnNotices,
       rest: getRest(),
 
@@ -323,7 +345,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         tokens.invalidate()
         forgetIdentity(window.localStorage)
         setIdentity(null)
-        setLinkReturn(null)
+        dismissReturnNotices()
         await authApi
           .signOut()
           .catch((error: unknown) => {
@@ -362,6 +384,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     identity,
     invite,
     linkReturn,
+    mailEnabled,
+    mailReturn,
     members,
     providers,
     redirectFailure,

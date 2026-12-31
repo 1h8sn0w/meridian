@@ -7,6 +7,11 @@ import { useMessages } from '../lib/i18n/use-messages'
 import { DayClock } from './DayClock'
 import { LegalFooter } from './LegalFooter'
 import {
+  ConfirmEmailPanel,
+  ForgotPasswordPanel,
+  MailReturnNotice,
+} from './MailPanels'
+import {
   AuthShell,
   Button,
   ErrorText,
@@ -18,21 +23,29 @@ import {
 } from './ui'
 
 type Mode = 'sign-in' | 'sign-up'
+type MailStep = 'confirm' | 'forgot'
 
-const NEW_PASSWORD_MIN_LENGTH = 10
+export const NEW_PASSWORD_MIN_LENGTH = 10
 
 export function AuthScreen() {
-  const { signIn, signUp, signInWith, providers, redirectFailure } = useAuth()
+  const {
+    signIn,
+    signUp,
+    signInWith,
+    providers,
+    mailEnabled,
+    redirectFailure,
+  } = useAuth()
   const messages = useMessages()
   const t = messages.auth
   const [mode, setMode] = useState<Mode>('sign-in')
+  const [mailStep, setMailStep] = useState<MailStep | null>(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<Failure | null>(null)
   const [attempted, setAttempted] = useState(false)
   const minutes = minutesOf(useNow())
-  const shownRedirectFailure = attempted ? null : redirectFailure
 
   const submit = async () => {
     setBusy(true)
@@ -44,6 +57,7 @@ export function AuthScreen() {
         ? await signIn(address, password)
         : await signUp(address, password)
     if (!result.ok) setFailure(result.failure)
+    else if (result.value === 'confirm-email') setMailStep('confirm')
     setBusy(false)
   }
 
@@ -61,6 +75,31 @@ export function AuthScreen() {
     setFailure(null)
   }
 
+  const openForgot = () => {
+    setAttempted(true)
+    setFailure(null)
+    setMailStep('forgot')
+  }
+
+  const backToSignIn = () => {
+    setMode('sign-in')
+    setPassword('')
+    setMailStep(null)
+  }
+
+  if (mailStep) {
+    return (
+      <AuthShell title="Meridian" subtitle={t.tagline} brand>
+        {mailStep === 'confirm' ? (
+          <ConfirmEmailPanel email={email.trim()} onBack={backToSignIn} />
+        ) : (
+          <ForgotPasswordPanel initialEmail={email} onBack={backToSignIn} />
+        )}
+        <LegalFooter />
+      </AuthShell>
+    )
+  }
+
   return (
     <AuthShell title="Meridian" subtitle={t.tagline} brand>
       <div className="mb-4 mt-2">
@@ -69,11 +108,12 @@ export function AuthScreen() {
 
       <Panel title={mode === 'sign-in' ? t.signIn : t.signUp}>
         <Hint>{mode === 'sign-in' ? t.signInHint : t.signUpHint}</Hint>
-        {shownRedirectFailure ? (
-          <div className="mb-3">
-            <ErrorText failure={shownRedirectFailure} />
+        {attempted ? null : (
+          <div className="mb-3 empty:hidden">
+            <MailReturnNotice />
+            {redirectFailure ? <ErrorText failure={redirectFailure} /> : null}
           </div>
-        ) : null}
+        )}
 
         <form
           onSubmit={(e) => {
@@ -111,6 +151,12 @@ export function AuthScreen() {
             </Button>
           </div>
         </form>
+
+        {mailEnabled && mode === 'sign-in' ? (
+          <p className="mb-0 mt-3 text-center">
+            <LinkButton onClick={openForgot}>{messages.mail.forgot}</LinkButton>
+          </p>
+        ) : null}
 
         {providers.length > 0 ? (
           <div className="mt-4 border-t border-line pt-4">
