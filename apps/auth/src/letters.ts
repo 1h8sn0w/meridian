@@ -181,14 +181,14 @@ export function renderLetter(
     text: `${body}\n\n${button}:\n${url}\n\n${note}\n`,
     html: `<!doctype html>
 <html lang="${locale}">
-<head><meta charset="utf-8"><title>${escapeHtml(subject)}</title></head>
-<body style="margin:0;padding:24px 12px;background:#f4efe6;color:#2b2723;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:16px;line-height:1.5">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(subject)}</title></head>
+<body style="margin:0;padding:24px 12px;background:#eceff8;color:#15131c;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:16px;line-height:1.5">
 <div style="max-width:480px;margin:0 auto;padding:24px;background:#ffffff;border-radius:16px">
 <h1 style="margin:0 0 12px;font-size:20px;line-height:1.3">${escapeHtml(subject)}</h1>
 <p style="margin:0 0 20px">${escapeHtml(body)}</p>
-<p style="margin:0 0 20px"><a href="${link}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#8a4b12;color:#ffffff;font-weight:600;text-decoration:none">${escapeHtml(button)}</a></p>
-<p style="margin:0 0 20px;font-size:14px;color:#6b635a">${escapeHtml(note)}</p>
-<p style="margin:0;font-size:12px;color:#6b635a;word-break:break-all">${link}</p>
+<p style="margin:0 0 20px"><a href="${link}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#4f9dff;color:#15131c;font-weight:600;text-decoration:none">${escapeHtml(button)}</a></p>
+<p style="margin:0 0 20px;font-size:14px;color:#55525f">${escapeHtml(note)}</p>
+<p style="margin:0;font-size:12px;color:#55525f;word-break:break-all">${link}</p>
 </div>
 </body>
 </html>

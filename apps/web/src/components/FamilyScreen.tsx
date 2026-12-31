@@ -6,6 +6,7 @@ import { useMessages } from '../lib/i18n/use-messages'
 import { AppShell } from './AppShell'
 import { Avatar, Button, ErrorText, Hint, LinkButton, Panel, Tag } from './ui'
 import { LegalFooter } from './LegalFooter'
+import { MailReturnNotice } from './MailPanels'
 import { SyncPanel } from './SyncPanel'
 import { SignInMethodsPanel } from './SignInMethods'
 
@@ -38,6 +39,10 @@ export function FamilyScreen() {
       title={family?.name ?? messages.titles.family}
       subtitle={t.subtitle}
     >
+      <div className="mb-4 empty:hidden">
+        <MailReturnNotice />
+      </div>
+
       <Panel title={t.members}>
         {familyLoadError ? (
           <>

@@ -8,7 +8,7 @@ import type { Failure } from '../lib/messages'
 import { signInMethods } from '../lib/oauth'
 import type { OAuthProvider, SignInMethod } from '../lib/oauth'
 import { useMessages } from '../lib/i18n/use-messages'
-import { MailReturnNotice, useLetter } from './MailPanels'
+import { useLetter } from './MailPanels'
 import {
   Button,
   ErrorText,
@@ -21,14 +21,7 @@ import {
 } from './ui'
 
 export function SignInMethodsPanel() {
-  const {
-    email,
-    providers,
-    mailEnabled,
-    linkReturn,
-    linkWith,
-    dismissReturnNotices,
-  } = useAuth()
+  const { email, providers, mailEnabled, linkReturn, linkWith } = useAuth()
   const messages = useMessages()
   const t = messages.family
   const [accounts, setAccounts] = useState<Array<AuthAccount> | null>(null)
@@ -97,12 +90,7 @@ export function SignInMethodsPanel() {
               onLink={(provider) => void link(provider)}
               onUnlink={(account) => void unlink(account)}
               onChangeEmail={
-                mailEnabled
-                  ? () => {
-                      dismissReturnNotices()
-                      setChangingEmail(!changingEmail)
-                    }
-                  : undefined
+                mailEnabled ? () => setChangingEmail(!changingEmail) : undefined
               }
               changingEmail={changingEmail}
             />
@@ -112,7 +100,6 @@ export function SignInMethodsPanel() {
         <Meta>{t.signInMethodsLoading}</Meta>
       )}
       {changingEmail && email ? <ChangeEmailForm current={email} /> : null}
-      <MailReturnNotice />
       {lastMethodLocked ? <Meta id={lastMethodId}>{t.lastMethod}</Meta> : null}
       {linkReturn?.failure ? <ErrorText failure={linkReturn.failure} /> : null}
       {linkReturn && !linkReturn.failure ? (
