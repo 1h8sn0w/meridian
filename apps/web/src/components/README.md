@@ -23,7 +23,9 @@
   («Профіль → страви → тиждень», дія в першого незробленого), `MealDetails`
   (БЖВ, «≈» — `macrosApprox`; інгредієнти, порції; `MealMarks`,
   `SourceIssues`, `SourceLink`), `MealForm`, `MealSearch` (для «Страв» і `SwapDialog`),
-  `SwapDialog`, `RecipeLink` (пам'ятає екран-джерело), `RegenerateWeek`.
+  `SwapDialog`, `RecipeLink` (пам'ятає екран-джерело), `RegenerateWeek`,
+  `TasteMark` (улюблена чи небажана страва), `usePlanState` (стан плану для
+  «Сьогодні» й «Тижня»).
 - **Імпорт і налаштування:** `PdfImportPanel`, `ProfilesSheet`,
   `MealHours` і `AntiRepeat` (вікна прийомів, антиповтор), `Reminders`
   (`MealReminders` — такт, `RemindersPanel`), `StarterSet` (`StarterSeed` —
@@ -189,11 +191,25 @@
 Відкинуті сервером зміни: лічильник усіх, причини останніх
 `REJECTED_SHOWN`.
 
+### usePlanState
+
+Один стан плану для `TodayScreen` і `WeekScreen`: профіль і власник плану,
+страви, смаки, антиповтор, попередні дні, план, перегенерація.
+
+- `swapInput` — готовий вхід `SwapDialog`; пул заміни рахується лише тут:
+  `poolForProfile` за списком страв **власника** плану, не глядача. Екран додає
+  тільки день і слот.
+- Перегенерація бере всі страви: `generateWeek` сам звужує їх до списку власника.
+- `isLoading` чекає й на антиповтор: до нього перегенерація взяла б типове вікно.
+- Помилок антиповтору в `problems` немає: їх показує `AntiRepeatPanel`
+  на «Сьогодні».
+- Тест замінює лише базу, вибір пристрою й `useRegenerateWeek`.
+
 ### TodayScreen
 
 «Далі сьогодні» — пізніші вікна (`windowsAfter`); після вечері — завтра.
-Заміна слота — `precedingMealIds`, як `WeekScreen`. Фото поточної страви —
-лише за `hasPhoto` слота, місце під нього є до читання рецепта.
+Фото поточної страви — лише за `hasPhoto` слота, місце під нього є до читання
+рецепта.
 
 ### SlotRow
 
@@ -216,7 +232,6 @@
 - Ключ попередження генератора — `code` (раз на тиждень).
 - Спільний план генерує лише власник. `week.poolShortage` — до генерації,
   після читання страв і антиповтору.
-- Антиповтор — `precedingMealIds`.
 
 ### ProfileMenu
 
