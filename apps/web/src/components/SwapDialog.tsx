@@ -28,7 +28,7 @@ export function SwapDialog({
   ownerPortion,
   prefs,
   antiRepeatDays,
-  precedingDays = [],
+  precedingDays,
   onClose,
 }: {
   view: WeekView
@@ -38,7 +38,7 @@ export function SwapDialog({
   ownerPortion: PortionLetter | null
   prefs: TastePrefs
   antiRepeatDays: number
-  precedingDays?: ReadonlyArray<ReadonlyArray<string>>
+  precedingDays: ReadonlyArray<ReadonlyArray<string>>
   onClose: () => void
 }) {
   const db = usePowerSync()
