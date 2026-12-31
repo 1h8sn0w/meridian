@@ -8,7 +8,7 @@ import {
 } from 'react'
 import type { ReactNode } from 'react'
 import { AuthApiError, authApi } from './auth-api'
-import { mailReturn as readMailReturn } from './mail-return'
+import { readMailReturn } from './mail-return'
 import type { MailReturn } from './mail-return'
 import { getRest } from './rest'
 import type { Rest } from './rest'

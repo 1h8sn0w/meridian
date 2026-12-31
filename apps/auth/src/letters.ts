@@ -150,14 +150,11 @@ const TEXTS: Record<LetterLocale, Record<LetterKind, LetterText>> = {
 }
 
 export function letterLocale(acceptLanguage: string | null): LetterLocale {
-  const wanted = (acceptLanguage ?? '')
-    .split(',')
-    .map((tag) => tag.trim().toLowerCase().slice(0, 2))
-  return (
-    wanted
-      .map((tag) => LETTER_LOCALES.find((locale) => locale === tag))
-      .find((locale) => locale !== undefined) ?? 'uk'
-  )
+  const [wanted = 'uk'] = (acceptLanguage ?? '').split(',').flatMap((tag) => {
+    const base = tag.trim().slice(0, 2).toLowerCase()
+    return LETTER_LOCALES.filter((locale) => locale === base)
+  })
+  return wanted
 }
 
 const HTML_ENTITIES: Record<string, string> = {

@@ -99,13 +99,20 @@ test('readAuthEnv: SMTP_URL і MAIL_FROM — лише разом, а чужа с
     () => readAuthEnv({ ...ENV, MAIL_FROM: FROM }),
     /не задано змінні середовища: SMTP_URL$/,
   )
-  assert.throws(
-    () =>
-      readAuthEnv({ ...ENV, SMTP_URL: 'user:secret@smtp', MAIL_FROM: FROM }),
-    (error: Error) =>
-      /smtp:\/\/ або smtps:\/\//.test(error.message) &&
-      !error.message.includes('secret'),
-  )
+  for (const broken of [
+    'user:secret@smtp',
+    'https://user:secret@smtp.example.com',
+    'smtps://user:secret#1@smtp.example.com',
+    'smtps://',
+  ]) {
+    assert.throws(
+      () => readAuthEnv({ ...ENV, SMTP_URL: broken, MAIL_FROM: FROM }),
+      (error: Error) =>
+        /smtp:\/\/ або smtps:\/\//.test(error.message) &&
+        !error.message.includes('secret'),
+      broken,
+    )
+  }
 })
 
 test('без пошти все як раніше: реєстрація одразу входить, непідтверджений вхід працює, а листових функцій немає', async () => {

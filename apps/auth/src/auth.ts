@@ -26,23 +26,22 @@ export type SocialProviders = Partial<
   Record<OAuthProvider, { clientId: string; clientSecret: string }>
 >
 
-interface MailEnv {
-  smtpUrl: string
-  from: string
-}
-
 interface AuthEnv {
   appUrl: string
   databaseUrl: string
   secret: string
   signUp: SignUpMode
   socialProviders: SocialProviders
-  mail: MailEnv | null
+  mail: { smtpUrl: string; from: string } | null
 }
 
 const MAIL_VARS = ['SMTP_URL', 'MAIL_FROM']
-const SMTP_URL_SHAPE = /^smtps?:\/\/[^/]/
 const FLAG_VALUES = ['', 'true', 'false']
+
+function isSmtpUrl(value: string): boolean {
+  const url = URL.parse(value)
+  return /^smtps?:$/.test(url?.protocol ?? '') && url?.hostname !== ''
+}
 
 function credentialVars(provider: OAuthProvider) {
   const prefix = provider.toUpperCase()
@@ -69,8 +68,10 @@ export function readAuthEnv(env: NodeJS.ProcessEnv = process.env): AuthEnv {
   if (invalid.length > 0) {
     throw new Error(`очікується true або false: ${invalid.join(', ')}`)
   }
-  if (env.SMTP_URL && !SMTP_URL_SHAPE.test(env.SMTP_URL)) {
-    throw new Error('SMTP_URL має починатися з smtp:// або smtps://')
+  if (env.SMTP_URL && !isSmtpUrl(env.SMTP_URL)) {
+    throw new Error(
+      'SMTP_URL має бути адресою smtp:// або smtps://, а символи @ : / ? # % у користувачі й паролі — кодом (@ — %40)',
+    )
   }
   return {
     appUrl: env.APP_URL!,
