@@ -78,15 +78,17 @@ jobs:
           cache-to: type=gha,scope=${{ matrix.image.name }}-${{ matrix.ref }},mode=max
           no-cache-filters: runtime
 
-      - uses: docker/scout-action@v1
-        with:
-          command: cves
-          image: local://${{ matrix.image.name }}:scan
-          only-severities: critical,high
-          exit-code: true
-          summary: true
-          dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
-          dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: scan
+        shell: bash
+        env:
+          IMAGE: local://${{ matrix.image.name }}:scan
+          DOCKER_SCOUT_HUB_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKER_SCOUT_HUB_PASSWORD: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          docker run -q --rm --user root -v /var/run/docker.sock:/var/run/docker.sock \
+            -e DOCKER_SCOUT_HUB_USER -e DOCKER_SCOUT_HUB_PASSWORD \
+            docker/scout-cli:1 cves "$IMAGE" --format markdown \
+            --only-severity critical,high --exit-code | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: docker/build-push-action@v7
         with:
