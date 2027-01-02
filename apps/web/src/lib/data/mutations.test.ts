@@ -23,6 +23,8 @@ import { sqliteDb, testMeal } from './test-fixtures.ts'
 
 const OWNER = 'profile-1'
 const START = '2026-10-12'
+const LATER = '2026-10-14'
+const NO_SNACK: ReadonlyArray<MealType> = ['breakfast', 'lunch', 'dinner']
 
 function localDb() {
   const { sqlite, db } = sqliteDb(`
@@ -40,12 +42,13 @@ function localDb() {
   const slots = () =>
     sqlite
       .prepare(
-        'SELECT id, week_plan_id, date, slot, meal_id, swapped, deleted_at' +
-          ' FROM plan_slot ORDER BY date, slot',
+        'SELECT id, week_plan_id, profile_id, date, slot, meal_id, swapped,' +
+          ' deleted_at FROM plan_slot ORDER BY date, slot, profile_id',
       )
       .all() as Array<{
       id: string
       week_plan_id: string
+      profile_id: string
       date: string
       slot: MealType
       meal_id: string
@@ -77,8 +80,8 @@ function week(
   }
 }
 
-const save = (db: Db, plan: WeekPlan) =>
-  saveWeek(db, 'family-1', { ownerId: OWNER, startDate: START, plan })
+const save = (db: Db, plan: WeekPlan, startDate = START, ownerId = OWNER) =>
+  saveWeek(db, 'family-1', { ownerId, startDate, plan })
 
 test('новий слот отримує виведений id з профілю, дати й прийому', async () => {
   const { db, slots } = localDb()
@@ -141,7 +144,7 @@ test('хвіст коротшого тижня м’яко видаляєтьс�
 test('перегенерація без перекусу м’яко видаляє перекуси попереднього плану', async () => {
   const { db, slots } = localDb()
   await save(db, week(2, 'a'))
-  const planId = await save(db, week(2, 'b', ['breakfast', 'lunch', 'dinner']))
+  const planId = await save(db, week(2, 'b', NO_SNACK))
   const rows = slots()
   const snacks = rows.filter((row) => row.slot === 'snack')
   assert.equal(snacks.length, 2)
@@ -149,6 +152,38 @@ test('перегенерація без перекусу м’яко видал�
   const live = rows.filter((row) => row.deleted_at === null)
   assert.equal(live.length, 6)
   assert.ok(live.every((row) => row.week_plan_id === planId))
+})
+
+test('перегенерація без перекусу через два дні прибирає перекуси плану, що почався раніше, і не чіпає минулі дні та інший профіль', async () => {
+  const { db, slots } = localDb()
+  await save(db, week(7, 'a'))
+  await save(db, week(7, 'a'), START, 'profile-2')
+  const before = slots()
+  const planId = await save(db, week(7, 'b', NO_SNACK), LATER)
+  const after = slots()
+
+  const ahead = after.filter(
+    (row) =>
+      row.profile_id === OWNER && row.date >= LATER && row.deleted_at === null,
+  )
+  assert.equal(ahead.length, 7 * NO_SNACK.length)
+  assert.ok(ahead.every((row) => row.week_plan_id === planId))
+  assert.ok(ahead.every((row) => row.slot !== 'snack'))
+
+  const untouched = (rows: typeof before) =>
+    rows.filter((row) => row.profile_id !== OWNER || row.date < LATER)
+  assert.deepEqual(untouched(after), untouched(before))
+})
+
+test('коротший план із пізнішого дня прибирає хвіст плану, що почався раніше', async () => {
+  const { db, slots } = localDb()
+  await save(db, week(7, 'a'))
+  const planId = await save(db, week(2, 'b'), LATER)
+  const ahead = slots().filter(
+    (row) => row.date >= LATER && row.deleted_at === null,
+  )
+  assert.equal(ahead.length, 2 * MEAL_TYPES.length)
+  assert.ok(ahead.every((row) => row.week_plan_id === planId))
 })
 
 test('м’яко видалений слот із виведеним id оживає, а не вставляється наново', async () => {

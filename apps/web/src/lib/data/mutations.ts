@@ -606,12 +606,6 @@ export async function saveWeek(
   const slots = planSlots(plan.days, startDate)
 
   await db.writeTransaction(async (tx) => {
-    const previous = await tx.getAll<{ id: string }>(
-      'SELECT id FROM week_plan' +
-        ' WHERE profile_id = ? AND start_date = ? AND deleted_at IS NULL',
-      [ownerId, startDate],
-    )
-
     await tx.execute(
       'INSERT INTO week_plan (id, family_id, profile_id, generated_at,' +
         ' start_date, target_calories, corridor, anti_repeat_days, days,' +
@@ -675,10 +669,20 @@ export async function saveWeek(
       )
     }
 
-    for (const row of previous) {
-      await softDelete(tx, 'plan_slot', 'week_plan_id = ?', [row.id], at)
-      await softDelete(tx, 'week_plan', 'id = ?', [row.id], at)
-    }
+    await softDelete(
+      tx,
+      'plan_slot',
+      'profile_id = ? AND date >= ? AND week_plan_id <> ?',
+      [ownerId, startDate, planId],
+      at,
+    )
+    await softDelete(
+      tx,
+      'week_plan',
+      'profile_id = ? AND start_date = ? AND id <> ?',
+      [ownerId, startDate, planId],
+      at,
+    )
   })
 
   return planId
