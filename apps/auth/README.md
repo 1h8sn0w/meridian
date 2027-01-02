@@ -14,8 +14,9 @@ TypeScript виконує сам Node (type stripping), як `node --test` у р
   мережі compose, назовні — через Caddy (`/auth/*`).
 - `mail-auth.ts` — усе, що листи вмикають у Better Auth (`mailAuth`).
 - `mailer.ts` — SMTP (`smtpDelivery`, nodemailer), ліміт на адресу й журнал
-  (`createMailer`); `letters.ts` — тексти чотирма мовами й HTML
-  (`renderLetter`).
+  (`createMailer`).
+- `letters/` — тексти чотирма мовами, спільний макет і стиль листів:
+  [`README.md`](src/letters/README.md).
 - `schema.ts` — `pnpm --filter @meridian/auth schema`: SQL таблиць Better Auth
   для нової міграції.
 - `test-setup.ts` — спільне для тестів: екземпляр на `memoryAdapter`, запити
@@ -152,11 +153,6 @@ state) — на `APP_URL/` (`onAPIError.errorURL`), не на сторінку B
 відповідь видала б акаунт. Види рахуються окремо, щоб чужі спроби реєстрації
 не з'їли ліміт скидання. У журналі — вид листа й код SMTP: текст помилки
 nodemailer містить адресу.
-
-### renderLetter
-
-Мова — `Accept-Language`, який застосунок ставить за мовою інтерфейсу. Імені
-з реєстрації в листі немає: через нього слали б чужий текст.
 
 ### addUser
 

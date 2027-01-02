@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "schema": "node src/schema.ts",
+    "letters": "node src/letters/preview.ts",
     "typecheck": "tsc",
     "lint": "eslint",
     "test": "node --test \"src/**/*.test.ts\""

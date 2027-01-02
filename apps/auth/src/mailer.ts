@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer'
-import { letterLocale, renderLetter } from './letters.ts'
-import type { Letter, LetterKind } from './letters.ts'
+import { letterLocale, LOGO, renderLetter } from './letters/letters.ts'
+import type { Letter, LetterKind } from './letters/letters.ts'
 
 export const LETTERS_PER_HOUR = 3
 const HOUR_MS = 60 * 60 * 1000
@@ -14,6 +14,7 @@ export function smtpDelivery(smtpUrl: string): Deliver {
   return (letter) =>
     transport.sendMail({
       ...letter,
+      attachments: [LOGO],
       headers: { 'Auto-Submitted': 'auto-generated' },
       disableFileAccess: true,
       disableUrlAccess: true,
