@@ -508,6 +508,8 @@ export const de: Messages = {
       FAILED_TO_UNLINK_LAST_ACCOUNT:
         'Das ist die einzige Anmeldemethode — sie lässt sich nicht trennen.',
       ACCOUNT_NOT_FOUND: 'Diese Anmeldemethode ist bereits getrennt.',
+      SESSION_NOT_FRESH:
+        'Deine Anmeldung ist mehr als einen Tag her, deshalb wurde die Anmeldemethode aus Sicherheitsgründen nicht getrennt. Tippe unten auf dem Bildschirm auf „Abmelden“, melde dich erneut an und versuche es noch einmal.',
       SIGN_UP_DISABLED: 'Die Registrierung ist auf diesem Server deaktiviert.',
       account_not_linked:
         'Ein Konto mit dieser E-Mail gibt es bereits, aber diese Anmeldemethode ist nicht damit verknüpft. Melde dich wie gewohnt an und verknüpfe sie: „Familie“ → „Anmeldemethoden“.',

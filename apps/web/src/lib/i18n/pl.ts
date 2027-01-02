@@ -496,6 +496,8 @@ export const pl: Messages = {
       FAILED_TO_UNLINK_LAST_ACCOUNT:
         'To jedyny sposób logowania — nie można go odłączyć.',
       ACCOUNT_NOT_FOUND: 'Ten sposób logowania jest już odłączony.',
+      SESSION_NOT_FRESH:
+        'Od twojego logowania minęła ponad doba, więc ze względów bezpieczeństwa nie odłączono sposobu logowania. Naciśnij „Wyloguj się” na dole ekranu, zaloguj się ponownie i powtórz.',
       SIGN_UP_DISABLED: 'Rejestracja na tym serwerze jest wyłączona.',
       account_not_linked:
         'Konto z tym adresem e-mail już istnieje, ale ten sposób logowania nie jest z nim powiązany. Zaloguj się jak zwykle i powiąż go: „Rodzina” → „Sposoby logowania”.',
