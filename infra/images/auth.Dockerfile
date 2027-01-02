@@ -12,7 +12,7 @@ COPY packages/core/package.json packages/core/
 COPY packages/db/package.json packages/db/
 RUN pnpm install --frozen-lockfile --prod --filter @meridian/auth
 COPY apps/auth/src apps/auth/src
-RUN rm apps/auth/src/*.test.ts
+RUN find apps/auth/src \( -name '*.test.ts' -o -name '*.md' \) -delete
 
 FROM alpine:3.23 AS runtime
 RUN apk upgrade --no-cache \
@@ -22,6 +22,7 @@ RUN apk upgrade --no-cache \
 COPY --from=build /usr/local/bin/node /usr/local/bin/node
 COPY --from=build /app/node_modules /app/node_modules
 COPY --from=build /app/apps/auth /app/apps/auth
+COPY apps/web/public/icons/icon-192.png /app/apps/web/public/icons/
 WORKDIR /app/apps/auth
 ENV NODE_ENV=production
 USER 902

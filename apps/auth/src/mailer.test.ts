@@ -3,6 +3,7 @@ import { once } from 'node:events'
 import net from 'node:net'
 import type { AddressInfo } from 'node:net'
 import { mock, test } from 'node:test'
+import { LOGO } from './letters/letters.ts'
 import { createMailer, LETTERS_PER_HOUR, smtpDelivery } from './mailer.ts'
 
 const FROM = 'Meridian <no-reply@meridian.example>'
@@ -82,6 +83,41 @@ test('лист доходить до SMTP-сервера з MAIL_FROM, текс�
   assert.match(smtp.message(), /multipart\/alternative/)
   assert.match(smtp.message(), /text\/plain; charset=utf-8/)
   assert.match(smtp.message(), /text\/html; charset=utf-8/)
+})
+
+test('лист несе логотип усередині: HTML посилається на нього за cid, текстова частина лишається', async () => {
+  const smtp = await fakeSmtp()
+  createMailer(FROM, smtpDelivery(smtp.url)).send('reset', TO, LINK, undefined)
+  await smtp.done
+  smtp.close()
+
+  const parts = smtp
+    .message()
+    .split(/^--.+\n/m)
+    .map((part) => {
+      const [head = '', ...body] = part.split('\n\n')
+      return { head, body: body.join('\n\n') }
+    })
+  const order = parts.map(
+    ({ head }) => head.match(/^Content-Type: ([^;]+)/m)?.[1],
+  )
+  assert.deepEqual(order.filter(Boolean), [
+    'multipart/alternative',
+    'text/plain',
+    'multipart/related',
+    'text/html',
+    'image/png',
+  ])
+  const html = parts[order.indexOf('text/html')]!
+  const image = parts[order.indexOf('image/png')]!
+  assert.match(html.head, /^Content-Transfer-Encoding: quoted-printable$/m)
+  assert.match(image.head, /^Content-Disposition: inline;/m)
+  assert.match(image.head, /^Content-Transfer-Encoding: base64$/m)
+  assert.ok(Buffer.from(image.body, 'base64').equals(LOGO.content))
+  const cid = image.head.match(/^Content-ID: <(.+)>$/m)?.[1]
+  assert.ok(cid)
+  const source = html.body.replaceAll('=\n', '').replaceAll('=3D', '=')
+  assert.ok(source.includes(`src="cid:${cid}"`))
 })
 
 test('відмова SMTP у журналі — лише код: без адреси, посилання й тексту сервера', async (t) => {
