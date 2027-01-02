@@ -480,6 +480,8 @@ export const en: Messages = {
       FAILED_TO_UNLINK_LAST_ACCOUNT:
         'This is the only sign-in method — it cannot be unlinked.',
       ACCOUNT_NOT_FOUND: 'This sign-in method is already unlinked.',
+      SESSION_NOT_FRESH:
+        'You signed in more than a day ago, so for security the sign-in method was not unlinked. Press “Sign out” at the bottom of the screen, sign in again and try once more.',
       SIGN_UP_DISABLED: 'Sign-up is disabled on this server.',
       account_not_linked:
         'An account with this email already exists, but this sign-in method is not linked to it. Sign in the usual way and link it: “Family” → “Sign-in methods”.',
