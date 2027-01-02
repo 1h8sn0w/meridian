@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 
 import { UpdateType } from '@powersync/web'
 import {
+  authFailure,
   familyLoadFailure,
   localDbFailure,
   rejectionFailure,
@@ -37,6 +38,15 @@ test('кинуто не Error — текст однаково доходить �
     origin: 'https://meridian.example.com',
   })
   assert.equal(failure.detail, 'wasm unavailable')
+})
+
+test('відв’язка з давнім входом: що робити, без англійського тексту сервера', () => {
+  const failure = authFailure({
+    code: 'SESSION_NOT_FRESH',
+    message: 'Session is not fresh',
+  })
+  assert.match(failure.text, /увійдіть знову/)
+  assert.equal(failure.detail, undefined)
 })
 
 test('немає мережі — це офлайн, а не помилка', () => {

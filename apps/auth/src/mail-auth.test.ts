@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
-import { mock, test } from 'node:test'
-import type { TestContext } from 'node:test'
+import { test } from 'node:test'
 import { readAuthEnv } from './auth.ts'
 import type { Auth } from './auth.ts'
 import {
@@ -16,6 +15,7 @@ import {
   cookiesOf,
   CREDENTIALS,
   errorCode,
+  passTime,
   post,
   request,
   setup,
@@ -83,11 +83,6 @@ async function resetLink(auth: Auth, letters: OutgoingLetter[]) {
   assert.equal((await askReset(auth)).status, 200)
   await until(() => letters.length > before)
   return linkIn(letters.at(-1))
-}
-
-function passTime(t: TestContext, seconds: number) {
-  mock.timers.enable({ apis: ['Date'], now: Date.now() + seconds * 1000 })
-  t.after(() => mock.timers.reset())
 }
 
 const ENV = {

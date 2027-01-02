@@ -1,4 +1,6 @@
 import { randomBytes } from 'node:crypto'
+import { mock } from 'node:test'
+import type { TestContext } from 'node:test'
 import { memoryAdapter } from 'better-auth/adapters/memory'
 import { authOptions, createAuth } from './auth.ts'
 import type { Auth, SignUpMode, SocialProviders } from './auth.ts'
@@ -127,6 +129,11 @@ export function cookiesOf(response: Response, previous = ''): string {
     jar.set(pair.slice(0, pair.indexOf('=')), pair)
   }
   return [...jar.values()].join('; ')
+}
+
+export function passTime(t: TestContext, seconds: number) {
+  mock.timers.enable({ apis: ['Date'], now: Date.now() + seconds * 1000 })
+  t.after(() => mock.timers.reset())
 }
 
 export async function errorCode(response: Response): Promise<string> {

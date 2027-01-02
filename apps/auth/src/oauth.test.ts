@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { afterEach, beforeEach, test } from 'node:test'
+import { afterEach, beforeEach, mock, test } from 'node:test'
 import { readAuthEnv } from './auth.ts'
 import type { Auth, SignUpMode } from './auth.ts'
 import { createMailer } from './mailer.ts'
@@ -8,6 +8,7 @@ import {
   cookiesOf,
   CREDENTIALS,
   errorCode,
+  passTime,
   post,
   request,
   setup,
@@ -430,6 +431,37 @@ test('відв’язка працює, а останній спосіб вхо�
   })
   assert.equal(last.status, 400)
   assert.equal(await errorCode(last), 'FAILED_TO_UNLINK_LAST_ACCOUNT')
+})
+
+test('через добу після входу відв’язка — SESSION_NOT_FRESH, а новий вхід знову відв’язує', async (t) => {
+  const { auth } = oauthSetup()
+  const cookie = await signUpEmail(auth)
+  await linkWith(auth, 'discord', cookie)
+  await linkWith(auth, 'github', cookie)
+  const unlink = async (provider: Provider, session: string) => {
+    const account = (await accountsOf(auth, session)).find(
+      ({ providerId }) => providerId === provider,
+    )!
+    return request(auth, '/unlink-account', {
+      cookie: session,
+      body: { accountId: account.id },
+    })
+  }
+
+  passTime(t, 24 * 60 * 60 - 60)
+  assert.equal((await unlink('discord', cookie)).status, 200)
+
+  mock.timers.tick(2 * 60 * 1000)
+  const refused = await unlink('github', cookie)
+  assert.equal(refused.status, 403)
+  assert.equal(await errorCode(refused), 'SESSION_NOT_FRESH')
+
+  const fresh = await signInWith(auth, 'github')
+  assert.equal((await unlink('github', fresh.cookie)).status, 200)
+  assert.deepEqual(
+    (await accountsOf(auth, fresh.cookie)).map(({ providerId }) => providerId),
+    ['credential'],
+  )
 })
 
 for (const provider of PROVIDER_IDS) {

@@ -156,6 +156,12 @@ test('український текст називає поле, кнопку ч
   }
 })
 
+test('відмова через давній вхід кожною мовою називає кнопку виходу так, як вона підписана', () => {
+  for (const t of [uk, en, pl, de]) {
+    assert.match(t.errors.auth.SESSION_NOT_FRESH, RegExp(t.auth.signOut))
+  }
+})
+
 test('кожен переклад має текст без кирилиці для кожного коду ядра', () => {
   for (const t of [en, pl, de]) {
     const texts = [

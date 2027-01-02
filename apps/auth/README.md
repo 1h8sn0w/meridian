@@ -44,7 +44,7 @@ TypeScript виконує сам Node (type stripping), як `node --test` у р
 `SMTP_URL` (`smtp://` чи `smtps://`) і `MAIL_FROM` (`.env`, типово порожні) —
 листи; лише одна з пари чи інша схема — вихід до старту, без значення в
 помилці. Без них `mailer` — `null`, і сервіс поводиться так само, як до появи
-листів (є тест).
+листів.
 
 `BETTER_AUTH_SECRET` шифрує приватні ключі в `authn.jwks` (AES-256-GCM).
 Змінити його = втратити ключі підпису: видалити рядки `authn.jwks`, сервіс
@@ -61,11 +61,10 @@ id — `uuid` (`advanced.database.generateId`), бо `family_member.user_id` —
 Ліміти (`rateLimit.enabled: true`, бо типово Better Auth вмикає їх лише з
 `NODE_ENV=production`) — його типові: `/sign-in/*`, `/sign-up/*` — 3 запити
 за 10 с з адреси, решта шляхів — 100 за 10 с; лічильник окремий на адресу й
-шлях. Тримають тести `auth.test.ts`, не конфіг: бамп, що змінить типові,
-зловлять вони.
+шлях. Тримають тести `auth.test.ts`, не конфіг.
 
 Реєстрація: `oauth-only` і `closed` вимикають `emailAndPassword` sign-up
-(`EMAIL_PASSWORD_SIGN_UP_DISABLED`, переклад є в застосунку); `closed` ще й
+(`EMAIL_PASSWORD_SIGN_UP_DISABLED`); `closed` ще й
 відмовляє будь-якому новому користувачу в `databaseHooks.user.create.before`
 (`SIGN_UP_DISABLED`) — так закрито й OAuth.
 
@@ -84,6 +83,10 @@ state він тримає сам (`verification` + cookie). `GET /auth/providers
 (`requireLocalEmailVerified`), тому тест відмови ставить `emailVerified: true`. Останній спосіб входу
 Better Auth відв'язати не дає (`FAILED_TO_UNLINK_LAST_ACCOUNT`).
 
+Відв'язка — лише протягом доби після входу (типовий `freshAge`), далі 403
+`SESSION_NOT_FRESH`, і застосунок просить увійти знову. `/link-social` і
+`/change-email` цього не вимагають.
+
 `user.validateUserInfo` відмовляє новому користувачу через провайдера з
 непідтвердженою поштою (`email_not_verified`) до запису в базу, з листами чи
 без: адресу мав підтвердити провайдер. Без пошти взагалі (Discord без
@@ -91,11 +94,11 @@ Better Auth відв'язати не дає (`FAILED_TO_UNLINK_LAST_ACCOUNT`).
 
 Токени провайдера (`accessToken`, `refreshToken`, `idToken` і строки їхньої
 дії) у базу не потрапляють: `dropProviderTokens` у
-`databaseHooks.account.create.before` і `update.before` пише `NULL`. Через ці
-два хуки Better Auth 1.7 проводить кожен запис `account`. Після callback токени
-не потрібні: сесія своя, відв'язка дивиться лише на рядок. `/get-access-token`,
-`/refresh-token` і `/account-info` застосунок не кличе. `scope` лишається. При бампі Better Auth перевірити, чи немає запису `account`
-повз `with-hooks`.
+`databaseHooks.account.create.before` і `update.before` пише `NULL`.
+Після callback токени не потрібні: сесія своя, відв'язка дивиться лише на
+рядок. `/get-access-token`, `/refresh-token` і `/account-info` застосунок не
+кличе. `scope` лишається. При бампі Better Auth перевірити, чи немає запису
+`account` повз ці хуки (`with-hooks`).
 
 Підтверджена листом пошта прив'язки не дає: той самий `account_not_linked`.
 Уже прив'язаний провайдер впускає й акаунт без підтвердженої пошти, а якщо
@@ -214,11 +217,10 @@ healthcheck, а `rest` і `powersync` чекають на `auth: service_healthy
   він безпечний для повтору.
 - **Ротація ключа — лінива.** Перший токен із новим ключем може випередити
   перечитування PostgREST і отримати один 401 (клієнт повторює); PowerSync
-  перечитує JWKS до ~1 хв. Раз на 90 днів — прийнятно; апгрейд — випускати ключ
-  наперед таймером.
+  перечитує JWKS до ~1 хв. Апгрейд — випускати ключ наперед таймером.
 - **Лічильники лімітів, зокрема листів на адресу, — у пам'яті процесу.**
   Рестарт `auth` їх обнуляє, а другий екземпляр сервісу рахував би окремо.
-  Один процес на стек — достатньо; апгрейд — `rateLimit.storage: 'database'` і
+  Апгрейд — `rateLimit.storage: 'database'` і
   таблиця листів із міграцією.
 - **Час реєстрації видає нову адресу:** вона чекає запису в базу, зайнята — ні.
   Перебір гальмує ліміт 10 на годину з IP. Апгрейд — відповідати до запису.
