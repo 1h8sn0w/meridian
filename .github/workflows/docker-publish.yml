@@ -81,13 +81,12 @@ jobs:
       - name: scan
         shell: bash
         env:
-          IMAGE: local://${{ matrix.image.name }}:scan
           DOCKER_SCOUT_HUB_USER: ${{ secrets.DOCKERHUB_USERNAME }}
           DOCKER_SCOUT_HUB_PASSWORD: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
           docker run -q --rm --user root -v /var/run/docker.sock:/var/run/docker.sock \
             -e DOCKER_SCOUT_HUB_USER -e DOCKER_SCOUT_HUB_PASSWORD \
-            docker/scout-cli:1 cves "$IMAGE" --format markdown \
+            docker/scout-cli:1 cves "local://${{ matrix.image.name }}:scan" --format markdown \
             --only-severity critical,high --exit-code | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: docker/build-push-action@v7
