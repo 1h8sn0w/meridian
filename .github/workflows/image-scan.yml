@@ -19,25 +19,26 @@ jobs:
           - meridian-init
           - meridian-auth
         tag: [staging, latest]
-    steps:
-      - uses: docker/scout-action@v1
+    env:
+      IMAGE: registry://${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.image }}:${{ matrix.tag }}
+    steps: &scan-steps
+      - uses: docker/login-action@v4
         with:
-          command: cves
-          image: ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.image }}:${{ matrix.tag }}
-          only-severities: critical,high
-          exit-code: true
-          summary: true
-          dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
-          dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - uses: docker/scout-action@v1
-        with:
-          command: cves
-          image: ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.image }}:${{ matrix.tag }}
-          only-severities: medium
-          summary: true
-          dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
-          dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: scan
+        shell: bash
+        env:
+          DOCKER_SCOUT_HUB_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKER_SCOUT_HUB_PASSWORD: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          scout() {
+            docker run -q --rm -e DOCKER_SCOUT_HUB_USER -e DOCKER_SCOUT_HUB_PASSWORD \
+              docker/scout-cli:1 cves "$IMAGE" --format markdown "$@" | tee -a "$GITHUB_STEP_SUMMARY"
+          }
+          scout --only-severity critical,high --exit-code
+          scout --only-severity medium
 
   stack-images:
     runs-on: ubuntu-latest
@@ -59,25 +60,9 @@ jobs:
       fail-fast: false
       matrix:
         image: ${{ fromJSON(needs.stack-images.outputs.images) }}
-    steps:
-      - uses: docker/scout-action@v1
-        with:
-          command: cves
-          image: registry://${{ matrix.image }}
-          only-severities: critical,high
-          exit-code: true
-          summary: true
-          dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
-          dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - uses: docker/scout-action@v1
-        with:
-          command: cves
-          image: registry://${{ matrix.image }}
-          only-severities: medium
-          summary: true
-          dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
-          dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
+    env:
+      IMAGE: registry://${{ matrix.image }}
+    steps: *scan-steps
 
   deps:
     runs-on: ubuntu-latest

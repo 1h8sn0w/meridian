@@ -89,7 +89,7 @@ Caddy віддає весь стек з одного походження, ро�
 compose монтує `infra/caddy`. Стадія `build` спершу копіює лише маніфести, щоб
 шар залежностей перевикористовувався; pnpm — через `corepack` за
 `packageManager`. `docker-publish.yml` сканує образ до публікації
-(`docker/scout-action`) і на будь-якій Critical чи High не публікує його
+(Docker Scout) і на будь-якій Critical чи High не публікує його
 (`infra/DECISIONS.md`); раз на тиждень опублікований тег сканує
 скан за розкладом (нижче). CVE приходять кількома каналами, і на
 кожен у `infra/web.Dockerfile` своя відповідь:
@@ -158,7 +158,8 @@ compose монтує `infra/caddy`. Стадія `build` спершу копію
 
 CVE приходять і без змін у коді, тож `image-scan.yml` раз на тиждень
 (понеділок, 06:17 UTC) і вручну (Actions → Image Scan → Run workflow) сканує
-опубліковані теги `staging` і `latest` тим самим `docker/scout-action`.
+опубліковані теги `staging` і `latest` тим самим образом `docker/scout-cli`
+(чому не дія і що означає код виходу — `infra/DECISIONS.md`).
 Червоний поріг в обох файлах — Critical/High.
 Medium у summary не валить job.
 
